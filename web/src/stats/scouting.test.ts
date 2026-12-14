@@ -45,9 +45,16 @@ describe("firstPicks", () => {
 describe("playerPool", () => {
   it("counts a player's games across teams, with wins", () => {
     const pool = playerPool(all, "P-A1");
-    expect(pool[0]).toMatchObject({ champion: "K'Sante", games: 2, teams: [A, C] });
+    expect(pool[0]).toMatchObject({ champion: "K'Sante", games: 2, teams: [{ team: A, games: 1 }, { team: C, games: 1 }] });
     expect(pool[0]!.wins).toMatchObject({ count: 1, total: 2 });
     expect(pool.map((p) => p.champion).sort()).toEqual(["Camille", "Gnar", "K'Sante", "Renekton"]);
+  });
+
+  it("counts games per team, most games first, and keeps the total", () => {
+    const pool = playerPool(all, "P-A2");
+    // P-A2 played Sejuani (G-1), Lee Sin (G-2), Viego (G-3) and Maokai (G-4), all for Alpha.
+    expect(pool.find((p) => p.champion === "Maokai")).toMatchObject({ games: 1, teams: [{ team: A, games: 1 }] });
+    for (const p of playerPool(all, "P-A1")) expect(p.teams.reduce((n, t) => n + t.games, 0)).toBe(p.games);
   });
 
   it("is empty for an unknown player", () => {

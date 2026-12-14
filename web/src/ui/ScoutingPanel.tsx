@@ -7,7 +7,7 @@ import {
   banPriority, fearlessDepth, filterGames, firstPicks, latePicks, latestLineup, playerPool, remainingPool,
   type ChampionRate, type Window,
 } from "../stats/scouting";
-import { formatRate, formatShare, poolDetail } from "./format";
+import { formatRate, formatShare, poolDetail, teamNote } from "./format";
 
 interface Props {
   store: Store;
@@ -111,7 +111,7 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
       <div className="scout-block">
         <h3>Player pools</h3>
         <p className="fine">
-          Champions each player has played in the data within the window, for any team. Struck through: burned for {store.teams[team]} in this series.
+          Champions each player has played in the data within the window, for any team. A champion played for another team than {store.teams[team]} notes which teams, with games for each. Struck through: burned for {store.teams[team]} in this series.
           {store.build.slotStability < 0.95 && ` Players are not given roles: in the data a player sits in the same roster slot in only ${Math.round(store.build.slotStability * 100)}% of games.`}
         </p>
         {lineup.map((player, slot) => {
@@ -134,10 +134,12 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
                 <ul className="pool-list">
                   {pool.slice(0, 8).map((p) => {
                     const gone = burned.has(championKey(p.champion));
+                    const note = teamNote(p.teams, team, (t) => store.teams[t] ?? t);
                     return (
                       <li key={p.champion} className={gone ? "gone" : undefined}>
                         {gone ? <s>{p.champion}</s> : p.champion}
                         <span className="num">{p.games}</span>
+                        {note && <span className="team-note">{note}</span>}
                       </li>
                     );
                   })}

@@ -20,7 +20,8 @@ export interface PoolEntry {
   champion: string;
   games: number;
   wins: Rate;
-  teams: string[];
+  /** The teams these games were for, with games for each, most games first. Their games add up to `games`. */
+  teams: { team: string; games: number }[];
 }
 
 export function filterGames(store: Store, w: Window): StoreGame[] {
@@ -81,17 +82,20 @@ function playerGames(games: StoreGame[], player: string): { game: StoreGame; tea
 
 /** Every champion the player played in these games, for any team, most played first. */
 export function playerPool(games: StoreGame[], player: string): PoolEntry[] {
-  const by = new Map<string, { games: number; wins: number; teams: string[] }>();
+  const by = new Map<string, { games: number; wins: number; teams: Map<string, number> }>();
   for (const { game, team, champion } of playerGames(games, player)) {
-    const e = by.get(champion) ?? { games: 0, wins: 0, teams: [] };
+    const e = by.get(champion) ?? { games: 0, wins: 0, teams: new Map<string, number>() };
     e.games += 1;
     if (game.winner === team) e.wins += 1;
-    if (!e.teams.includes(team)) e.teams.push(team);
+    e.teams.set(team, (e.teams.get(team) ?? 0) + 1);
     by.set(champion, e);
   }
   return [...by.entries()]
     .sort((a, b) => b[1].games - a[1].games || a[0].localeCompare(b[0]))
-    .map(([champion, e]) => ({ champion, games: e.games, wins: rate(e.wins, e.games), teams: e.teams }));
+    .map(([champion, e]) => ({
+      champion, games: e.games, wins: rate(e.wins, e.games),
+      teams: [...e.teams.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([team, n]) => ({ team, games: n })),
+    }));
 }
 
 /** For each champion the player played: how many times in game 1, game 2, ... of a series. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { formatRate, formatShare, gameBreakdown, poolDetail } from "./format";
+import { formatRate, formatShare, gameBreakdown, poolDetail, teamNote } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -51,5 +51,24 @@ describe("poolDetail", () => {
   it("drops the small sample mark from 10 games", () => {
     expect(poolDetail(rate(6, 12), { 1: 4, 4: 5, 5: 3 }))
       .toBe("won 6 of 12 games (50%, 95% interval 25–75%); played in game 1 ×4, game 4 ×5, game 5 ×3");
+  });
+});
+
+describe("teamNote", () => {
+  const names: Record<string, string> = { "T-ALPHA": "Team Alpha", "T-CHARLIE": "Team Charlie" };
+  const nameOf = (t: string) => names[t] ?? t;
+
+  it("is null when every game was for the scouted team", () => {
+    expect(teamNote([{ team: "T-ALPHA", games: 3 }], "T-ALPHA", nameOf)).toBeNull();
+  });
+
+  it("names every team with its games when some were for another team", () => {
+    expect(teamNote([{ team: "T-ALPHA", games: 2 }, { team: "T-CHARLIE", games: 1 }], "T-ALPHA", nameOf))
+      .toBe("for Team Alpha 2, Team Charlie 1");
+    expect(teamNote([{ team: "T-CHARLIE", games: 1 }], "T-ALPHA", nameOf)).toBe("for Team Charlie 1");
+  });
+
+  it("falls back to the id for a team without a display name", () => {
+    expect(teamNote([{ team: "T-ZULU", games: 4 }], "T-ALPHA", nameOf)).toBe("for T-ZULU 4");
   });
 });

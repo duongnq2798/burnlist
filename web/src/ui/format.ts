@@ -32,3 +32,10 @@ export function poolDetail(wins: Rate, byGameNumber: Record<number, number>): st
   const games = gameBreakdown(byGameNumber);
   return games ? `${formatRate(wins, "won")}; played in ${games}` : formatRate(wins, "won");
 }
+
+/** "for Team Alpha 2, Team Charlie 1": which teams a pool row's games were for, with games for each, or null when
+ * every game was for the scouted team. */
+export function teamNote(teams: { team: string; games: number }[], scouted: string, nameOf: (team: string) => string): string | null {
+  if (teams.every((t) => t.team === scouted)) return null;
+  return `for ${teams.map((t) => `${nameOf(t.team)} ${t.games}`).join(", ")}`;
+}
