@@ -199,7 +199,7 @@ Review by Claude Code, outside the IDE:
   - Replaying a real LCK Cup 2025 series, the pool detail opened with Enter from the keyboard and read like
     "won 1 of 5 games (20%, 95% interval 4–62%), small sample; played in game 1 ×3, game 2 ×1, game 3 ×1".
   - One opposing player had games for two teams in the window, and the rows said which.
-  - Typing "blaber" and Enter in a lineup slot chose the Cloud9 Kia player and showed his pool. A made-up name
+  - Typing "blaber" and Enter in a lineup slot chose the Cloud9 Kia player and showed that player's pool. A made-up name
     showed "No games in the data for <name>." and was kept in the saved plan as typed.
   - The console showed no new errors.
 - On the real store, 282 players are suggested and no two share a display name, so the shared-name path is
