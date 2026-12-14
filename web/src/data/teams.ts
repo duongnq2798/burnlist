@@ -25,3 +25,17 @@ export function matchTeam(teams: Record<string, string>, text: string): TeamMatc
     .map(([id]) => id);
   return { kind: "close", ids };
 }
+
+/** What the scouting panel says for a team of the plan that has no id in the store: the typed name is not a team
+ * name in the data, with the data names that contain it as plain text (a team of a started series is not
+ * changed here). A name that is a data team, in a plan made without the store, is not denied. */
+export function notInDataNote(teams: Record<string, string>, name: string): { text: string; similar: string | null } {
+  const match = matchTeam(teams, name);
+  if (match.kind === "exact") {
+    return { text: `${name} is a team in the GRID data, but this series was started without its data, so there is nothing to scout. The board still works.`, similar: null };
+  }
+  return {
+    text: `${name} is not a team name in the GRID data, so there is nothing to scout. The board still works.`,
+    similar: match.ids.length > 0 ? `Teams in the data with a similar name: ${match.ids.map((id) => teams[id]).join(", ")}.` : null,
+  };
+}

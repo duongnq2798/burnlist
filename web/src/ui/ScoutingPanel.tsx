@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { championKey } from "../data/champions";
 import { playerIndex, type PlayerIndex } from "../data/players";
 import type { Store } from "../data/store";
+import { notInDataNote } from "../data/teams";
 import { unavailable } from "../rules/engine";
 import type { SeriesPlan } from "../plan/model";
 import {
@@ -81,10 +82,12 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
   const ref = who === "them" ? plan.them : plan.us;
   const team = ref.id;
   if (!team || !store.teams[team]) {
+    const note = notInDataNote(store.teams, ref.name);
     return (
       <aside className="scout">
         <Switch who={who} setWho={setWho} plan={plan} />
-        <p className="muted">{ref.name} has no games in the GRID data, so there is nothing to scout. The board still works.</p>
+        <p className="muted">{note.text}</p>
+        {note.similar && <p className="muted">{note.similar}</p>}
       </aside>
     );
   }

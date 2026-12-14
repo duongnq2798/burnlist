@@ -1,6 +1,6 @@
 // Matching a typed team name to the store's teams (teams.ts), with made-up teams only.
 import { describe, expect, it } from "vitest";
-import { matchTeam } from "./teams";
+import { matchTeam, notInDataNote } from "./teams";
 
 const teams: Record<string, string> = {
   "T-1": "Alpha Wolves Motors",
@@ -45,5 +45,29 @@ describe("matchTeam", () => {
 
   it("finds nothing for text that matches no team", () => {
     expect(matchTeam(teams, "Zulu Gaming")).toEqual({ kind: "close", ids: [] });
+  });
+});
+
+describe("notInDataNote", () => {
+  it("says the name is not a team name in the data, and lists the similar names", () => {
+    expect(notInDataNote(teams, "Alpha Wolves")).toEqual({
+      text: "Alpha Wolves is not a team name in the GRID data, so there is nothing to scout. The board still works.",
+      similar: "Teams in the data with a similar name: Alpha Wolves Motors.",
+    });
+    expect(notInDataNote(teams, "alpha").similar).toBe("Teams in the data with a similar name: Alpha Academy, Alpha Wolves Motors, Alphabet Soup.");
+  });
+
+  it("lists nothing when no data team has a similar name", () => {
+    expect(notInDataNote(teams, "Zulu Gaming")).toEqual({
+      text: "Zulu Gaming is not a team name in the GRID data, so there is nothing to scout. The board still works.",
+      similar: null,
+    });
+  });
+
+  it("does not deny a name that is in the data when the plan was made without it", () => {
+    expect(notInDataNote(teams, "Echo")).toEqual({
+      text: "Echo is a team in the GRID data, but this series was started without its data, so there is nothing to scout. The board still works.",
+      similar: null,
+    });
   });
 });
