@@ -95,9 +95,28 @@ evidence, and never claims usage that did not happen.
 
 ### 2026-12-14: third Air session (prompt "Air 3")
 
-- **Where it ran:** the owner reported that the Air agent had finished. The owner had been asked to use a new Air
-  session in a PyCharm window opened on `E:\1Hackathon2026\burnlist`; which window and session it actually ran in
-  was not reported, and no screenshot was taken.
+- **Where it ran:** in the PyCharm window opened on `E:\1Hackathon2026\burnlist`, on `main`, with the
+  `Burnlist: build` run configuration selected. It ran in the existing Air chat of the second session (tab title
+  begins "DraftEntry focus loss after d"), not in a new session. Air's footer read "Cooked for 14m 34s · done
+  11:43 AM", and auto mode was on.
+- **Screenshot** of the agent's summary, taken by the owner:
+  [jetbrains/2026-12-14-air-3-summary.png](jetbrains/2026-12-14-air-3-summary.png). The summary says:
+  - The test store in `fixture.ts` passed the new check unchanged. The real store passed too (1684 games, 745
+    series), checked with a temporary test file that was then deleted.
+  - Choices it made unasked: the store check also covers `build.slotStability`, which the scouting panel reads;
+    any non-OK answer from the server counts as "missing", not only 404; a body that is not JSON counts as
+    "damaged". Its first traversal test expected 404, but the server answers with the app shell, so the test now
+    checks that HEAD matches GET and never returns the file. Accented letters in team names still become "-" in
+    the export filename. "for example Cloud9" stays in the README tour, because it suggests what to type.
+  - It did not open the damaged-store notice in a browser.
+  - Run configurations: it did not find a way to start PyCharm run configurations from Air, so it ran the same
+    commands from the shell with the `.venv` interpreter instead: `serve` started on 127.0.0.1:8770, `build` ran
+    for 15 seconds and was stopped without changing the store, and `check` and the tests passed in the commit
+    checks.
+  - Twice a shell command waited for input and hung; it stopped both and deleted the two empty files they made,
+    outside the repository.
+  - It noted that commit `6f25182` came between its previous commit and this session's, and that it did not make
+    it (Claude Code did).
 - **Commits made by the agent in Air**, between 11:35 and 11:42 (UTC+7), one per issue. Each message ends with
   "Made with Claude Agent in JetBrains Air (PyCharm)." and a `Co-Authored-By: Claude Opus 5.5` trailer:
   - `a28a40c`: `checkStore` checks every store field the app reads and names the first problem by its path, for
@@ -123,5 +142,6 @@ evidence, and never claims usage that did not happen.
     afterwards), the app showed "The GRID store could not be read (games[0].id is not a string)".
   - Pressing "Export plan" with the browser's file URL functions wrapped: the link was in the page when clicked,
     the URL was revoked about 10 seconds later, and no link was left behind.
-  - Not checked here: running the four PyCharm run configurations. They now depend on the module name
-    `burnlist`, which PyCharm takes from `pyproject.toml` and keeps in the untracked `.idea/burnlist.iml`.
+  - Not checked by anyone yet: starting the four run configurations from PyCharm itself. The agent ran their
+    commands from the shell instead. They now depend on the module name `burnlist`, which PyCharm takes from
+    `pyproject.toml` and keeps in the untracked `.idea/burnlist.iml`.
