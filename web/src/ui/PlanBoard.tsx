@@ -4,6 +4,7 @@ import { ROLES } from "../rules/types";
 import type { GamePlan, PlayedGame, Role, Side } from "../rules/types";
 import { teamKey, type SeriesPlan } from "../plan/model";
 import { ChampionChips, ChampionPicker } from "./ChampionPicker";
+import { planSummary } from "./planSummary";
 
 interface Props {
   plan: SeriesPlan;
@@ -39,6 +40,29 @@ function PlayedDraft({ game, nameOf }: { game: PlayedGame; nameOf: (t: string) =
         );
       })}
     </div>
+  );
+}
+
+/** The coach's plan for a game already played, for reading next to what was played: only the parts that hold
+ * something, and nothing when the plan is empty. */
+function PlannedGame({ game, them }: { game: GamePlan; them: string }) {
+  const s = planSummary(game);
+  if (!s) return null;
+  return (
+    <section className="plan-block planned" aria-label={`Our plan for game ${game.gameNumber}`}>
+      <h3>Our plan</h3>
+      <dl className="planned-list">
+        {s.bans.length > 0 && <div><dt>Bans</dt><dd>{s.bans.join(", ")}</dd></div>}
+        {s.picks.map((p) => (
+          <div key={p.role}>
+            <dt>{ROLE_LABEL[p.role]}</dt>
+            <dd>{p.main ?? "no main pick"}{p.backups.length > 0 && <span className="muted">, backups {p.backups.join(", ")}</span>}</dd>
+          </div>
+        ))}
+        {s.expected.length > 0 && <div><dt>Expected from {them}</dt><dd>{s.expected.join(", ")}</dd></div>}
+      </dl>
+      {s.notes && <p className="planned-notes">{s.notes}</p>}
+    </section>
   );
 }
 
@@ -92,6 +116,7 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, onC
                     {problems.map((p) => <li key={`${p.index}-${p.kind}`} className={p.kind}>Action {p.index + 1}: {p.message}</li>)}
                   </ul>
                 )}
+                <PlannedGame game={g} them={plan.them.name} />
                 <div className="game-actions">
                   <button type="button" onClick={() => onEnterDraft(g.gameNumber)}>Edit draft</button>
                   <button type="button" className="quiet" onClick={() => onClearGame(g.gameNumber)}>Clear game</button>

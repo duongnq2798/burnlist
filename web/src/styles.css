@@ -146,6 +146,12 @@ textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 1px solid 
 .problems li.gap { border-left-color: var(--rule); }
 .problems.later li { border-left-color: var(--ember); }
 .played-problems { margin-top: 0.4rem; }
+.planned { margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed var(--rule); }
+.planned-list { margin: 0; font-size: 0.9rem; }
+.planned-list > div { display: flex; gap: 0.4rem; }
+.planned-list dt { color: var(--ink-soft); min-width: 4.5rem; }
+.planned-list dd { margin: 0; font-family: var(--display); }
+.planned-notes { margin: 0.4rem 0 0; white-space: pre-wrap; font-size: 0.9rem; }
 .draft-foot { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
 .draft-foot { align-items: center; }
 .draft-foot .save-blocker { color: var(--red); font-size: 0.85rem; }

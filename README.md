@@ -9,6 +9,7 @@ in game 3, 4 or 5. Burnlist is the draft board for that:
 - **Plan the series.** One column per game: our bans, our picks per role with backups, the picks we expect from
   the opponent, notes. A plan that is no longer possible is flagged in place, with the reason ("Azir was picked by
   the opponent in game 1", "you planned Ahri in games 4 and 5", "if they pick Azir in game 1, it is gone for game 2").
+  Once a game's draft is entered, its plan stays under the draft for reading, to compare with what was played.
 - **Enter a draft between games by keyboard.** Twenty slots in draft order: type, Enter, next slot. Burned
   champions are left out of the search and listed with the reason.
 - **Scout the opponent from official GRID match data.** Their bans when drafting first and second, their first
