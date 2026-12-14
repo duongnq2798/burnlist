@@ -967,3 +967,66 @@ say so instead of claiming it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 15: the plan of a played game, and reversed window dates (written 2026-12-15)
+
+```
+Read AGENTS.md and README.md first. Your Air 14 commits (1524075, b9129fd) were reviewed outside the IDE and
+passed: pytest 49, vitest 228, the build and python -m burnlist check. In the browser, on the real store at
+1366x768: "Replay a real series" read "45 series match; the newest 40 are shown. ..." with "Show all 45", which
+showed 45 rows and put focus on row 41; an empty filter read "552 series match; ..." with 40 rows; replaying the
+2025-05-04 series as Cloud9 Kia listed Vulcan, Zven, Blaber, Thanatos, Loki on our side, Zven with 10 champions.
+
+A walk of the plan board and the scouting window found two problems. Fix them in two commits, one per problem.
+Work test-first: write the test that reproduces each problem, run it and watch it fail, then make it pass. The
+rules in AGENTS.md apply: synthetic data only in tests, never commit GRID data or anything derived from it, never
+claim a test or result that did not happen.
+
+Commit rules:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- Each commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. Once a game's draft is entered, the coach's plan for that game disappears from the board
+   (web/src/ui/PlanBoard.tsx).
+   Found: on the saved test plan (games 1 and 2 entered), typing "If they first-pick Azir, answer with Taliyah."
+   in "Notes for game 3" saved it in browser storage. After entering and saving a full game 3 draft by keyboard,
+   the game 3 column showed only the played draft with "Edit draft" and "Clear game": no notes, and no planned
+   bans, picks, backups or expected opponent picks, although the note was still stored in games[2].notes. Nothing
+   on the page lets the coach read the plan again or compare it with what was played, short of "Clear game".
+   - Under a played game, the board shows the coach's plan for that game (bans, picks with backups, expected
+     opponent picks, notes) for reading, without the plan inputs, and only the parts that hold something. When the
+     plan is empty, nothing extra shows. Choose whether the notes stay editable after the game is played; say what
+     you chose and why.
+   - Do not change what "Clear game", "Undo", export or import do with the plan.
+   - Put what to show in a pure function and test it in vitest: an empty plan, a plan with only notes, and a full
+     plan.
+
+2. The scouting window takes a "From" date after its "To" date and then shows nothing, with no reason given
+   (web/src/ui/ScoutingPanel.tsx).
+   Found: with T1 vs G2 Esports, setting From to 2026-06-01 and To to 2025-06-01 (set from a script: typing into
+   the date boxes in the Claude Code browser pane did not change them) gave "0 games of G2 Esports in the window",
+   "No games drafting first in the window." in every list, and "0 of 0 champions still free" with "No games in the
+   window." for each player. Both inputs reported themselves valid, and the window's only note still read "No box
+   ticked means every event or patch; empty dates mean no limit. Both ends are included."
+   - When From is after To, the window says so next to the dates, in words, tied to the date inputs for screen
+     readers, and the inputs are marked invalid. Choose whether to keep the counts at zero or to ignore the dates
+     until they are fixed; say what you chose and why. Equal dates are a valid one-day window.
+   - Put the check in a pure function and test it in vitest: From before, equal to and after To, and either one
+     empty.
+
+After the commits, open the app in a browser with the real store (python -m burnlist serve) at 1366x768. Before
+you start, copy the browser's saved plan (burnlist.series.v1) and put it back afterwards, exactly as you found
+it, and leave no burnlist.series.previous.v1 key behind. Then: write a note and a planned ban for an unplayed game,
+enter and save that game's draft by keyboard, and say what the game's column shows. Then start T1 vs G2 Esports,
+set From after To in the scouting window, and say what the window reads; then set the dates equal and say the
+count. If you cannot open a browser, say so instead of claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```

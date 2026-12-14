@@ -675,3 +675,18 @@ Review by Claude Code, outside the IDE:
     and the Cloud9 Kia side listed Vulcan, Zven, Blaber, Thanatos, Loki, with Zven at "10 of 10 champions still
     free" instead of Tactical with no games.
 - The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+
+### 2026-12-15: prompt "Air 15" written
+
+- Claude Code walked the plan board and the scouting window in the browser, with the real store on port 8770 at
+  1366x768. Before that, a script over the store found that none of its 552 series of two or more games repeats
+  a pick within the series, so replaying them under hard Fearless flags nothing false. The walk found two problems:
+  - on the saved test plan, a note typed in "Notes for game 3" was saved, but after a full game 3 draft was entered
+    by keyboard and saved, the column showed only the played draft: the note and the rest of the game's plan were
+    no longer shown anywhere, though `games[2].notes` still held the note;
+  - with T1 vs G2 Esports, From 2026-06-01 and To 2025-06-01 (set from a script; typing into the date boxes in
+    the browser pane did not change them) gave "0 games of G2 Esports in the window" and empty lists, with both
+    inputs valid and no word that the dates were reversed.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+- Claude Code wrote the fifteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 15"):
+  show the plan under a played game, and say so when the window's From date is after its To date.
