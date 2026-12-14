@@ -119,3 +119,10 @@ const BURN_RULE: Record<RuleSet["fearless"], string> = {
 export function burnRuleNote(rules: RuleSet): string {
   return clearsFinalGame(rules) ? `${BURN_RULE[rules.fearless]} The list is cleared for game ${rules.format}.` : BURN_RULE[rules.fearless];
 }
+
+/** What is wrong with a scouting window's dates (YYYY-MM-DD, both ends included): From after To leaves no day in the
+ * window. Null when they are fine: From before or equal to To (a one-day window), or either one empty. */
+export function dateRangeProblem(from: string | undefined, to: string | undefined): string | null {
+  if (!from || !to || from <= to) return null;
+  return `From (${formatDay(from)}) is after To (${formatDay(to)}), so no game can be in the window. Change one of the dates.`;
+}

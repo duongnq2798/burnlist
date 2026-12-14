@@ -203,3 +203,5 @@ textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 1px solid 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .window .dates { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; }
 .window .dates input { font-size: 0.85rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
+.window .dates input[aria-invalid="true"] { border-color: var(--red); }
+.window .date-problem { flex-basis: 100%; margin: 0; font-size: 0.85rem; border-left: 3px solid var(--red); padding: 0.15rem 0.5rem; }

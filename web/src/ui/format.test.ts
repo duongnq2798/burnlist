@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { backNotice, burnRuleNote, clearedNotice, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, noticeCloseButton, poolDetail, replacedNotice, restoredNotice, replayWindow, teamNote } from "./format";
+import { backNotice, burnRuleNote, clearedNotice, dateRangeProblem, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, noticeCloseButton, poolDetail, replacedNotice, restoredNotice, replayWindow, teamNote } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -161,5 +161,23 @@ describe("burnRuleNote", () => {
         expect(burnRuleNote({ format, fearless, resetOnFinalGame: false })).toBe(rule[fearless]);
       }
     }
+  });
+});
+
+describe("dateRangeProblem", () => {
+  it("says, in words, that From is after To", () => {
+    expect(dateRangeProblem("2026-06-01", "2025-06-01"))
+      .toBe("From (1 Jun 2026) is after To (1 Jun 2025), so no game can be in the window. Change one of the dates.");
+  });
+
+  it("has nothing to say when From is before To, or equal to it (a one-day window)", () => {
+    expect(dateRangeProblem("2025-06-01", "2026-06-01")).toBeNull();
+    expect(dateRangeProblem("2025-06-01", "2025-06-01")).toBeNull();
+  });
+
+  it("has nothing to say when either date, or both, is empty", () => {
+    expect(dateRangeProblem(undefined, "2025-06-01")).toBeNull();
+    expect(dateRangeProblem("2026-06-01", undefined)).toBeNull();
+    expect(dateRangeProblem(undefined, undefined)).toBeNull();
   });
 });

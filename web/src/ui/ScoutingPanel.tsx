@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { championKey } from "../data/champions";
 import { playerIndex, type PlayerIndex } from "../data/players";
 import type { Store } from "../data/store";
@@ -9,7 +9,7 @@ import {
   banPriority, fearlessDepth, filterGames, firstPicks, latePicks, latestLineup, playerPool, remainingPool,
   windowBeforeSeries, type ChampionRate, type Window,
 } from "../stats/scouting";
-import { formatRate, formatShare, poolDetail, replayWindow, teamNote } from "./format";
+import { dateRangeProblem, formatRate, formatShare, poolDetail, replayWindow, teamNote } from "./format";
 import { windowChoices } from "./scoutWindow";
 import { ourLineup } from "./series";
 
@@ -72,6 +72,7 @@ function RateList({ title, rows, verb, empty }: { title: string; rows: ChampionR
 
 export function ScoutingPanel({ store, plan, onLineup }: Props) {
   const [who, setWho] = useState<"them" | "us">("them");
+  const dateProblemId = useId();
   // A replayed series starts with the window ending the day before it, for both teams: what a coach would have
   // had before that series. Any other plan starts with no limit.
   const replay = plan.replayOf ? windowBeforeSeries(store, plan.replayOf) : null;
@@ -101,6 +102,9 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const games = filterGames(store, win).filter((g) => g.blue === team || g.red === team);
   const allInWindow = filterGames(store, win);
+  // Reversed dates keep the counts at zero, as the window really holds no game; the dates say why.
+  const dateProblem = dateRangeProblem(win.from, win.to);
+  const dateAria = dateProblem ? { "aria-invalid": true, "aria-describedby": dateProblemId } : {};
 
   // Our side: in a replay, who played the series (ourLineup); the opponent: the lineup kept in the plan.
   const lineup = who === "us" ? ourLineup(store, plan) : plan.opponentLineup.length ? plan.opponentLineup : latestLineup(store, team);
@@ -124,7 +128,7 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
         </p>
       )}
       <details className="window">
-        <summary>{games.length} games of {store.teams[team]} in the window</summary>
+        <summary>{games.length} games of {store.teams[team]} in the window{dateProblem && ": From is after To"}</summary>
         <fieldset>
           <legend>Events</legend>
           {windowChoices(events, win.events).map((c) => (
@@ -136,8 +140,9 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
         </fieldset>
         <fieldset className="dates">
           <legend>Dates</legend>
-          <label>From <input type="date" value={win.from ?? ""} onChange={(e) => setWin({ ...win, from: e.target.value || undefined })} /></label>
-          <label>To <input type="date" value={win.to ?? ""} onChange={(e) => setWin({ ...win, to: e.target.value || undefined })} /></label>
+          <label>From <input type="date" value={win.from ?? ""} onChange={(e) => setWin({ ...win, from: e.target.value || undefined })} {...dateAria} /></label>
+          <label>To <input type="date" value={win.to ?? ""} onChange={(e) => setWin({ ...win, to: e.target.value || undefined })} {...dateAria} /></label>
+          {dateProblem && <p className="date-problem" id={dateProblemId} role="alert">{dateProblem}</p>}
         </fieldset>
         <fieldset>
           <legend>Patches</legend>
