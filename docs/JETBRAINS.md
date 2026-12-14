@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-14): eight Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-14): nine Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") and `f2589c3`, `8c0cd0b` (prompt "Air 8") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") and `e836548`, `c6c7f91` (prompt "Air 9") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -398,4 +398,37 @@ Review by Claude Code, outside the IDE:
   It asks for a tested pure function that finds the exact or close data team names for a typed name, a line under
   each name field with buttons for close names, and a true sentence in the scouting panel for a team that is not
   in the data.
+- The browser's saved plan was put back afterwards.
+
+### 2026-12-14: ninth Air session (prompt "Air 9")
+
+- Two commits, 16:53 and 16:55, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `e836548`: `matchTeam` in the new file `web/src/data/teams.ts` finds the exact data team for a typed name, or
+    up to three data names that contain it. Under each name field of "New series" a line says whether the name is
+    a team in the data (with its games in the store), offers the close names as buttons, or says the team will have
+    no scouting. `resolveTeam` uses `matchTeam`.
+  - `c6c7f91`: for a team with no id in the store, the scouting panel says the name is not a team name in the GRID
+    data and lists similar data names as plain text (`notInDataNote`).
+- The end of the agent's summary, read by Claude Code from the Air window in PyCharm after the session
+  ([screenshot](jetbrains/2026-12-14-air-9-summary-end.jpg); the start was scrolled out of view and is not
+  recorded). Among the agent's own decisions: "letters and digits" includes non-Latin letters and digits; after a
+  close name is chosen, focus goes back into the field, since the button disappears; and a plan team with no id
+  whose name is a data team (a plan made or imported without the store) gets its own sentence, that the team is
+  in the data but the series was started without its data. The agent says it copied the browser's saved plan and
+  put it back with the same checksum, and deleted `.playwright-mcp/`.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 185 passed in 14 files (175 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770 at 1366x768, by keyboard in "New series":
+  - "Cloud9" showed "“Cloud9” is not a team name in the GRID data. Teams with a similar name:" and a "Cloud9 Kia"
+    button; Tab and Enter on it filled the field, put focus back in it, and the line read "Cloud9 Kia is in the
+    GRID data, with 142 games in the store." (142 is also the count of Claude Code's own Python script);
+  - "Team Liquid" offered "Team Liquid Alienware" the same way, the line then read 112 games, and the started
+    series counted "112 games of Team Liquid Alienware in the window";
+  - "Zzq Test" read "“Zzq Test” is not in the GRID data, so this team will have no scouting.";
+  - a series started with "Team Liquid" left as typed showed "Team Liquid is not a team name in the GRID data, so
+    there is nothing to scout. The board still works." and "Teams in the data with a similar name: Team Liquid
+    Alienware.".
 - The browser's saved plan was put back afterwards.
