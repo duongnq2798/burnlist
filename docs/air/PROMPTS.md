@@ -578,3 +578,76 @@ burnlist.series.v1) and put it back afterwards, exactly as you found it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 9: team names that are not in the data, in the series form and the scouting panel (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 8 commits (f2589c3 and 8c0cd0b) were reviewed outside the IDE
+and passed: pytest 49, vitest 175, the build and python -m burnlist check. In the browser, on the real store
+at 1366x768 and by keyboard only: Tab and Shift+Tab stayed inside the draft entry and the replay picker,
+Escape gave focus back to the button that opened each one, choosing a series left focus on "Replay a real
+series", and saving game 3's draft put focus on the "Game 3" heading with a visible outline. The browser's
+saved plan was put back as it was.
+
+The review then recounted the scouting numbers of FlyQuest from the store with a separate Python script, and
+they matched the app (bans when drafting first and second, first picks, a player's pool). It also found one
+problem, in the "New series" form, that hits the people this is for first. Team names in the GRID data are
+sponsor names: Cloud9 is "Cloud9 Kia", Team Liquid is "Team Liquid Alienware", Gen.G is "Gen.G Esports".
+Typing "Cloud9" and "Team Liquid" and pressing "Start series" starts a series with no scouting at all, and the
+scouting panel then says "Team Liquid has no games in the GRID data, so there is nothing to scout", although the
+data has 112 games of Team Liquid Alienware. The form says nothing before the series starts.
+
+Fix it in this order, one commit each. Work test-first where the change has logic: write the test that
+reproduces it, run it and watch it fail, then make it pass. The rules in AGENTS.md apply: synthetic data only
+in tests (made-up team names and ids, as in the existing tests), never commit GRID data or anything derived
+from it, never claim a test or result that did not happen.
+
+Commit rules for every commit:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- The commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. Say under each team name whether it is in the data, and offer the close names (web/src/ui/SeriesSetup.tsx).
+   Today resolveTeam matches a typed name only when it equals a data team name, ignoring case.
+   - Add a pure function that takes the store's teams (id to name) and the typed text and returns either the
+     exact match (by today's rule) or the data teams whose names contain the typed text, compared by lowercase
+     letters and digits only (so "geng" finds "Gen.G Esports" and "team liquid" finds "Team Liquid
+     Alienware"). Names that start with the typed text come first, then alphabetical; at most three; nothing for
+     fewer than two letters or digits. An exact match wins even when longer names also contain it ("Karmine
+     Corp" is a team, and so is "Karmine Corp Blue").
+   - Tests in vitest with made-up teams: an exact match in another case; a short form that finds a longer name;
+     punctuation ignored; an exact match that wins over a longer name containing it; the order and the limit of
+     three; one letter finds nothing; text that matches nothing.
+   - In the form, when the store is loaded and a field is not empty, show one short line under that field,
+     linked to it with aria-describedby:
+     - exact match: that the team is in the GRID data, with its number of games in the store;
+     - close names: that the typed name is not a team name in the GRID data, and one button per close name,
+       labelled with the full name, that puts it in the field;
+     - nothing close: that the name is not in the GRID data, so this team will have no scouting.
+     A typed name that is not in the data still starts a series, as today. Keep the sentence under the fields.
+   - Use the function in resolveTeam too, so the exact-match rule lives in one place.
+
+2. Say what is true when a team is not in the data (web/src/ui/ScoutingPanel.tsx).
+   When the team of the plan has no id in the store, the panel says "<name> has no games in the GRID data".
+   That is wrong for "Team Liquid", whose games are in the data under another name. Say instead that <name> is
+   not a team name in the GRID data, so there is nothing to scout, and that the board still works. If the
+   function from step 1 finds close names for it, list them after the sentence as plain text (for example
+   "Teams in the data with a similar name: Team Liquid Alienware."), with no button: changing a team in a series
+   that has started is out of scope. A plan that has a team with an id keeps today's panel.
+
+After the last commit, open the app in a browser with the real store (python -m burnlist serve) at 1366x768.
+Before you start, copy the browser's saved plan (localStorage key burnlist.series.v1) and put it back
+afterwards, exactly as you found it. In "New series", by keyboard: type "Cloud9" and say what the line under the
+field reads; press the "Cloud9 Kia" button and say what the line reads then, with the number of games; type
+"Team Liquid" as the opponent and choose "Team Liquid Alienware" the same way; start the series and say how many
+games of Team Liquid Alienware the scouting panel counts. Then start a series with "Team Liquid" typed and not
+replaced, and say what the scouting panel says. If you cannot open a browser, say so instead of claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```

@@ -380,3 +380,22 @@ Review by Claude Code, outside the IDE:
   - in the test plan, 20 champions typed into game 3's draft and Enter saved it; the "Enter game 3 draft" button was
     gone, and focus was on the "Game 3" heading with a visible 2 px outline.
 - The browser's saved plan was put back afterwards (games 1 and 2, as before).
+
+### 2026-12-14: prompt "Air 9" written
+
+- With no open findings, Claude Code checked the scouting numbers against the data. A Python script, written apart
+  from the app's code, counted FlyQuest's games in `.cache/store.json`; a temporary vitest file, deleted after the
+  run, printed what the app's own functions return on the same store. They matched: bans when drafting first
+  (Yone 22/52, Gwen 11/52, Aurora, Varus and Vi 8/52, Jarvan IV 7/52), bans when drafting second (Varus 24/61,
+  Yone 16/61, Pantheon and Vi 14/61, Orianna 11/61, Azir 8/61), first picks (Varus 6/52, Azir and Taliyah 4/52,
+  Bard, Karma and Orianna 3/52), and the champion pool of the third player of FlyQuest's latest lineup (Karma 7
+  games, 5 wins). In the store, every game's first pick was made by the team marked as drafting first.
+- In the browser, on the real store at 1366x768, it found one problem in the "New series" form. Team names in the
+  data carry sponsors ("Cloud9 Kia", "Team Liquid Alienware", "Gen.G Esports"). With "Cloud9" and "Team Liquid"
+  typed, the form gave no sign, "Start series" started a series without scouting, and the scouting panel said
+  "Team Liquid has no games in the GRID data", although the store has 112 games of Team Liquid Alienware.
+- Claude Code wrote the ninth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 9").
+  It asks for a tested pure function that finds the exact or close data team names for a typed name, a line under
+  each name field with buttons for close names, and a true sentence in the scouting panel for a team that is not
+  in the data.
+- The browser's saved plan was put back afterwards.
