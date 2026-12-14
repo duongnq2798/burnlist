@@ -4,6 +4,7 @@ import { ROLES } from "../rules/types";
 import type { GamePlan, PlayedGame, Role, Side } from "../rules/types";
 import { teamKey, type SeriesPlan } from "../plan/model";
 import { ChampionChips, ChampionPicker } from "./ChampionPicker";
+import { gameLinks } from "./gameLinks";
 import { planSummary } from "./planSummary";
 
 interface Props {
@@ -80,9 +81,21 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, onC
   const setSide = (i: number, side: Side) => onChange({ ...plan, ourSides: plan.ourSides.map((s, j) => (j === i ? side : s)) });
   const setFirst = (i: number, first: boolean) => onChange({ ...plan, weDraftFirst: plan.weDraftFirst.map((s, j) => (j === i ? first : s)) });
 
+  const links = gameLinks(plan);
+
   return (
     // A Bo5 wraps its columns into rows (see .board.wrap), so every game is reachable without a sideways scrollbar.
     <section className={plan.games.length > 3 ? "board wrap" : "board"} aria-label="Series plan">
+      {links.length > 0 && (
+        // Games 4 and 5 start below the first screen: one button per game puts focus on that game's column heading,
+        // which also scrolls it into view.
+        <nav className="game-jump" aria-label="Go to a game">
+          {links.map((l) => (
+            <button type="button" className="quiet" key={l.gameNumber}
+              onClick={() => document.querySelector<HTMLElement>(`[data-game-heading="${l.gameNumber}"]`)?.focus()}>{l.label}</button>
+          ))}
+        </nav>
+      )}
       {plan.games.map((g, i) => {
         const played = plan.played.find((p) => p.number === g.gameNumber);
         const burned = unavailable(plan.rules, plan.played, us, g.gameNumber);

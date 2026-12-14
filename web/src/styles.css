@@ -77,6 +77,9 @@ button.quiet { background: transparent; border-color: transparent; color: var(--
    1366 px) instead of scrolling sideways behind a scrollbar below the fold. Under 760 px the single column above wins. */
 .board.wrap { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); overflow-x: visible; }
 @media (max-width: 760px) { .board.wrap { grid-template-columns: none; } }
+/* The row of game buttons above a wrapped board spans every column. */
+.game-jump { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; }
+[data-game-heading] { scroll-margin-top: 0.75rem; }
 .game-col { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .game-col.is-played { background: transparent; border-style: dashed; }
 .game-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem; }
