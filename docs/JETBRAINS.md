@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-14): nine Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-14): ten Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") and `e836548`, `c6c7f91` (prompt "Air 9") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") and `b86a091`, `1a50fe2` (prompt "Air 10") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -446,3 +446,38 @@ Review by Claude Code, outside the IDE:
   It asks for a tested function that says whether a plan holds work, the replaced plan kept under its own storage
   key, and a "Bring it back" button in the existing notice, with no question added before the three actions.
 - The browser's saved plan was put back afterwards.
+
+### 2026-12-14: tenth Air session (prompt "Air 10")
+
+- Two commits, 17:13 and 17:15, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `b86a091`: `holdsWork` in `web/src/plan/model.ts` says whether a plan holds the user's own work (bans, picks,
+    backups, expected picks, notes, games entered by hand; replayed games do not count). `savePrevious`,
+    `loadPrevious` and `clearPrevious` in `web/src/plan/storage.ts` keep one replaced plan under the key
+    `burnlist.series.previous.v1`.
+  - `1a50fe2`: "Start series", choosing a replay and importing a file go through one `replacePlan` in `App.tsx`.
+    When the replaced plan holds work, it is kept, and the notice says "The plan for <us> vs <them> was
+    replaced." with "Bring it back", which swaps the two plans.
+- The end of the agent's summary, read by Claude Code from the Air window in PyCharm after the session
+  ([screenshot](jetbrains/2026-12-14-air-10-summary-end.jpg); the start was scrolled out of view and is not
+  recorded). The agent says it checked the replay, "New series" and "Import plan" paths, and a reload. On the
+  reload, which the prompt left to it, it decided that a kept plan is offered again after a reload, and wrote the
+  cost: the notice comes back on every reload until the next replacement overwrites the kept plan, because
+  Dismiss only hides it for that page view and the prompt asked to keep Dismiss as it was. It says it put the
+  saved plan back with the same checksum, removed `burnlist.series.previous.v1`, and deleted `.playwright-mcp/`.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 192 passed in 14 files (185 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean, no `.playwright-mcp/`
+  folder was left, and browser storage held only `burnlist.series.v1`.
+- In the browser, with the real store on port 8770 at 1366x768:
+  - with the saved test plan (two games entered by hand), choosing T1 vs KT Rolster (LCK Cup 2025) as T1 by
+    keyboard showed "The plan for Alpha Test vs Bravo Test was replaced." with "Bring it back";
+  - Enter on "Bring it back" showed "The plan for Alpha Test vs Bravo Test is back.", kept focus on the button, and
+    the stored plan was byte for byte the one from before; Enter again brought T1 vs KT Rolster back, with "Show the
+    real game 1" still offered;
+  - importing a made-up "Charlie Test vs Delta Test" file, set on the file input from a script, showed "Imported
+    charlie.json. The plan for Alpha Test vs Bravo Test was replaced." with "Bring it back".
+- Confirmed the cost the agent wrote down: after Enter on "Dismiss" and a reload, the notice "The plan for Alpha
+  Test vs Bravo Test, replaced earlier, is kept." came back, and it comes back on every reload. `clearPrevious` is
+  not called anywhere in the app. Left open for the owner to decide.
+- The browser's saved plan was put back afterwards and the previous-plan key removed.
