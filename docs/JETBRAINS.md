@@ -1,8 +1,8 @@
 # JetBrains usage
 
-**Status (2026-12-14): three Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
-"Air 1"), `6ed04ce` (prompt "Air 2") and `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3")
-were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+**Status (2026-12-14): four Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+"Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3") and
+`9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -171,3 +171,44 @@ evidence, and never claims usage that did not happen.
   - a played game is checked only against earlier games, so entering or editing games out of order can leave
     an impossible series unflagged.
 - It asks the agent to check each change in a browser by keyboard after the last commit, or to say it could not.
+
+### 2026-12-14: fourth Air session (prompt "Air 4")
+
+- The owner ran the prompt in JetBrains Air. Four commits, 12:17 to 12:22, each with the line "Made with Claude
+  Agent in JetBrains Air (PyCharm).":
+  - `9e8519c`: each player's pool gets a "Win rates and game numbers" `<details>` element, built by `poolDetail`
+    and `gameBreakdown` in `web/src/ui/format.ts`. The tooltip that held this is gone.
+  - `1a574a9`: `playerPool` returns games per team. A row with games for another team says which teams, with
+    games for each (`teamNote`), and a line above the pools explains it.
+  - `6d75d07`: a lineup slot is a text box with suggestions for every player in the store, labelled by the team
+    of the player's latest game (`web/src/data/players.ts`, `resolvePlayer`). An unknown name shows "No games in
+    the data for <name>."
+  - `380aed5`: `seriesProblems` in `engine.ts` checks every played game against the games before it. The board
+    lists a played game's problems in its column, and the draft entry warns which later game saving would give a
+    problem, without blocking the save (`laterGameWarnings`).
+- Not recorded here: the agent's own summary and the Air window. The owner has not shared them yet, so whether the
+  agent checked the changes in a browser is not known.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 136 passed in 11 files (105 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked".
+- In the browser, with the real store on port 8770:
+  - In a series entered by hand, game 1 was edited to pick a champion game 2 also picked. The draft entry showed
+    "Game 2 would then have a problem: …". With that game 1 saved, game 2's column listed the problem and game 1
+    showed none. The plan was put back afterwards.
+  - Replaying a real LCK Cup 2025 series, the pool detail opened with Enter from the keyboard and read like
+    "won 1 of 5 games (20%, 95% interval 4–62%), small sample; played in game 1 ×3, game 2 ×1, game 3 ×1".
+  - One opposing player had games for two teams in the window, and the rows said which.
+  - Typing "blaber" and Enter in a lineup slot chose the Cloud9 Kia player and showed his pool. A made-up name
+    showed "No games in the data for <name>." and was kept in the saved plan as typed.
+  - The console showed no new errors.
+- On the real store, 282 players are suggested and no two share a display name, so the shared-name path is
+  tested only with the fixture.
+- Finding: one real series now shows a false problem. In series 2754353 game 2, GRID records Zyra as T1's ban and
+  Jax as T1's pick in two actions that come in the reverse of the standard order (one of the two draft-order
+  deviations in the build report; the rosters confirm Jax). The app places replayed actions by the standard order,
+  so since v1 the board has shown Zyra as T1's pick 6 and Jax as a ban, burned Zyra and not Jax. With this change,
+  game 3 also shows "Action 6: Zyra was picked by T1 in game 2", which the data contradicts. The other deviation
+  game (series 2901037 game 3) has its first two bans in the reverse order. This bug was in the replay code before
+  Air 4; the agent's change makes it visible.
+
