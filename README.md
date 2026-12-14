@@ -119,6 +119,9 @@ During frontend work, `npm run dev` in `web/` serves the app with hot reload and
 Design and plan: `docs/superpowers/specs/2026-12-14-burnlist-design.md`,
 `docs/superpowers/plans/2026-12-14-burnlist-v1.md`. Rules for coding agents: `AGENTS.md`.
 
+How it was built with AI, and what went wrong: [AI_SHOWCASE.md](AI_SHOWCASE.md). Every JetBrains Air session and its
+review: [docs/JETBRAINS.md](docs/JETBRAINS.md).
+
 ## Licence
 
 The code is released under the MIT licence: see [LICENSE](LICENSE). It does not cover the GRID data.
@@ -126,6 +129,7 @@ The code is released under the MIT licence: see [LICENSE](LICENSE). It does not 
 ## Data licence
 
 The GRID match data is licensed for this hackathon only: it may not be redistributed or used commercially. This
-repository contains no GRID data and nothing derived from it; the store is built locally from your own copy and
-git-ignored, and `python -m burnlist check` guards against committing it. Match data is provided by GRID. League of
+repository contains no GRID data and no file built from it; the store is built locally from your own copy and
+git-ignored, and `python -m burnlist check` guards against committing it. The docs quote a few aggregate counts
+as results of the project (for example the build summary above). Match data is provided by GRID. League of
 Legends is a trademark of Riot Games, Inc. This project is not endorsed by Riot Games.
