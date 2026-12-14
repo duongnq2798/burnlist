@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { backNotice, clearedNotice, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, noticeCloseButton, poolDetail, replacedNotice, restoredNotice, replayWindow, teamNote } from "./format";
+import { backNotice, burnRuleNote, clearedNotice, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, noticeCloseButton, poolDetail, replacedNotice, restoredNotice, replayWindow, teamNote } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -142,5 +142,24 @@ describe("clearedNotice", () => {
 describe("restoredNotice", () => {
   it("says the cleared game is back", () => {
     expect(restoredNotice(2)).toBe("Game 2's draft is back.");
+  });
+});
+
+describe("burnRuleNote", () => {
+  const rule = {
+    hard: "Picked champions are burned for both teams.",
+    soft: "Picked champions are burned for the team that picked them.",
+    off: "Standard draft: nothing is burned.",
+  };
+
+  it("adds the final-game sentence only when the list is really cleared: Bo3 or Bo5 with Fearless on", () => {
+    for (const format of [1, 3, 5] as const) {
+      for (const fearless of ["hard", "soft", "off"] as const) {
+        const clears = format > 1 && fearless !== "off";
+        expect(burnRuleNote({ format, fearless, resetOnFinalGame: true }))
+          .toBe(clears ? `${rule[fearless]} The list is cleared for game ${format}.` : rule[fearless]);
+        expect(burnRuleNote({ format, fearless, resetOnFinalGame: false })).toBe(rule[fearless]);
+      }
+    }
   });
 });

@@ -1,3 +1,5 @@
+import { clearsFinalGame } from "../rules/engine";
+import type { RuleSet } from "../rules/types";
 import type { Rate } from "../stats/wilson";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -104,4 +106,16 @@ export function clearedNotice(n: number, newerDraft: boolean): { text: string; u
 /** The notice after "Undo" put game `n`'s cleared draft back. */
 export function restoredNotice(n: number): string {
   return `Game ${n}'s draft is back.`;
+}
+
+const BURN_RULE: Record<RuleSet["fearless"], string> = {
+  hard: "Picked champions are burned for both teams.",
+  soft: "Picked champions are burned for the team that picked them.",
+  off: "Standard draft: nothing is burned.",
+};
+
+/** The burned strip's sentence about the rules. The final-game sentence uses the engine's own condition, so a plan
+ * stored or imported with the option set on a Bo1 or a standard draft still reads true. */
+export function burnRuleNote(rules: RuleSet): string {
+  return clearsFinalGame(rules) ? `${BURN_RULE[rules.fearless]} The list is cleared for game ${rules.format}.` : BURN_RULE[rules.fearless];
 }

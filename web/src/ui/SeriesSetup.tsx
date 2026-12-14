@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import type { Store } from "../data/store";
 import { matchTeam } from "../data/teams";
+import { clearsFinalGame } from "../rules/engine";
 import type { RuleSet } from "../rules/types";
 import { newSeries, type SeriesPlan, type TeamRef } from "../plan/model";
 import { latestLineup } from "../stats/scouting";
@@ -55,14 +56,18 @@ export function SeriesSetup({ store, onStart, onCancel }: Props) {
   const [them, setThem] = useState("");
   const [format, setFormat] = useState<RuleSet["format"]>(3);
   const [fearless, setFearless] = useState<RuleSet["fearless"]>("hard");
+  // The user's choice for the final-game box. It only applies while the box is enabled (Bo3 or Bo5 with Fearless
+  // on); while disabled the box shows unticked and the plan gets false, and the choice shows again once enabled.
   const [reset, setReset] = useState(false);
+  const resetAllowed = clearsFinalGame({ format, fearless, resetOnFinalGame: true });
+  const resetOnFinalGame = reset && resetAllowed;
   const teamNames = store ? Object.values(store.teams).sort((a, b) => a.localeCompare(b)) : [];
   const ready = us.trim() !== "" && them.trim() !== "" && us.trim().toLowerCase() !== them.trim().toLowerCase();
 
   const start = () => {
     const usRef = resolveTeam(store, us);
     const themRef = resolveTeam(store, them);
-    const plan = newSeries(usRef, themRef, { format, fearless, resetOnFinalGame: reset });
+    const plan = newSeries(usRef, themRef, { format, fearless, resetOnFinalGame });
     if (store && themRef.id) plan.opponentLineup = latestLineup(store, themRef.id);
     onStart(plan);
   };
@@ -86,7 +91,7 @@ export function SeriesSetup({ store, onStart, onCancel }: Props) {
         <label className="check"><input type="radio" name="fearless" checked={fearless === "soft"} onChange={() => setFearless("soft")} />Soft Fearless: picks burn for the team that picked</label>
         <label className="check"><input type="radio" name="fearless" checked={fearless === "off"} onChange={() => setFearless("off")} />Standard draft</label>
       </fieldset>
-      <label className="check"><input type="checkbox" checked={reset} onChange={(e) => setReset(e.target.checked)} disabled={format === 1 || fearless === "off"} />Clear the burned list for the last possible game</label>
+      <label className="check"><input type="checkbox" checked={resetOnFinalGame} onChange={(e) => setReset(e.target.checked)} disabled={!resetAllowed} />Clear the burned list for the last possible game</label>
       <div className="game-actions">
         {onCancel && <button type="button" className="quiet" onClick={onCancel}>Cancel</button>}
         <button type="submit" className="primary" disabled={!ready}>Start series</button>

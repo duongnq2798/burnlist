@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STANDARD_ORDER } from "./draftOrder";
-import { planConflicts, seriesProblems, unavailable, validateDraft } from "./engine";
+import { clearsFinalGame, planConflicts, seriesProblems, unavailable, validateDraft } from "./engine";
 import { championKey } from "./key";
 import type { GamePlan, PlayedGame, RuleSet } from "./types";
 
@@ -231,5 +231,24 @@ describe("seriesProblems", () => {
     const g3 = played(3, A, B, ["Azir", "Vi", "Rell", "Varus", "Gnar"], ["Orianna", "Sejuani", "Jhin", "Leona", "Jayce"]);
     expect(seriesProblems({ ...hard, resetOnFinalGame: true }, [g3, g1])).toEqual(new Map());
     expect([...seriesProblems(hard, [g3, g1]).keys()]).toEqual([3]);
+  });
+});
+
+describe("clearsFinalGame", () => {
+  it("is true only when the box is ticked, the series is longer than one game and Fearless is on", () => {
+    for (const format of [1, 3, 5] as const) {
+      for (const fearless of ["hard", "soft", "off"] as const) {
+        expect(clearsFinalGame({ format, fearless, resetOnFinalGame: true })).toBe(format > 1 && fearless !== "off");
+        expect(clearsFinalGame({ format, fearless, resetOnFinalGame: false })).toBe(false);
+      }
+    }
+  });
+
+  it("agrees with unavailable: nothing is burned in the last game exactly when it is true", () => {
+    const games = [played(1, A, B, ["Ahri"], ["Azir"]), played(2, A, B, ["Orianna"], ["Syndra"])];
+    for (const fearless of ["hard", "soft", "off"] as const) {
+      const rules: RuleSet = { format: 3, fearless, resetOnFinalGame: true };
+      expect(unavailable(rules, games, A, 3).size === 0).toBe(clearsFinalGame(rules) || fearless === "off");
+    }
   });
 });

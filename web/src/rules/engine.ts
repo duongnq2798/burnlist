@@ -6,8 +6,14 @@ import type { Burn, DraftProblem, GamePlan, PlanConflict, PlayedGame, RuleSet } 
 type Namer = (team: string) => string;
 const asIs: Namer = (t) => t;
 
+/** Whether the burned list is really cleared for the last possible game: the option is set, the series is longer
+ *  than one game, and Fearless is on (under a standard draft nothing is burned to clear). */
+export function clearsFinalGame(rules: RuleSet): boolean {
+  return rules.resetOnFinalGame && rules.format > 1 && rules.fearless !== "off";
+}
+
 function resets(rules: RuleSet, gameNumber: number): boolean {
-  return rules.resetOnFinalGame && rules.format > 1 && gameNumber === rules.format;
+  return clearsFinalGame(rules) && gameNumber === rules.format;
 }
 
 /** Champions `team` cannot pick in game `gameNumber`, keyed by championKey, each with why.
