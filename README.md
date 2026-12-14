@@ -67,8 +67,9 @@ replay are hidden.
 
 ### In PyCharm
 
-Shared run configurations: `Burnlist: build`, `Burnlist: serve`, `Burnlist: tests`, `Burnlist: check`. They expect
-the virtual environment at `.venv`.
+Shared run configurations: `Burnlist: build`, `Burnlist: serve`, `Burnlist: tests`, `Burnlist: check`. They run with
+the project interpreter, on Windows, macOS and Linux alike; set it to the `.venv` created above (Settings → Python
+Interpreter → Add Interpreter → Existing).
 
 ## A 60-second tour
 
