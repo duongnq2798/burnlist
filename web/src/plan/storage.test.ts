@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { fixtureStore } from "../stats/fixture";
+import { seriesFromStore } from "../ui/series";
 import { clearPlayed, holdsWork, newSeries, restorePlayed } from "./model";
 import { clearPrevious, exportPlan, importPlan, loadLocal, loadPrevious, PREVIOUS_KEY, saveLocal, savePrevious, STORAGE_KEY } from "./storage";
 
@@ -250,5 +252,66 @@ describe("clearPlayed and restorePlayed", () => {
     const { plan: cleared, cleared: g2 } = clearPlayed(p, 2);
     const redone = { ...cleared, played: [...cleared.played, game(2, "Orianna")] };
     expect(restorePlayed(redone, g2!)).toBeNull();
+  });
+});
+
+describe("plans whose games do not fit together", () => {
+  const manual = (number: number, first = "Alpha Test", second = "Bravo Test", blue = first, pick = "Jinx") => ({
+    number, first, second, blue, source: "manual" as const,
+    actions: Array.from({ length: 20 }, (_, i) => (i === 6 ? pick : `Ban${i}-${number}`)),
+  });
+  const valid = () => ({ ...newSeries({ name: "Alpha Test" }, { name: "Bravo Test" }, { ...rules, fearless: "soft" as const }), played: [manual(1), manual(2, "Bravo Test", "Alpha Test", "Alpha Test")] });
+  const asFile = (p: unknown) => JSON.stringify(p);
+
+  it("takes a plan whose games fit together", () => {
+    expect(importPlan(asFile(valid())).plan).not.toBeNull();
+  });
+
+  it("rejects two played games with the same number", () => {
+    const p = valid();
+    p.played.push(manual(2, "Alpha Test", "Bravo Test", "Alpha Test", "Syndra"));
+    const r = importPlan(asFile(p));
+    expect(r.plan).toBeNull();
+    expect(r.error).toBe("That file is not a usable Burnlist plan: game 2 is entered twice.");
+  });
+
+  it("rejects a played game whose teams are not the plan's two teams", () => {
+    for (const g of [
+      manual(2, "Charlie Test", "Alpha Test", "Charlie Test"), // a third team
+      manual(2, "Alpha Test", "Alpha Test"),                  // one team twice
+      manual(2, "Alpha Test", "Bravo Test", "Charlie Test"),  // blue is neither
+    ]) {
+      const p = { ...valid(), played: [manual(1), g] };
+      const r = importPlan(asFile(p));
+      expect(r.plan).toBeNull();
+      expect(r.error).toBe("That file is not a usable Burnlist plan: game 2 is not between Alpha Test and Bravo Test.");
+    }
+  });
+
+  it("rejects games out of order or numbered alike", () => {
+    const p = valid();
+    p.games = p.games.map((g) => ({ ...g, gameNumber: 1 }));
+    const r = importPlan(asFile(p));
+    expect(r.plan).toBeNull();
+    expect(r.error).toBe("That file is not a usable Burnlist plan: the plan for game 2 is numbered 1.");
+  });
+
+  it("keeps a plan with a replayed game, whose teams are store ids, in storage, and exports it", () => {
+    const { plan, queue } = seriesFromStore(fixtureStore, "S-1", "T-ALPHA");
+    const withReplay = { ...plan, played: [queue[0]!, { ...manual(2, "T-BRAVO", "T-ALPHA", "T-BRAVO") }] };
+    const s = memoryStorage();
+    saveLocal(withReplay, s);
+    expect(loadLocal(s)).toEqual({ plan: withReplay, error: null });
+    const back = importPlan(exportPlan(withReplay));
+    expect(back.error).toBeNull();
+    expect(back.plan!.played.map((g) => g.number)).toEqual([2]);
+  });
+
+  it("starts a new series when the saved plan is damaged this way", () => {
+    const s = memoryStorage();
+    const p = valid();
+    p.played.push(manual(1));
+    s.setItem(STORAGE_KEY, JSON.stringify(p));
+    expect(loadLocal(s)).toEqual({ plan: null, error: "The saved series could not be read, so a new one was started." });
   });
 });

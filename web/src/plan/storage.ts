@@ -1,5 +1,5 @@
 import { ROLES } from "../rules/types";
-import type { SeriesPlan } from "./model";
+import { teamKey, type SeriesPlan } from "./model";
 
 export const STORAGE_KEY = "burnlist.series.v1";
 /** The plan the current one replaced, kept so it can be brought back. One plan only. */
@@ -20,9 +20,35 @@ function isRolePlan(x: unknown): boolean {
   return isNameOrEmpty(r.main) && isStringArray(r.backups);
 }
 
-/** Shape check for a plan read from storage or a file, down to every name, so a damaged file is
- * rejected here instead of breaking the board later. */
+/** A plan read from storage or a file: its shape down to every name, and its games fitting together (planProblem),
+ * so a damaged file is rejected here instead of breaking the board later. */
 export function isSeriesPlan(x: unknown): x is SeriesPlan {
+  return hasPlanShape(x) && planProblem(x) === null;
+}
+
+/** What makes a well-shaped plan's games not fit together, or null: the plan for game i must be numbered i, no game
+ * may be entered twice, and each played game must be between the plan's two teams (first and second are the two
+ * teams, each once, by teamKey: a store id for a team from the data, as in a replayed game, else the typed name;
+ * blue is one of them). */
+export function planProblem(plan: SeriesPlan): string | null {
+  const misnumbered = plan.games.findIndex((g, i) => g.gameNumber !== i + 1);
+  if (misnumbered >= 0) return `the plan for game ${misnumbered + 1} is numbered ${plan.games[misnumbered]!.gameNumber}`;
+  const seen = new Set<number>();
+  for (const g of [...plan.played].sort((a, b) => a.number - b.number)) {
+    if (seen.has(g.number)) return `game ${g.number} is entered twice`;
+    seen.add(g.number);
+  }
+  const us = teamKey(plan.us);
+  const them = teamKey(plan.them);
+  for (const g of plan.played) {
+    const pair = (g.first === us && g.second === them) || (g.first === them && g.second === us);
+    if (!pair || (g.blue !== us && g.blue !== them)) return `game ${g.number} is not between ${plan.us.name} and ${plan.them.name}`;
+  }
+  return null;
+}
+
+/** Shape check, down to every name. */
+function hasPlanShape(x: unknown): x is SeriesPlan {
   if (!x || typeof x !== "object") return false;
   const p = x as Record<string, unknown>;
   const rules = p.rules as Record<string, unknown> | undefined;
@@ -82,6 +108,8 @@ export function exportPlan(plan: SeriesPlan): string {
 export function importPlan(text: string): Result {
   try {
     const parsed: unknown = JSON.parse(text);
+    const problem = hasPlanShape(parsed) ? planProblem(parsed) : null;
+    if (problem) return { plan: null, error: `That file is not a usable Burnlist plan: ${problem}.` };
     if (isSeriesPlan(parsed)) {
       // An imported plan is not a replay here, whatever the file says.
       const { replayOf: _, ...plan } = parsed;
