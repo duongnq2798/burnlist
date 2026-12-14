@@ -81,7 +81,8 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, onC
   const setFirst = (i: number, first: boolean) => onChange({ ...plan, weDraftFirst: plan.weDraftFirst.map((s, j) => (j === i ? first : s)) });
 
   return (
-    <section className="board" aria-label="Series plan">
+    // A Bo5 wraps its columns into rows (see .board.wrap), so every game is reachable without a sideways scrollbar.
+    <section className={plan.games.length > 3 ? "board wrap" : "board"} aria-label="Series plan">
       {plan.games.map((g, i) => {
         const played = plan.played.find((p) => p.number === g.gameNumber);
         const burned = unavailable(plan.rules, plan.played, us, g.gameNumber);
