@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-15): sixteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-15): seventeen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14"), `21fd5ad`, `3d01de1` (prompt "Air 15") and `184b872`, `a10c988` (prompt "Air 16") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14"), `21fd5ad`, `3d01de1` (prompt "Air 15"), `184b872`, `a10c988` (prompt "Air 16") and `a5fc84a`, `b4c1147` (prompt "Air 17") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -807,3 +807,40 @@ Review by Claude Code, outside the IDE:
   ("Air 17"): reject imported plans whose games do not fit together, and give a Bo5 a visible way to each game.
   The prompt also asks the agent not to use `git stash`.
 
+### 2026-12-15: seventeenth Air session (prompt "Air 17")
+
+- When the owner first said the session was done, Claude Code found no new commit and the Burnlist window in
+  PyCharm still showing the Air 16 summary; the prompt had not been run there yet. The owner ran it afterwards.
+- Two commits, 01:59 and 02:01, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `a5fc84a`: `planProblem` in `web/src/plan/storage.ts` rejects a plan whose game plan i is not numbered i, whose
+    played games repeat a number, or whose played game is not between the plan's two teams by `teamKey` (blue one
+    of them); `isSeriesPlan` now requires it. An import names the problem ("That file is not a usable Burnlist
+    plan: ..."); a file that is not a plan at all keeps "That file is not a Burnlist plan.". The commit body says
+    a damaged saved plan now gets "The saved series could not be read, so a new one was started.", as intended.
+  - `b4c1147`: a board of more than three games opens with a row of buttons labelled "Go to a game", one per game
+    ("Game N, played" once entered or replayed), each putting focus on that game's column heading; `gameLinks` in
+    `web/src/ui/gameLinks.ts` decides the list and is tested. Bo1 and Bo3 get no row.
+- The end of the agent's summary, read in the PyCharm window
+  ([screenshot](jetbrains/2026-12-15-air-17-summary-end.jpg)); the start was not visible. It says the agent reached
+  game 5 by keyboard after a reload (11 Tab presses, then Enter, focus on the "Game 5" heading at y=375, the same at
+  1280x800), put its browser's plan back, and chose buttons over links so the address does not change. It names a
+  side effect it added: `scroll-margin-top` on every game heading, which also applies when "Clear game" or "Undo"
+  focuses a heading in a Bo3. No `git stash` was used this time: the stash list was empty.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 246 passed in 19 files (237 in 18 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770 at 1366x768, files set on the file input from a script:
+  - the copy with game 2 entered twice gave "That file is not a usable Burnlist plan: game 2 is entered twice.";
+    the one naming "Charlie Test" gave "... game 2 is not between Alpha Test and Bravo Test."; the one with every
+    game plan numbered 1 gave "... the plan for game 2 is numbered 1."; `{"hello":1}` gave "That file is not a
+    Burnlist plan."; after each refusal the saved plan was unchanged;
+  - an undamaged copy of the saved plan imported, with two played games;
+  - "Replay a real series", the 2026-10-03 LCS series as Cloud9 Kia (Cloud9 Kia vs LYON, Bo5, hard Fearless), with
+    "Show the real game 1" and "Show the real game 2": the row read "Game 1, played", "Game 2, played", "Game 3",
+    "Game 4", "Game 5". After a reload the replayed plan loaded with its two games and the same row;
+  - from the top of that page, 11 Tab presses reached "Game 5"; Enter put focus on the "Game 5" heading, with a
+    visible 2 px outline, at y=375 after the page scrolled;
+  - the saved Bo3 test plan shows no row.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
