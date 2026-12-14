@@ -844,3 +844,18 @@ Review by Claude Code, outside the IDE:
     visible 2 px outline, at y=375 after the page scrolled;
   - the saved Bo3 test plan shows no row.
 - The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+
+### 2026-12-15: prompt "Air 18" written
+
+- Claude Code walked "Clear game" and the scouting window in the browser, with the real store on port 8770 at
+  1366x768. It found two problems:
+  - on the saved test plan, "Clear game" under game 2 and then under game 1 each showed "Game N's draft was
+    cleared. Undo Dismiss"; Undo brought back game 1 only ("Game 1's draft is back."), and game 2's draft (ten
+    picks and a ban) was gone with no way back and no word about it, as App.tsx keeps one cleared game;
+  - with T1 vs G2 Esports, ticking the event "LEC - Winter 2025" gave 20 games, and also ticking patch "16.10" gave
+    "0 games of G2 Esports in the window" and empty lists, with no word that the ticked event and patch share no
+    game and no count beside any box.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+- Claude Code wrote the eighteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md)
+  ("Air 18"): keep every cleared game recoverable, and count the games each window choice would add.
+

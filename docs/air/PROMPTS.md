@@ -1162,3 +1162,68 @@ instead of claiming it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 18: undo for every cleared game, and window choices that hold no game (written 2026-12-15)
+
+```
+Read AGENTS.md and README.md first. Your Air 17 commits (a5fc84a, b4c1147) were reviewed outside the IDE and
+passed: pytest 49, vitest 246, the build and python -m burnlist check. In the browser, on the real store at
+1366x768: the three damaged copies gave "That file is not a usable Burnlist plan: game 2 is entered twice.",
+"... game 2 is not between Alpha Test and Bravo Test." and "... the plan for game 2 is numbered 1.", each leaving
+the saved plan as it was; an undamaged copy imported; a replayed Cloud9 Kia vs LYON Bo5 with two real games
+loaded again after a reload; and from the top of that page 11 Tab presses and Enter put focus on the "Game 5"
+heading. The saved Bo3 shows no row of game buttons.
+
+A walk of "Clear game" and of the scouting window found two problems. Fix them in two commits, one per problem.
+Work test-first: write the test that reproduces each problem, run it and watch it fail, then make it pass. The
+rules in AGENTS.md apply: synthetic data only in tests, never commit GRID data or anything derived from it, never
+claim a test or result that did not happen.
+
+Commit rules:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- Each commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not use git stash. Do not push.
+
+1. Clearing a second game throws away the first one's Undo, without a word (web/src/App.tsx, the cleared state).
+   Found: on the saved test plan (games 1 and 2 entered), "Clear game" under game 2 showed "Game 2's draft was
+   cleared. Undo Dismiss". "Clear game" under game 1 then showed "Game 1's draft was cleared. Undo Dismiss", and
+   Undo brought back game 1 only ("Game 1's draft is back."). Game 2's draft, its ten picks and its ban entered by
+   hand, was gone, with no way back and nothing that said so. App.tsx keeps one cleared game
+   (useState<PlayedGame | null>).
+   - Every cleared game stays recoverable until something ends the chance to undo: the notice names each cleared
+     game and offers to bring each back (or all of them; choose and say why). Restoring one leaves the others
+     recoverable. What ends the chance today still ends it: replacing the plan (new series, replay, import),
+     "Bring it back", export and Dismiss end it for all of them; entering a new draft for a cleared game ends it
+     for that game, with the line clearedNotice gives now.
+   - Put the list logic (add a cleared game, restore one, what the notice says) in pure functions and test them in
+     vitest: one clear, two clears then restoring each in either order, and a clear of the same game twice.
+
+2. Ticking an event and a patch that share no game empties the window with no reason given
+   (web/src/ui/ScoutingPanel.tsx, web/src/ui/scoutWindow.ts).
+   Found: T1 vs G2 Esports. The window offered 5 events and 19 patches for G2 Esports. Ticking "LEC - Winter 2025"
+   gave "20 games of G2 Esports in the window"; also ticking patch "16.10" gave "0 games of G2 Esports in the
+   window" and "No games drafting first in the window.", while the only note still read "No box ticked means every
+   event or patch; empty dates mean no limit. Both ends are included." Nothing says that ticked events and ticked
+   patches must both match, or which choices still hold games.
+   - Each event and patch box shows how many of the team's games it would add to the window as it stands, so a
+     coach sees before ticking that "16.10" holds 0 of the LEC Winter 2025 games; and when the window is empty
+     because the ticked events, patches and dates share no game, a line says so in words. Keep the reversed-dates
+     line from Air 15 as it is.
+   - Put the counting in a pure function and test it in vitest with synthetic games: no box ticked, one event,
+     one event and one patch that share games, and one that share none.
+
+After the commits, open the app in a browser with the real store (python -m burnlist serve) at 1366x768. Before
+you start, copy the browser's saved plan (burnlist.series.v1) and put it back afterwards, exactly as you found it,
+and leave no burnlist.series.previous.v1 key behind. Then: on the saved plan clear game 2, then game 1, and say
+what the notice offers; bring back game 2 first, then game 1, and say whether both drafts are as they were. Then
+start T1 vs G2 Esports, tick "LEC - Winter 2025", and say what the "16.10" box and the window read before and after
+ticking it. If you cannot open a browser, say so instead of claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```
