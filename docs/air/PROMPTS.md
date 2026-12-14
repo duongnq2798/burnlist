@@ -839,3 +839,71 @@ cannot open a browser, say so instead of claiming it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 13: scouting window across opponents, and the search boxes for screen readers (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 12 commits (b79564e, 644ff32) were reviewed outside the IDE and
+passed: pytest 49, vitest 204, the build and python -m burnlist check. In the browser, on the real store at
+1366x768, by keyboard: "Clear game" on game 2 showed "Game 2's draft was cleared." with Undo and Dismiss, and focus
+went to the "Game 2" heading; Undo showed "Game 2's draft is back.", the saved plan was byte for byte as before,
+and focus stayed on the heading. In "New series" the reset box was unticked and disabled for Standard draft and
+for Bo1, the plan was saved with false, and the strip no longer said the list is cleared.
+
+A walk of the scouting panel and the champion search boxes found two problems. Fix them in two commits, one per
+problem. Work test-first: write the test that reproduces each problem, run it and watch it fail, then make it
+pass. The rules in AGENTS.md apply: synthetic data only in tests, never commit GRID data or anything derived from
+it, never claim a test or result that did not happen.
+
+Commit rules:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- Each commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. The scouting window of one opponent is kept for another opponent, and then scouting shows nothing with no
+   reason given (web/src/App.tsx, web/src/ui/ScoutingPanel.tsx).
+   Found: with T1 vs G2 Esports on the board, ticking the event "LEC - Winter 2025" in the scouting window gave
+   "20 games of G2 Esports in the window". Then "Import plan" with a plan file for T1 vs Gen.G Esports: the
+   window still held the LEC event, which Gen.G never played. The summary read "0 games of Gen.G Esports in the
+   window", every list said there were no games, each player read "0 of 0 champions still free" and "No games in
+   the window", and none of Gen.G's event boxes was ticked, so nothing on screen said why. The cause is in App.tsx:
+   ScoutingPanel is keyed "plan" for every plan that is not a replay, so its window state survives a plan change
+   that does not pass through the "New series" form. "Bring it back" swaps the plan the same way.
+   - When the plan's teams change (import, "Bring it back", or any other way), each side's scouting window starts
+     fresh, as it does after "New series". A replayed series keeps its own starting window (the day before it).
+   - A window that still holds an event or patch the team never played must not hide it: either drop such values
+     or show them as ticked boxes the user can untick. Say what you chose and why.
+   - Put the logic that can be tested (the key or reset rule, and the handling of foreign events and patches) in
+     pure functions and test them in vitest.
+
+2. The champion search boxes do not tell a screen reader which suggestion is chosen (web/src/ui/ChampionPicker.tsx,
+   web/src/ui/DraftEntry.tsx).
+   Found: in a ban box on the board ("Add game 1 ban"), typing "ah" and pressing ArrowDown marks "Malzahar" with
+   aria-selected="true", but the input has no aria-activedescendant and the options have no id, so a screen reader
+   says nothing as the arrow keys move; it has no aria-autocomplete either. In the draft entry pop-up the search
+   input ("draft-search") is not a combobox at all: it has no role, no aria-controls and no aria-expanded, and its
+   listbox ("Matching champions") is not tied to it.
+   - Both inputs follow the ARIA combobox pattern with a listbox popup: role="combobox", aria-autocomplete="list",
+     aria-controls naming the listbox, aria-expanded true only while suggestions show, each option with a unique id,
+     and aria-activedescendant pointing at the marked option while the list shows (none when it is empty).
+   - Keep the keys as they are (Enter, ArrowUp, ArrowDown, Escape in the board picker; Backspace on an empty box in
+     the draft pop-up) and keep mouse picking working.
+   - Put the shared attribute logic in one pure function used by both and test it in vitest, including the empty
+     list and the marked option at the first and last place.
+
+After the commits, open the app in a browser with the real store (python -m burnlist serve) at 1366x768. Before
+you start, copy the browser's saved plan (burnlist.series.v1) and put it back afterwards, exactly as you found
+it, and leave no burnlist.series.previous.v1 key behind. Then: start T1 vs G2 Esports, tick an LEC event in the
+scouting window, import a plan file for T1 vs Gen.G Esports, and say what the window summary and the event boxes
+read. Then by keyboard, in a ban box on the board and in the draft entry pop-up, type a few letters, press
+ArrowDown twice, and say what aria-activedescendant names and whether that element is the marked option. If you
+cannot open a browser, say so instead of claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```

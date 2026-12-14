@@ -571,3 +571,20 @@ Review by Claude Code, outside the IDE:
   - a stored Bo1 plan with `resetOnFinalGame: true`, set from a script as an older version would have saved it,
     read "Picked champions are burned for both teams." after a reload.
 - The browser's saved plan was put back afterwards, with no previous-plan key left.
+
+### 2026-12-14: prompt "Air 13" written
+
+- Claude Code walked the scouting panel and the champion search boxes in the browser, with the real store on port
+  8770 (the browser pane was 1024x768 this time), and found two problems:
+  - with T1 vs G2 Esports on the board, ticking "LEC - Winter 2025" in the scouting window gave "20 games of G2
+    Esports in the window"; importing a plan file for T1 vs Gen.G Esports then kept that event, so the summary
+    read "0 games of Gen.G Esports in the window", every list and player pool was empty, and none of Gen.G's
+    event boxes was ticked. In `App.tsx` the panel is keyed "plan" for every plan that is not a replay;
+    "New series" was not affected, because the form replaces the board and the panel starts again;
+  - in a board ban box, typing "ah" and pressing ArrowDown marked "Malzahar" with `aria-selected="true"`, but the
+    input had no `aria-activedescendant` and the options no id; the draft pop-up's search input had no combobox
+    role and was not tied to its listbox.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+- Claude Code wrote the thirteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 13"):
+  a fresh scouting window whenever the plan's teams change, and the ARIA combobox pattern for both search boxes
+  from one tested pure function.
