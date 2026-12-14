@@ -290,3 +290,11 @@ Review by Claude Code, outside the IDE:
     asked for that order; an exact name match first would avoid the surprise.
   - The replay-window button is replaced by the other one when pressed, so keyboard focus falls back to the top of
     the page.
+
+### 2026-12-14: prompt "Air 7" written
+
+- The owner chose to have Air fix the two small findings of the Air 6 review. Claude Code wrote the seventh prompt
+  and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 7"). It covers:
+  - a champion typed by its full name comes first in a plan box's suggestions, burned or not, so "Vi" then Enter
+    chooses Vi and not Viego;
+  - the replay-window button keeps keyboard focus when pressed, instead of being replaced by another button.

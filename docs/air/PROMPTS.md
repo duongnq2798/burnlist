@@ -456,3 +456,62 @@ Leave the browser's saved plan as you found it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 7: exact champion name first, focus on the replay-window button (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 6 commits (1dee75a and c12c289) were reviewed outside the IDE
+and passed: pytest 49, vitest 158, the build and python -m burnlist check. In the browser, on the real store
+at 1366x768, replaying T1 vs KT Rolster (LCK Cup 2025): the scouting panel counted the 5 games of KT Rolster
+before 24 Jan 2025 with the line that says so, "Count every game in the data" counted 109, a burned champion
+in a planned pick showed its reason in the suggestions and the conflict once chosen, and text left in a plan
+box was cleared on Tab. The browser's saved plan was left as it was. The review found two small issues in the
+same two changes. Fix them in this order, one commit each. Work test-first where the change has logic: write
+the test that reproduces it, run it and watch it fail, then make it pass. The rules in AGENTS.md apply:
+synthetic data only in tests, never commit GRID data or anything derived from it, never claim a test or result
+that did not happen.
+
+Commit rules for every commit:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .idea/ files other than .idea/runConfigurations/, *.zst, *.jsonl,
+  store.json.
+- The commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. Typing a burned champion's full name chooses another champion (web/src/ui/suggest.ts).
+   planSuggestions puts every burned champion after the free ones, as the Air 6 prompt asked. So when the
+   typed text is the full name of a burned champion, a free champion whose name merely starts with it comes
+   first: after game 1 of that replay, "Vi" lists Viego, Anivia and Sivir before Vi, and "Vi" then Enter puts
+   Viego in the plan. The user typed Vi and gets Viego, with nothing to say so.
+   - When the query is a champion's full name (compared by championKey, so case, spaces and punctuation do
+     not matter), that champion comes first, with its note if it is burned. The rest keep today's order:
+     free matches, then burned ones with their reason. Champions in `exclude` stay out, as today.
+   - Tests in web/src/ui/suggest.test.ts: a burned champion typed in full comes first with its note while a
+     free champion starting with the same letters follows ("vi" with Vi burned and Viego free); a free
+     champion typed in full stays first; a full name typed in another case or without its apostrophe
+     ("kaisa" for Kai'Sa); a query that is not a full name keeps today's order (the existing "ka" test).
+   - Draft entry does not use planSuggestions and does not change.
+
+2. The replay-window button loses keyboard focus (web/src/ui/ScoutingPanel.tsx).
+   Above the scouting counts of a replayed series, "Count every game in the data" and "Count only games
+   before it" are two different buttons in two branches of the JSX. Pressing one by keyboard replaces it with
+   the other, so focus falls back to the top of the page and a keyboard user has to tab through the whole
+   board again.
+   - Keep focus on the control after it is pressed: for example render one button whose label and action
+     change with the window, so it is the same element before and after. The line of text beside it keeps
+     today's wording.
+   - Keep the rest of the panel as it is, including the per-team windows and the date inputs.
+
+After the last commit, open the app in a browser with the real store (python -m burnlist serve), replay T1 vs
+KT Rolster from LCK Cup 2025 as T1, show the real game 1, and check by keyboard: "Vi" then Enter in game 3's
+top pick chooses Vi and the column shows why it is burned; "Vie" then Enter still chooses Viego; pressing
+Enter on "Count every game in the data" leaves focus on the same control, now "Count only games before it",
+and pressing Enter again goes back to 5 games of KT Rolster. If you cannot open a browser, say so instead of
+claiming it. Leave the browser's saved plan as you found it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```
