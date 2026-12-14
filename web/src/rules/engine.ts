@@ -66,6 +66,17 @@ export function validateDraft(rules: RuleSet, played: PlayedGame[], game: Played
   return problems;
 }
 
+/** Every played game checked against the games before it in the series, whatever order they were entered in.
+ * Only games with problems are in the map, keyed by game number. One set of rules: validateDraft. */
+export function seriesProblems(rules: RuleSet, played: PlayedGame[], name: Namer = asIs): Map<number, DraftProblem[]> {
+  const out = new Map<number, DraftProblem[]>();
+  for (const game of [...played].sort((a, b) => a.number - b.number)) {
+    const problems = validateDraft(rules, played, game, name);
+    if (problems.length > 0) out.set(game.number, problems);
+  }
+  return out;
+}
+
 function mainPicks(plan: GamePlan): string[] {
   return ROLES.map((r) => plan.picks[r].main).filter((c): c is string => !!c);
 }

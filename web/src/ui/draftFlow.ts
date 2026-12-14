@@ -2,6 +2,8 @@
 // `actions` keeps the saved shape, (string | null)[20]; which empty ban slots were left empty on purpose
 // ("No ban") is tracked here, in `noBan`, and never saved.
 import { STANDARD_ORDER } from "../rules/draftOrder";
+import { seriesProblems } from "../rules/engine";
+import type { PlayedGame, RuleSet } from "../rules/types";
 
 export interface EntryState {
   actions: (string | null)[];
@@ -98,4 +100,14 @@ export type FocusTarget = "search" | "dialog" | "keep";
 export function focusTarget(ctx: { cursor: number; confirming: boolean }): FocusTarget {
   if (ctx.confirming) return "keep";
   return ctx.cursor < 20 ? "search" : "dialog";
+}
+
+/** What saving `game` would do to the later played games of the series: one line per problem it would give them,
+ * worded by validateDraft ("Game 2 would then have a problem: Azir was picked by Alpha in game 1"). A warning only;
+ * the user may be fixing an earlier game first. `played` may hold the saved version of `game`; it is replaced. */
+export function laterGameWarnings(rules: RuleSet, played: PlayedGame[], game: PlayedGame, name: (team: string) => string): string[] {
+  const after = [...played.filter((g) => g.number !== game.number), game];
+  return [...seriesProblems(rules, after, name).entries()]
+    .filter(([n]) => n > game.number)
+    .flatMap(([n, problems]) => problems.map((p) => `Game ${n} would then have a problem: ${p.message}`));
 }

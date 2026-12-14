@@ -1,7 +1,8 @@
 // Draft entry keyboard flow: the pure decisions behind web/src/ui/DraftEntry.tsx (in draftFlow.ts). Synthetic champions only.
 import { describe, expect, it } from "vitest";
+import type { PlayedGame, RuleSet } from "../rules/types";
 import {
-  emptyPicks, fillSlot, focusTarget, isComplete, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack,
+  emptyPicks, fillSlot, focusTarget, isComplete, isDirty, jumpTo, laterGameWarnings, openEntry, overlayKey, saveBlocker, stepBack,
 } from "./draftFlow";
 
 const CHAMPS = Array.from({ length: 20 }, (_, i) => `Champ${i + 1}`);
@@ -150,5 +151,45 @@ describe("Where keyboard focus goes (1e)", () => {
     expect(focusTarget({ cursor: s.cursor, confirming: false })).toBe("search");
     const done = openEntry(full());
     expect(focusTarget({ cursor: done.cursor, confirming: false })).toBe("dialog");
+  });
+});
+
+describe("Warning about later played games (4)", () => {
+  const hard: RuleSet = { fearless: "hard", resetOnFinalGame: false, format: 3 };
+  const names: Record<string, string> = { "T-ALPHA": "Alpha", "T-BRAVO": "Bravo" };
+  const nameOf = (t: string) => names[t] ?? t;
+  /** A game with the given champions at the given action indices; 6 is the first drafter's first pick. */
+  const game = (number: number, first: string, second: string, at: Record<number, string>): PlayedGame => ({
+    number, first, second, blue: first, source: "manual",
+    actions: Array.from({ length: 20 }, (_, i) => at[i] ?? null),
+  });
+  const g2 = game(2, "T-BRAVO", "T-ALPHA", { 6: "Azir", 7: "Vi" });
+
+  it("names the later game and the problem, worded by validateDraft", () => {
+    const g1 = game(1, "T-ALPHA", "T-BRAVO", { 6: "Azir" });
+    expect(laterGameWarnings(hard, [g2], g1, nameOf)).toEqual(["Game 2 would then have a problem: Azir was picked by Alpha in game 1"]);
+  });
+
+  it("is empty when the game being entered gives no later game a problem", () => {
+    expect(laterGameWarnings(hard, [g2], game(1, "T-ALPHA", "T-BRAVO", { 6: "Ahri" }), nameOf)).toEqual([]);
+    expect(laterGameWarnings(hard, [], game(1, "T-ALPHA", "T-BRAVO", { 6: "Azir" }), nameOf)).toEqual([]);
+  });
+
+  it("uses the draft being entered, not the saved version of the same game", () => {
+    const saved = game(1, "T-ALPHA", "T-BRAVO", { 6: "Azir" });
+    expect(laterGameWarnings(hard, [saved, g2], game(1, "T-ALPHA", "T-BRAVO", { 6: "Ahri" }), nameOf)).toEqual([]);
+  });
+
+  it("says nothing about earlier games, which today's checks already cover", () => {
+    const g3 = game(3, "T-ALPHA", "T-BRAVO", { 6: "Vi" });
+    expect(laterGameWarnings(hard, [g2], g3, nameOf)).toEqual([]);
+  });
+
+  it("lists one line per problem", () => {
+    const g1 = game(1, "T-ALPHA", "T-BRAVO", { 6: "Azir", 7: "Vi" });
+    expect(laterGameWarnings(hard, [g2], g1, nameOf)).toEqual([
+      "Game 2 would then have a problem: Azir was picked by Alpha in game 1",
+      "Game 2 would then have a problem: Vi was picked by Bravo in game 1",
+    ]);
   });
 });

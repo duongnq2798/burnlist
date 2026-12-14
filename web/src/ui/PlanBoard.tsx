@@ -1,5 +1,5 @@
 import { pickOrdinal, STANDARD_ORDER, teamAt } from "../rules/draftOrder";
-import { planConflicts, unavailable } from "../rules/engine";
+import { planConflicts, seriesProblems, unavailable } from "../rules/engine";
 import { ROLES } from "../rules/types";
 import type { GamePlan, PlayedGame, Role, Side } from "../rules/types";
 import { teamKey, type SeriesPlan } from "../plan/model";
@@ -44,6 +44,8 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, nex
   const us = teamKey(plan.us);
   const them = teamKey(plan.them);
   const conflicts = planConflicts(plan.rules, plan.games, plan.played, us, them, nameOf);
+  // Played games checked against the games before them, whatever order they were entered or edited in.
+  const playedProblems = seriesProblems(plan.rules, plan.played, nameOf);
 
   const setGame = (n: number, change: Partial<GamePlan>) =>
     onChange({ ...plan, games: plan.games.map((g) => (g.gameNumber === n ? { ...g, ...change } : g)) });
@@ -59,6 +61,7 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, nex
         const played = plan.played.find((p) => p.number === g.gameNumber);
         const burned = unavailable(plan.rules, plan.played, us, g.gameNumber);
         const mine = conflicts.filter((c) => c.gameNumber === g.gameNumber);
+        const problems = playedProblems.get(g.gameNumber) ?? [];
         const side = plan.ourSides[i] ?? "blue";
         return (
           <article className={`game-col${played ? " is-played" : ""}`} key={g.gameNumber} aria-label={`Game ${g.gameNumber}`}>
@@ -83,6 +86,11 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, nex
             {played ? (
               <>
                 <PlayedDraft game={played} nameOf={nameOf} />
+                {problems.length > 0 && (
+                  <ul className="problems played-problems" aria-label={`Problems in game ${g.gameNumber}`}>
+                    {problems.map((p) => <li key={`${p.index}-${p.kind}`} className={p.kind}>Action {p.index + 1}: {p.message}</li>)}
+                  </ul>
+                )}
                 <div className="game-actions">
                   <button type="button" onClick={() => onEnterDraft(g.gameNumber)}>Edit draft</button>
                   <button type="button" className="quiet" onClick={() => clearGame(g.gameNumber)}>Clear game</button>

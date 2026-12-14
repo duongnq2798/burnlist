@@ -3,7 +3,7 @@ import { championKey, searchChampions } from "../data/champions";
 import { pickOrdinal, STANDARD_ORDER, teamAt } from "../rules/draftOrder";
 import { unavailable, validateDraft } from "../rules/engine";
 import type { PlayedGame, RuleSet } from "../rules/types";
-import { fillSlot, focusTarget, isComplete, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack } from "./draftFlow";
+import { fillSlot, focusTarget, isComplete, laterGameWarnings, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack } from "./draftFlow";
 
 interface Props {
   rules: RuleSet;
@@ -54,6 +54,8 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
   const blocking = problems.filter((p) => p.kind !== "gap");
   const blocker = saveBlocker(actions, blocking.length);
   const dirty = isDirty(initial.actions, actions);
+  // Saving this game may give a later played game a problem; say so, but do not block the save.
+  const later = laterGameWarnings(rules, played, game, nameOf);
 
   const fill = (champion: string | null) => {
     setEntry(fillSlot(entry, champion));
@@ -150,6 +152,11 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
             {problems.length > 0 && (
               <ul className="problems">
                 {problems.map((p) => <li key={`${p.index}-${p.kind}`} className={p.kind}>Action {p.index + 1}: {p.message}</li>)}
+              </ul>
+            )}
+            {later.length > 0 && (
+              <ul className="problems later" aria-label="Problems saving would give later games">
+                {later.map((w) => <li key={w}>{w}</li>)}
               </ul>
             )}
           </div>

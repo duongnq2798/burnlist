@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STANDARD_ORDER } from "./draftOrder";
-import { planConflicts, unavailable, validateDraft } from "./engine";
+import { planConflicts, seriesProblems, unavailable, validateDraft } from "./engine";
 import { championKey } from "./key";
 import type { GamePlan, PlayedGame, RuleSet } from "./types";
 
@@ -189,5 +189,47 @@ describe("soft fearless bans", () => {
     const plans = [emptyPlan(1), emptyPlan(2, { bans: ["Azir", "Orianna"] })];
     const conflicts = planConflicts(soft, plans, [g1], A, B);
     expect(conflicts.map((c) => c.champion)).toEqual(["Orianna"]);
+  });
+});
+
+describe("seriesProblems", () => {
+  // Game 1: Alpha first picks Azir. Game 2 below shares a pick with it or not.
+  const g2clean = played(2, B, A, ["Ahri", "Lee Sin", "Nami", "Ezreal", "Rumble"], ["Corki", "Viego", "Braum", "Xayah", "Renekton"]);
+  const g2azirB = played(2, B, A, ["Azir", "Lee Sin", "Nami", "Ezreal", "Rumble"], ["Corki", "Viego", "Braum", "Xayah", "Renekton"]);
+  const g2azirA = played(2, B, A, ["Ahri", "Lee Sin", "Nami", "Ezreal", "Rumble"], ["Azir", "Viego", "Braum", "Xayah", "Renekton"]);
+
+  it("finds nothing for games entered in order without a shared pick", () => {
+    expect(seriesProblems(hard, [g1, g2clean])).toEqual(new Map());
+  });
+
+  it("gives entered-in-order games the same problems validateDraft gives today", () => {
+    expect(seriesProblems(hard, [g1, g2azirB])).toEqual(new Map([[2, validateDraft(hard, [g1], g2azirB)]]));
+  });
+
+  it("puts the problem on game 2 when game 2 was entered before game 1", () => {
+    const problems = seriesProblems(hard, [g2azirB, g1], (t) => (t === A ? "Alpha" : t));
+    expect([...problems.keys()]).toEqual([2]);
+    expect(problems.get(2)).toEqual([{ index: 6, kind: "unavailable", message: "Azir was picked by Alpha in game 1" }]);
+  });
+
+  it("clears the problem when game 1 is edited to drop the shared pick", () => {
+    const g1edited = played(1, A, B, ["Aurora", "Vi", "Rell", "Varus", "Gnar"], ["Orianna", "Sejuani", "Jhin", "Leona", "Jayce"]);
+    expect(seriesProblems(hard, [g2azirB, g1edited])).toEqual(new Map());
+  });
+
+  it("under soft Fearless counts only the same team's earlier pick", () => {
+    const soft: RuleSet = { ...hard, fearless: "soft" };
+    expect(seriesProblems(soft, [g2azirB, g1])).toEqual(new Map());
+    expect([...seriesProblems(soft, [g2azirA, g1]).keys()]).toEqual([2]);
+  });
+
+  it("finds nothing with Fearless off", () => {
+    expect(seriesProblems({ ...hard, fearless: "off" }, [g2azirB, g1])).toEqual(new Map());
+  });
+
+  it("leaves the final game alone when the rules reset it, and checks it when they do not", () => {
+    const g3 = played(3, A, B, ["Azir", "Vi", "Rell", "Varus", "Gnar"], ["Orianna", "Sejuani", "Jhin", "Leona", "Jayce"]);
+    expect(seriesProblems({ ...hard, resetOnFinalGame: true }, [g3, g1])).toEqual(new Map());
+    expect([...seriesProblems(hard, [g3, g1]).keys()]).toEqual([3]);
   });
 });
