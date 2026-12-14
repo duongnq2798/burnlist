@@ -31,7 +31,7 @@ Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 2 (L
 ## Install and run
 
 ```powershell
-git clone <this repository> burnlist
+git clone https://github.com/duongnq2798/burnlist.git
 cd burnlist
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"     # macOS/Linux: .venv/bin/python
