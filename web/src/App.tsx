@@ -7,7 +7,8 @@ import { clearPrevious, exportPlan, importPlan, loadLocal, loadPrevious, saveLoc
 import type { PlayedGame } from "./rules/types";
 import { BurnStrip } from "./ui/BurnStrip";
 import { DraftEntry } from "./ui/DraftEntry";
-import { backNotice, clearedNotice, keptNotice, noticeCloseButton, replacedNotice, restoredNotice } from "./ui/format";
+import { addCleared, clearedListNotice, removeCleared } from "./ui/clearedGames";
+import { backNotice, keptNotice, noticeCloseButton, replacedNotice, restoredNotice } from "./ui/format";
 import { returnFocus, type PopupClose } from "./ui/popupFocus";
 import { PlanBoard } from "./ui/PlanBoard";
 import { ReplayPicker } from "./ui/ReplayPicker";
@@ -31,7 +32,9 @@ export function App() {
   const [notice, setNotice] = useState<string | null>(
     [saved.error, savedPrevious && saved.plan ? keptNotice(savedPrevious) : null].filter(Boolean).join(" ") || null);
   // The played game "Clear game" last took out, while the notice offers to put it back (app state only).
-  const [cleared, setCleared] = useState<PlayedGame | null>(null);
+  const [cleared, setCleared] = useState<PlayedGame[]>([]);
+  // The game "Undo" just brought back while others are still cleared, named first in the notice.
+  const [restored, setRestored] = useState<number | null>(null);
   // A game whose column heading takes focus after the next render ("Clear game" and "Undo" remove or add buttons).
   const [focusGame, setFocusGame] = useState<number | null>(null);
   useEffect(() => {
@@ -84,7 +87,7 @@ export function App() {
     setPlan(next);
     setQueue(nextQueue);
     setOfferBack(kept !== null);
-    setCleared(null);
+    setCleared([]); setRestored(null);
     setNotice([lead, kept ? replacedNotice(kept) : null].filter(Boolean).join(" ") || null);
   };
   /** Swap the plan and the previous plan; pressing it twice returns to where you were. */
@@ -95,7 +98,7 @@ export function App() {
     setPlan(previous);
     setQueue(previous.replayOf && store ? seriesFromStore(store, previous.replayOf, teamKey(previous.us)).queue : []);
     setOfferBack(true);
-    setCleared(null);
+    setCleared([]); setRestored(null);
     setNotice(backNotice(previous));
   };
 
@@ -132,26 +135,32 @@ export function App() {
   const saveDraft = (g: PlayedGame) => { savePlayed(g); setClosed({ popup: "draft", how: "save", gameNumber: g.number }); };
   const cancelDraft = () => { if (entry !== null) setClosed({ popup: "draft", how: "cancel", gameNumber: entry }); setEntry(null); };
 
-  /** "Clear game": take the played game out and say so, offering Undo. This notice takes the place of any other,
-   * including one offering "Bring it back"; the kept plan stays in browser storage and is offered again on reload. */
+  /** "Clear game": take the played game out and add it to the cleared games the notice offers back. This notice
+   * takes the place of any other, including one offering "Bring it back"; the kept plan stays in browser storage and
+   * is offered again on reload. */
   const clearGame = (n: number) => {
     if (!plan) return;
     const r = clearPlayed(plan, n);
     if (!r.cleared) return;
     setPlan(r.plan);
-    setCleared(r.cleared);
+    setCleared((list) => addCleared(list, r.cleared!));
+    setRestored(null);
     setOfferBack(false);
     setNotice(null);
     setFocusGame(n);
   };
-  const undoClear = () => {
-    if (!plan || !cleared) return;
-    const back = restorePlayed(plan, cleared);
+  /** Bring cleared game `n` back; the other cleared games stay offered. */
+  const undoClear = (n: number) => {
+    const game = cleared.find((g) => g.number === n);
+    if (!plan || !game) return;
+    const back = restorePlayed(plan, game);
     if (!back) return;
+    const rest = removeCleared(cleared, n);
     setPlan(back);
-    setCleared(null);
-    setNotice(restoredNotice(cleared.number));
-    setFocusGame(cleared.number);
+    setCleared(rest);
+    setRestored(rest.length > 0 ? n : null);
+    setNotice(rest.length > 0 ? null : restoredNotice(n));
+    setFocusGame(n);
   };
 
   const download = () => {
@@ -159,7 +168,7 @@ export function App() {
     const blob = new Blob([exportPlan(plan)], { type: "application/json" });
     downloadFile(blob, exportFilename(plan.us.name, plan.them.name), browserDownload);
     setOfferBack(false);
-    setCleared(null);
+    setCleared([]); setRestored(null);
     setNotice(plan.played.some((g) => g.source === "replay")
       ? "Plan exported. Games replayed from GRID data were left out of the file."
       : "Plan exported.");
@@ -169,12 +178,12 @@ export function App() {
     if (!file) return;
     const r = importPlan(await file.text());
     if (r.plan) replacePlan(r.plan, [], `Imported ${file.name}.`);
-    else { setNotice(r.error); setOfferBack(false); setCleared(null); }
+    else { setNotice(r.error); setOfferBack(false); setCleared([]); setRestored(null); }
   };
 
   const showSetup = setupOpen || !plan;
   const offersBack = offerBack && previous !== null && plan !== null;
-  const clearedNote = cleared && plan ? clearedNotice(cleared.number, plan.played.some((g) => g.number === cleared.number)) : null;
+  const clearedNote = cleared.length > 0 && plan ? clearedListNotice(cleared, plan.played.map((g) => g.number), restored) : null;
   const noticeText = clearedNote?.text ?? notice;
   const closeButton = noticeCloseButton(offersBack);
   /** Hide the notice; "Forget it" also lets the kept plan go, from storage too. The current plan stays. Focus goes
@@ -183,7 +192,7 @@ export function App() {
     if (closeButton.forgetsKeptPlan) { clearPrevious(); setPrevious(null); }
     setNotice(null);
     setOfferBack(false);
-    setCleared(null);
+    setCleared([]); setRestored(null);
     topActions.current?.querySelector<HTMLElement>("button")?.focus();
   };
 
@@ -217,7 +226,7 @@ export function App() {
         <p className="notice" role="status">
           {noticeText}{" "}
           {offersBack && <button type="button" onClick={bringBack}>Bring it back</button>}
-          {clearedNote?.undo && <button type="button" onClick={undoClear}>Undo</button>}{" "}
+          {clearedNote?.undo.map((u) => <button type="button" key={u.gameNumber} onClick={() => undoClear(u.gameNumber)}>{u.label}</button>)}{" "}
           <button type="button" className="quiet" onClick={closeNotice}>{closeButton.label}</button>
         </p>
       )}
