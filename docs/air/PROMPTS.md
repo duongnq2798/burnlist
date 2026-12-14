@@ -651,3 +651,73 @@ replaced, and say what the scouting panel says. If you cannot open a browser, sa
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 10: a replaced plan can be brought back (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 9 commits (e836548 and c6c7f91) were reviewed outside the IDE
+and passed: pytest 49, vitest 185, the build and python -m burnlist check. In the browser, on the real store
+at 1366x768 and by keyboard: "Cloud9" offered "Cloud9 Kia", and choosing it read "with 142 games in the store",
+the same count as a separate Python script; "Team Liquid" offered "Team Liquid Alienware" and the started series
+counted 112 games; a series started with "Team Liquid" left as typed showed the new sentence and the similar
+name. The browser's saved plan was put back as it was.
+
+The review then tested export and import in the browser. Export wrote the saved plan exactly, and importing that
+file gave it back exactly. It also found one problem that can lose a coach's work. The browser keeps one plan.
+Three actions replace it at once, without a question and without a way back:
+- "Start series" in "New series" (App.tsx, the onStart of SeriesSetup);
+- choosing a series in "Replay a real series" (startReplay in App.tsx);
+- "Import plan" with a valid file (upload in App.tsx).
+With a plan of two entered games in the browser, choosing T1 vs KT Rolster in the replay picker replaced it
+straight away: no question, no notice, no undo, and browser storage held only the new plan.
+
+Fix it in this order, one commit each. Work test-first where the change has logic: write the test that
+reproduces it, run it and watch it fail, then make it pass. The rules in AGENTS.md apply: synthetic data only
+in tests, never commit GRID data or anything derived from it, never claim a test or result that did not happen.
+
+Commit rules for every commit:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- The commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. Know when a plan holds work, and keep the one it was replaced by (web/src/plan/).
+   - A pure function that says whether a plan holds work of its own: any ban, main pick, backup, expected
+     opponent pick or note in any game, or any played game entered by hand (source "manual"). Games replayed from
+     GRID data are not work of its own: they can be replayed again. A plan just made by newSeries holds none.
+   - Keep the replaced plan in browser storage under its own key, next to burnlist.series.v1, one plan only: a
+     later replacement overwrites it. Saving, loading and clearing it go through functions in
+     web/src/plan/storage.ts that take the storage as a parameter, like saveLocal and loadLocal, and loading
+     checks it with isSeriesPlan; a damaged or missing value gives no previous plan, not an error.
+   - Tests in vitest: the work function for a new plan, for each kind of work, and for a plan with only replayed
+     games; saving and loading the previous plan with a fake storage, a damaged value, and the key being separate
+     from burnlist.series.v1.
+
+2. Say what was replaced, and give it back (App.tsx).
+   - When one of the three actions replaces a plan that holds work, keep the old plan as the previous plan and
+     say so in the notice that is already there (role="status"), for example "The plan for Alpha Test vs Bravo
+     Test was replaced." with a button "Bring it back". After an import, the notice keeps "Imported <file>." and
+     adds this sentence.
+   - "Bring it back" swaps them: the previous plan becomes the plan, and the plan it replaced becomes the previous
+     plan, so pressing it twice returns to where you were. The notice then says which plan is back.
+   - When the replaced plan holds no work, nothing changes from today and no previous plan is kept.
+   - Do not add a question before the actions: they stay one step, and the way back is the button.
+   - Keep the rest as it is: Export, the draft entry, the replay picker, and the notice's Dismiss button.
+
+After the last commit, open the app in a browser with the real store (python -m burnlist serve) at 1366x768.
+Before you start, copy the browser's saved plan (burnlist.series.v1) and put it back afterwards, exactly as you
+found it; also remove the previous-plan key you added if it was not there before. With a plan that holds work,
+choose T1 vs KT Rolster (LCK Cup 2025) as T1 in the replay picker: say what the notice reads, press "Bring it
+back" by keyboard, say which plan is shown and what the notice reads, and press it again. Then do the same with
+"New series" and with "Import plan" (you may set the file input's files from a script in the page, since the
+file dialog cannot be driven). Then reload the page after a replacement and say whether "Bring it back" is still
+offered; decide what is right and tell me what you decided. If you cannot open a browser, say so instead of
+claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```

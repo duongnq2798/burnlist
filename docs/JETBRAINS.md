@@ -432,3 +432,17 @@ Review by Claude Code, outside the IDE:
     there is nothing to scout. The board still works." and "Teams in the data with a similar name: Team Liquid
     Alienware.".
 - The browser's saved plan was put back afterwards.
+
+### 2026-12-14: prompt "Air 10" written
+
+- With no open findings, Claude Code tested export and import in the browser, with the real store on port 8770.
+  A script in the page caught the export link instead of letting it download: the file held the saved plan
+  exactly. Importing that file through the file input, set from a script, gave the plan back exactly, with the
+  notice "Imported burnlist-Alpha-Test-vs-Bravo-Test.json.".
+- It found one problem that can lose work. With a plan of two entered games in the browser, choosing T1 vs KT
+  Rolster in the replay picker replaced it at once: no question, no notice, no undo, and browser storage held only
+  the new plan. "Start series" and "Import plan" replace the plan the same way (`App.tsx`).
+- Claude Code wrote the tenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 10").
+  It asks for a tested function that says whether a plan holds work, the replaced plan kept under its own storage
+  key, and a "Bring it back" button in the existing notice, with no question added before the three actions.
+- The browser's saved plan was put back afterwards.
