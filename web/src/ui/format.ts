@@ -47,3 +47,23 @@ export function formatDay(day: string): string {
   const [y, m, d] = day.split("-").map(Number);
   return `${d} ${MONTHS[m! - 1]} ${y}`;
 }
+
+/** The line above the scouting counts of a replayed series, and its one button: what it says and the end date
+ * pressing it sets for both teams. One button whose label and action change, so it keeps keyboard focus. */
+export function replayWindow(
+  replay: { day: string; to: string },
+  currentTo: string | undefined,
+  hasEarlierGames: boolean,
+  teamName: string,
+): { text: string; button: string; nextTo: string | undefined } {
+  if (currentTo !== replay.to) {
+    return { text: `The window does not end before this series (${formatDay(replay.day)}).`, button: "Count only games before it", nextTo: replay.to };
+  }
+  return {
+    text: hasEarlierGames
+      ? `Games before this series (${formatDay(replay.day)}), as a coach would have had them.`
+      : `No games of ${teamName} before this series in the data.`,
+    button: "Count every game in the data",
+    nextTo: undefined,
+  };
+}

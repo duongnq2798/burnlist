@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { formatDay, formatRate, formatShare, gameBreakdown, poolDetail, teamNote } from "./format";
+import { formatDay, formatRate, formatShare, gameBreakdown, poolDetail, replayWindow, teamNote } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -77,5 +77,31 @@ describe("formatDay", () => {
   it("writes a YYYY-MM-DD day as day, short month and year", () => {
     expect(formatDay("2025-01-24")).toBe("24 Jan 2025");
     expect(formatDay("2030-12-01")).toBe("1 Dec 2030");
+  });
+});
+
+describe("replayWindow", () => {
+  const replay = { day: "2025-01-24", to: "2025-01-23" };
+
+  it("says the counts are games before the series, and offers to count every game", () => {
+    expect(replayWindow(replay, "2025-01-23", true, "Team Alpha")).toEqual({
+      text: "Games before this series (24 Jan 2025), as a coach would have had them.",
+      button: "Count every game in the data",
+      nextTo: undefined,
+    });
+  });
+
+  it("says when the team has no games before the series, and still offers to count every game", () => {
+    expect(replayWindow(replay, "2025-01-23", false, "Team Alpha")).toEqual({
+      text: "No games of Team Alpha before this series in the data.",
+      button: "Count every game in the data",
+      nextTo: undefined,
+    });
+  });
+
+  it("offers to go back to games before the series once the end date is cleared or changed", () => {
+    const back = { text: "The window does not end before this series (24 Jan 2025).", button: "Count only games before it", nextTo: "2025-01-23" };
+    expect(replayWindow(replay, undefined, true, "Team Alpha")).toEqual(back);
+    expect(replayWindow(replay, "2025-03-01", true, "Team Alpha")).toEqual(back);
   });
 });

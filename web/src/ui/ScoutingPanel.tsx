@@ -8,7 +8,7 @@ import {
   banPriority, fearlessDepth, filterGames, firstPicks, latePicks, latestLineup, playerPool, remainingPool,
   windowBeforeSeries, type ChampionRate, type Window,
 } from "../stats/scouting";
-import { formatDay, formatRate, formatShare, poolDetail, teamNote } from "./format";
+import { formatRate, formatShare, poolDetail, replayWindow, teamNote } from "./format";
 
 interface Props {
   store: Store;
@@ -103,24 +103,18 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
   const burned = unavailable(plan.rules, plan.played, team, nextGame);
   const toggle = (list: string[] | undefined, v: string) => (list?.includes(v) ? list.filter((x) => x !== v) : [...(list ?? []), v]);
 
+  const line = replay
+    ? replayWindow(replay, win.to, teamGames.some((g) => !!g.startedAt && g.startedAt.slice(0, 10) <= replay.to), store.teams[team]!)
+    : null;
+
   return (
     <aside className="scout" aria-label="Scouting">
       <Switch who={who} setWho={setWho} plan={plan} />
-      {replay && (
+      {line && (
+        // One button in one place: its label and action change with the window, so it keeps keyboard focus.
         <p className="replay-window">
-          {win.to === replay.to ? (
-            <>
-              {teamGames.some((g) => (g.startedAt ?? "").slice(0, 10) <= replay.to && g.startedAt)
-                ? `Games before this series (${formatDay(replay.day)}), as a coach would have had them.`
-                : `No games of ${store.teams[team]} before this series in the data.`}
-              {" "}<button type="button" className="quiet" onClick={() => setEndForBoth(undefined)}>Count every game in the data</button>
-            </>
-          ) : (
-            <>
-              The window does not end before this series ({formatDay(replay.day)}).
-              {" "}<button type="button" className="quiet" onClick={() => setEndForBoth(replay.to)}>Count only games before it</button>
-            </>
-          )}
+          {line.text}{" "}
+          <button type="button" className="quiet" onClick={() => setEndForBoth(line.nextTo)}>{line.button}</button>
         </p>
       )}
       <details className="window">
