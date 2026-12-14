@@ -10,6 +10,7 @@ import {
   windowBeforeSeries, type ChampionRate, type Window,
 } from "../stats/scouting";
 import { formatRate, formatShare, poolDetail, replayWindow, teamNote } from "./format";
+import { windowChoices } from "./scoutWindow";
 
 interface Props {
   store: Store;
@@ -124,10 +125,10 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
         <summary>{games.length} games of {store.teams[team]} in the window</summary>
         <fieldset>
           <legend>Events</legend>
-          {events.map((e) => (
-            <label className="check" key={e}>
-              <input type="checkbox" checked={win.events?.includes(e) ?? false} onChange={() => setWin({ ...win, events: toggle(win.events, e) })} />
-              {e}
+          {windowChoices(events, win.events).map((c) => (
+            <label className="check" key={c.value}>
+              <input type="checkbox" checked={c.checked} onChange={() => setWin({ ...win, events: toggle(win.events, c.value) })} />
+              {c.value}{c.foreign && <span className="muted"> (no games of {store.teams[team]})</span>}
             </label>
           ))}
         </fieldset>
@@ -139,10 +140,10 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
         <fieldset>
           <legend>Patches</legend>
           <div className="patches">
-            {patches.map((p) => (
-              <label className="check" key={p}>
-                <input type="checkbox" checked={win.patches?.includes(p) ?? false} onChange={() => setWin({ ...win, patches: toggle(win.patches, p) })} />
-                {p}
+            {windowChoices(patches, win.patches).map((c) => (
+              <label className="check" key={c.value}>
+                <input type="checkbox" checked={c.checked} onChange={() => setWin({ ...win, patches: toggle(win.patches, c.value) })} />
+                {c.value}{c.foreign && <span className="muted"> (no games of {store.teams[team]})</span>}
               </label>
             ))}
           </div>

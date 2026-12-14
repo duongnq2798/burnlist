@@ -12,6 +12,7 @@ import { returnFocus, type PopupClose } from "./ui/popupFocus";
 import { PlanBoard } from "./ui/PlanBoard";
 import { ReplayPicker } from "./ui/ReplayPicker";
 import { ScoutingPanel } from "./ui/ScoutingPanel";
+import { scoutingKey } from "./ui/scoutWindow";
 import { seriesFromStore } from "./ui/series";
 import { SeriesSetup } from "./ui/SeriesSetup";
 
@@ -231,7 +232,7 @@ export function App() {
           <main className={store ? "layout" : "layout solo"}>
             <PlanBoard plan={plan} champions={champions} nameOf={nameOf} onChange={setPlan} onEnterDraft={openDraft} onClearGame={clearGame}
               nextReplay={nextReplay?.number ?? null} onReplayNext={() => nextReplay && savePlayed(nextReplay)} />
-            {store && <ScoutingPanel key={plan.replayOf ? `replay ${plan.replayOf} ${teamKey(plan.us)}` : "plan"} store={store} plan={plan}
+            {store && <ScoutingPanel key={scoutingKey(plan)} store={store} plan={plan}
               onLineup={(l) => setPlan({ ...plan, opponentLineup: l })} />}
           </main>
         </>
