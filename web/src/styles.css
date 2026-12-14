@@ -139,6 +139,10 @@ textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 1px solid 
 .problems li { border-left: 3px solid var(--red); padding: 0.15rem 0.5rem; }
 .problems li.gap { border-left-color: var(--rule); }
 .draft-foot { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.draft-foot { align-items: center; }
+.draft-foot .save-blocker { color: var(--red); font-size: 0.85rem; }
+.draft-foot.confirm span { margin-right: auto; font-weight: 600; }
+.overlay:focus { outline: none; }
 
 /* Scouting */
 .scout { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 0.75rem; display: grid; gap: 0.9rem; position: sticky; top: 0.75rem; max-height: calc(100vh - 1.5rem); overflow-y: auto; }

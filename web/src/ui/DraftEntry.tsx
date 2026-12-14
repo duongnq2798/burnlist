@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { championKey, searchChampions } from "../data/champions";
 import { pickOrdinal, STANDARD_ORDER, teamAt } from "../rules/draftOrder";
 import { unavailable, validateDraft } from "../rules/engine";
 import type { PlayedGame, RuleSet } from "../rules/types";
+import { fillSlot, isComplete, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack } from "./draftFlow";
 
 interface Props {
   rules: RuleSet;
@@ -21,19 +22,19 @@ function slotLabel(i: number): string {
   return `Ban ${STANDARD_ORDER.slice(0, i + 1).filter((s) => s.type === "ban").length}`;
 }
 
-function nextEmpty(actions: (string | null)[], from: number): number {
-  for (let i = from; i < actions.length; i++) if (!actions[i]) return i;
-  return actions.length;
-}
-
 /** Enter a game's 20 draft actions by keyboard: type, Enter, next slot. */
 export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, onCancel }: Props) {
-  const [actions, setActions] = useState<(string | null)[]>(initial.actions);
-  const [cursor, setCursor] = useState(() => nextEmpty(initial.actions, 0));
+  const [entry, setEntry] = useState(() => openEntry(initial.actions));
+  const { actions, noBan, cursor } = entry;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [confirming, setConfirming] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => input.current?.focus(), [cursor]);
+  const dialog = useRef<HTMLDivElement>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  // With every slot set the search box is gone; focus the dialog so Enter and Escape still reach it.
+  useEffect(() => { if (cursor < 20) input.current?.focus(); else dialog.current?.focus(); }, [cursor]);
+  useEffect(() => { if (confirming) keep.current?.focus(); }, [confirming]);
 
   const game: PlayedGame = { ...initial, actions };
   const others = played.filter((g) => g.number !== initial.number);
@@ -47,21 +48,28 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
   const hits = searchChampions(champions, query, new Set([...usedHere, ...burned.keys()]));
   const problems = validateDraft(rules, others, game, nameOf);
   const blocking = problems.filter((p) => p.kind !== "gap");
+  const blocker = saveBlocker(actions, blocking.length);
+  const dirty = isDirty(initial.actions, actions);
 
   const fill = (champion: string | null) => {
-    if (cursor >= 20) return;
-    const next = actions.map((c, i) => (i === cursor ? champion : c));
-    setActions(next);
+    setEntry(fillSlot(entry, champion));
     setQuery("");
     setActive(0);
-    setCursor(nextEmpty(next, cursor + 1));
   };
+  const back = () => setEntry(stepBack(entry));
+  const save = () => { if (blocker === null) onSave(game); };
+  const requestClose = () => (dirty ? setConfirming(true) : onCancel());
 
-  const back = () => {
-    const prev = [...actions.keys()].filter((i) => i < cursor && actions[i]).pop();
-    if (prev === undefined) return;
-    setActions(actions.map((c, i) => (i === prev ? null : c)));
-    setCursor(prev);
+  const onOverlayKey = (e: KeyboardEvent) => {
+    // Enter on a button presses that button, and the search box handles its own Enter.
+    if (e.key === "Enter" && (e.defaultPrevented || (e.target as HTMLElement).tagName === "BUTTON")) return;
+    const outcome = overlayKey(e.key, { complete: isComplete(entry), blocker, dirty, confirming });
+    if (outcome === "none") return;
+    e.preventDefault();
+    if (outcome === "save") save();
+    else if (outcome === "close") onCancel();
+    else if (outcome === "ask") setConfirming(true);
+    else setConfirming(false);
   };
 
   const column = (drafter: "first" | "second") => {
@@ -73,10 +81,10 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
         <ol className="draft-slots">
           {STANDARD_ORDER.map((slot, i) => slot.drafter !== drafter ? null : (
             <li key={i} className={`slot ${slot.type}${i === cursor ? " on-clock" : ""}`}>
-              <button type="button" onClick={() => setCursor(i)} aria-label={`${slotLabel(i)}, action ${i + 1}`}>
+              <button type="button" onClick={() => setEntry(jumpTo(entry, i))} aria-label={`${slotLabel(i)}, action ${i + 1}`}>
                 <span className="slot-n">{i + 1}</span>
                 <span className="slot-kind">{slotLabel(i)}</span>
-                <span className="slot-champ">{actions[i] ?? (slot.type === "ban" && i < cursor ? "no ban" : "")}</span>
+                <span className="slot-champ">{actions[i] ?? (noBan[i] ? "no ban" : "")}</span>
               </button>
             </li>
           ))}
@@ -87,11 +95,11 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
 
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label={`Draft of game ${initial.number}`}
-         onKeyDown={(e) => e.key === "Escape" && onCancel()}>
+         ref={dialog} tabIndex={-1} onKeyDown={onOverlayKey}>
       <div className="draft-entry">
         <header className="draft-head">
           <h2>Game {initial.number} draft</h2>
-          <p className="muted">Type a champion and press Enter. Backspace in an empty box undoes the last slot. Click a slot to jump to it.</p>
+          <p className="muted">Type a champion and press Enter. Backspace in an empty box undoes the last slot. Click a slot to jump to it. With every slot set, Enter saves.</p>
         </header>
         <div className="draft-grid">
           {column("first")}
@@ -133,7 +141,7 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
                 )}
               </>
             ) : (
-              <p>All 20 slots are filled.</p>
+              <p>All 20 slots are set.{blocker === null ? " Press Enter to save." : ""}</p>
             )}
             {problems.length > 0 && (
               <ul className="problems">
@@ -143,12 +151,22 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
           </div>
           {column("second")}
         </div>
-        <footer className="draft-foot">
-          <button type="button" className="quiet" onClick={onCancel}>Cancel</button>
-          <button type="button" className="primary" disabled={blocking.length > 0} onClick={() => onSave(game)}>
-            Save game {initial.number}
-          </button>
-        </footer>
+        {confirming ? (
+          <footer className="draft-foot confirm" role="alertdialog" aria-label="Discard changes">
+            <span>Discard the changes to game {initial.number}?</span>
+            <button type="button" className="quiet" ref={keep} onClick={() => setConfirming(false)}>Keep editing</button>
+            <button type="button" className="primary" onClick={onCancel}>Discard</button>
+          </footer>
+        ) : (
+          <footer className="draft-foot">
+            <button type="button" className="quiet" onClick={requestClose}>Cancel</button>
+            {blocker !== null && <span className="save-blocker" id="save-blocker">{blocker}</span>}
+            <button type="button" className="primary" disabled={blocker !== null} onClick={save}
+                    aria-describedby={blocker !== null ? "save-blocker" : undefined}>
+              Save game {initial.number}
+            </button>
+          </footer>
+        )}
       </div>
     </div>
   );
