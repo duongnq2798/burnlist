@@ -197,3 +197,104 @@ After the last commit, give me a short summary: the commits, the tests you added
 the real store against the new check, which run configurations you ran and what they did, and anything you
 decided that this prompt did not tell you.
 ```
+
+## Air 4: scouting detail without tooltips, other teams in pools, any player in the lineup, out-of-order games (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 3 commits (a28a40c to a532627) were reviewed outside the IDE
+and passed: pytest 49, vitest 105, the build and python -m burnlist check, the real store passes the new
+store check, HEAD matches GET on the server, and the export revokes its link after the click. The four run
+configurations were also started from PyCharm and work. This prompt covers four open issues: three in the
+scouting panel and one in how played games are checked. Fix them in this order, one commit each. Work
+test-first: for each issue write the test that reproduces it, run it and watch it fail, then make it pass.
+The rules in AGENTS.md apply: synthetic data only in tests (web/src/stats/fixture.ts for the store), never
+commit GRID data or anything derived from it, never claim a test or result that did not happen. Every rate
+shown keeps its count and its 95% interval; pools are "played in the data", never "will pick".
+
+Commit rules for every commit:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .idea/ files other than .idea/runConfigurations/, *.zst, *.jsonl,
+  store.json.
+- The commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. Fearless depth and win rates are only in tooltips (web/src/ui/ScoutingPanel.tsx).
+   In "Player pools", each champion row shows the champion and the games count. Its win rate with the
+   interval and the game numbers it was played in ("game 1 ×2, game 3 ×1") are only in the row's title
+   attribute. A tooltip cannot be reached by keyboard or on a touch screen, and screen readers often skip
+   it, so the Fearless depth the spec asks for is in practice hidden.
+   - Show both without hovering. Keep the panel compact: the pool list may stay short (the top 8), and
+     detail may sit behind a control the user opens (for example one <details> per player), as long as
+     that control works by keyboard.
+   - The win rate keeps its count, total and interval, worded with formatRate as today, and the small
+     sample mark when there are under 10 games.
+   - Keep the per-game breakdown in game-number order and only for game numbers with a count.
+   - Put the text building in a pure function next to formatRate (web/src/ui/format.ts) and test it in
+     vitest, including a champion played in only one game number and one played in game 4 or 5.
+   - Remove the title attributes that carried this information, so it is not said twice.
+
+2. Pool rows do not say which team the games were for (web/src/ui/ScoutingPanel.tsx, format.ts).
+   A pool counts every game the player played in the window, for any team (the spec's choice: rosters
+   changed in 2026). playerPool already returns teams for each champion, but the panel never shows it, so
+   games played for a previous team look like games for the team being scouted.
+   - When any of the player's games in the window were for a team other than the one being scouted, show
+     on each row that has such games which teams they were for, by display name (store.teams), with how
+     many games for each. Rows whose games were all for the scouted team stay as they are.
+   - playerPool returns teams without counts today. Extend it to return games per team, keep the total,
+     and update its tests in web/src/stats/scouting.test.ts. Add a fixture player who played for two teams
+     if the fixture has none; keep every name in the fixture made up.
+   - Say in one line above the pools that rows note other teams, instead of the reader having to guess.
+
+3. The opposing lineup can only be swapped for that team's own players (web/src/ui/ScoutingPanel.tsx).
+   Each opposing player is a <select> listing players who have played for that team in the store. The
+   spec says the user can swap any of them for any player in the store or a typed name, with no pool for
+   a name the store does not know. A new signing who played for another team in the window cannot be
+   chosen, and neither can a player who is not in the data at all.
+   - Replace the select with an input that suggests store players as the user types (a <datalist> is
+     enough) and still lets the user keep any text. It must work by keyboard.
+   - Two players can share a display name. Make the suggestions tell them apart, for example by the team of
+     the player's most recent game, and make sure choosing one stores that player's id.
+   - Put the matching in a pure function, for example resolvePlayer(store, text): an id when the text
+     matches one player's name or id (ignore case and surrounding spaces), the typed text itself
+     otherwise. Test it in vitest: an exact name, a different case, an id, a shared name, an unknown name.
+   - A typed name the store does not know shows "No games in the data for <name>." in place of the pool,
+     and the rest of the panel keeps working.
+   - The lineup is saved in the plan (opponentLineup, string[]). Check that a plan with a typed name still
+     loads from browser storage and still exports, and that an exported plan holds no GRID-derived numbers.
+   - "Use their latest lineup" keeps working.
+
+4. Played games are checked only against earlier games (web/src/rules/engine.ts, web/src/ui/DraftEntry.tsx,
+   web/src/ui/PlanBoard.tsx).
+   validateDraft checks one game against the games before it, and the board shows problems only while a
+   game is being entered. If game 2 is entered first and game 1 afterwards with a champion game 2 also
+   picked, game 1 saves without a problem (no game came before it) and game 2 is never checked again. The
+   same happens when an earlier game is edited after later games exist. Under hard or soft Fearless the
+   series is then impossible and nothing says so. (The real data has no such series: the build found no
+   champion picked twice in a series. This is about games the user enters or edits.)
+   - Add a function in engine.ts that checks every played game of the series against the games before it
+     and returns the problems per game number, using validateDraft so there is one set of rules.
+   - On the board, a played game that now has problems shows them in that game's column, worded as
+     validateDraft words them, with a way to open that game for editing. A game with no problems looks as
+     it does today.
+   - In the draft entry, keep today's checks for the game being entered. When saving it would give a later
+     played game a problem, say which game and why before saving ("Game 2 would then have a problem: Azir
+     was picked by <team> in game 1"). Do not block the save: the user may be fixing game 1 first. Keep
+     this text in a pure function and test it.
+   - Test in engine.test.ts: games entered in order (no change from today), game 2 entered before game 1
+     with a shared pick (game 2 gets the problem, not game 1), an edit to game 1 that clears the problem,
+     soft Fearless where only the same team's pick counts, Fearless off (no problems), and the final game
+     reset when the rules reset it.
+   - Do not change the burned list or planConflicts beyond what this needs.
+
+After the last commit, open the app in a browser with the real store (python -m burnlist serve) and with
+the synthetic fixture where the real store has no example, and check each change by keyboard: the pool
+detail opens and reads correctly, a player with games for another team shows them, a lineup slot accepts a
+player from another team and a made-up name, and the out-of-order case shows on the board. If you cannot
+open a browser, say so instead of claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how,
+and anything you decided that this prompt did not tell you.
+```

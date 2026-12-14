@@ -160,3 +160,14 @@ evidence, and never claims usage that did not happen.
   - `Burnlist: build` reached "30/745 series read" and was stopped with the Stop button, which ends it with a
     KeyboardInterrupt. The store in `.cache/` was not rewritten (its time stayed 10:54:57).
 - These ran on Windows only. Whether the configurations start on macOS or Linux has not been tried.
+
+### 2026-12-14: prompt "Air 4" written
+
+- Claude Code wrote the fourth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 4"). It
+  covers the last open minors from the v1 review:
+  - win rates and Fearless depth in the player pools are only in tooltips;
+  - pool rows do not say which team the games were for;
+  - the opposing lineup can only be swapped for that team's own players, not any player or a typed name;
+  - a played game is checked only against earlier games, so entering or editing games out of order can leave
+    an impossible series unflagged.
+- It asks the agent to check each change in a browser by keyboard after the last commit, or to say it could not.
