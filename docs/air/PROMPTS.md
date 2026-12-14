@@ -1030,3 +1030,67 @@ count. If you cannot open a browser, say so instead of claiming it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 16: standard-draft wording, and the Bo5 board at laptop width (written 2026-12-15)
+
+```
+Read AGENTS.md and README.md first. Your Air 15 commits (21fd5ad, 3d01de1) were reviewed outside the IDE and
+passed: pytest 49, vitest 234, the build and python -m burnlist check. In the browser, on the real store at
+1366x768: after a full game 3 draft was saved, the column showed "Our plan" with Bans Azir, Mid Taliyah and the
+note, and "Clear game" gave the plan inputs back; From 2026-06-01 and To 2025-06-01 read "0 games of G2 Esports in
+the window: From is after To" with the line next to the dates, and equal dates 2026-06-07 gave 5 games.
+
+A walk of a standard-draft series and of a Bo5 series found two problems. Fix them in two commits, one per
+problem. Work test-first: write the test that reproduces each problem, run it and watch it fail, then make it
+pass. The rules in AGENTS.md apply: synthetic data only in tests, never commit GRID data or anything derived from
+it, never claim a test or result that did not happen.
+
+Commit rules:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- Each commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. A standard-draft series still talks about burned champions (web/src/ui/BurnStrip.tsx,
+   web/src/ui/DraftEntry.tsx, web/src/ui/ScoutingPanel.tsx).
+   Found: a new series "Alpha Std vs Bravo Std", Bo3, "Standard draft". The strip's first line reads "Standard
+   draft: nothing is burned.", but the strip is labelled "Burned champions" for screen readers and each team's row
+   read "nothing burned yet". After game 1 was entered, the strip listed each team's game 1 picks inside <s>
+   elements (the class "off" removes the line, so it is not struck on screen, but the markup still says
+   "struck"). In the game 1 draft pop-up, a search with no match read "No free champion matches "...". It may be
+   burned or already in this draft." The scouting panel's player-pool note always says "Struck through: burned for
+   <team> in this series." Under standard draft nothing can be burned, so those words are wrong there.
+   - Under standard draft, the strip, its label, the empty rows, the no-match line in the draft pop-up and the
+     pool note say what is true: champions picked so far, with no "burned" and no struck-through markup. Under
+     hard and soft Fearless, keep every word and the struck markup as they are now.
+   - Put the wording that depends on the rule in pure functions and test them in vitest for "off", "soft" and
+     "hard".
+
+2. In a Bo5 series, games 4 and 5 are off screen at a usual laptop width, with nothing showing they exist
+   (web/src/styles.css, web/src/ui/PlanBoard.tsx).
+   Found: T1 vs G2 Esports, Bo5, hard Fearless, at 1366x768. The board (section.board, "Series plan") is 939 px
+   wide next to the 352 px scouting panel; its five columns are 272 px each, so it scrolls sideways (scrollWidth
+   1408). Games 1 to 3 show, game 4 is cut at the panel's edge, and game 5 is fully hidden. The board's own
+   sideways scrollbar sits at its bottom, at y=887 in a 768 px window, so it is not on screen when the page opens.
+   Bo5 is the format where Fearless matters most.
+   - At 1280x800 and 1366x768, a Bo5 board lets the coach see that there are five games and reach each one
+     without finding a hidden scrollbar. Choose how (for example wrapping the columns into rows, narrower columns,
+     or a row of game links at the top of the board); say what you chose and why. Bo1 and Bo3 at the same widths,
+     and the layout under 760 px, must look as they do now.
+   - If the change is only CSS, there may be nothing for vitest to test. In that case say so plainly, and check it
+     in the browser instead, by measuring: every game column's heading is inside the window width.
+
+After the commits, open the app in a browser with the real store (python -m burnlist serve). Before you start,
+copy the browser's saved plan (burnlist.series.v1) and put it back afterwards, exactly as you found it, and leave
+no burnlist.series.previous.v1 key behind. Then: at 1366x768, start a standard-draft Bo3, enter and save game 1 by
+keyboard, and say what the strip and the draft pop-up's no-match line read; start a hard-Fearless Bo5 between two
+teams from the data and say where each game column's heading is, at 1366x768 and at 1280x800; and look at a Bo3
+at 1366x768 and say whether it changed. If you cannot open a browser, say so instead of claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```
