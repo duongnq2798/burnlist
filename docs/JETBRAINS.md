@@ -212,3 +212,14 @@ Review by Claude Code, outside the IDE:
   game (series 2901037 game 3) has its first two bans in the reverse order. This bug was in the replay code before
   Air 4; the agent's change makes it visible.
 
+
+### 2026-12-14: prompt "Air 5" written
+
+- The owner chose to have Air fix the replay bug found in the Air 4 review. Claude Code wrote the fifth prompt and
+  saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 5"). It covers:
+  - `playedFromStore` places each replayed action in the standard slot that matches its team and type, instead of
+    copying the GRID order, so the two out-of-order games burn and show the right champions;
+  - `firstPicks` reads the first drafter's first pick by type instead of by index 6, and the agent looks for any
+    other place that reads a draft action by its position;
+  - after the commits, a temporary replay of every real series through `seriesProblems` (expected: 0 series with a
+    problem) and a browser check of the T1 vs KT Rolster series.

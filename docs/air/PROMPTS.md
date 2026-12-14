@@ -298,3 +298,82 @@ open a browser, say so instead of claiming it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how,
 and anything you decided that this prompt did not tell you.
 ```
+
+## Air 5: replayed games with out-of-order actions, first pick read by index (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 4 commits (9e8519c to 380aed5) were reviewed outside the IDE
+and passed: pytest 49, vitest 136, the build and python -m burnlist check. In the browser, by keyboard, the
+pool detail, the team notes, a lineup slot with a player from another team and with a made-up name, and the
+out-of-order warning all worked. The review also replayed every series in the real store through
+seriesProblems and found one problem, and that problem is wrong: it comes from an older bug that your new
+check made visible. This prompt fixes that bug and one more place with the same assumption. Fix them in
+this order, one commit each. Work test-first: for each issue write the test that reproduces it, run it and
+watch it fail, then make it pass. The rules in AGENTS.md apply: synthetic data only in tests
+(web/src/stats/fixture.ts for the store), never commit GRID data or anything derived from it, never claim a
+test or result that did not happen.
+
+Commit rules for every commit:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .idea/ files other than .idea/runConfigurations/, *.zst, *.jsonl,
+  store.json.
+- The commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. Replayed games put out-of-order actions in the wrong slots (web/src/ui/series.ts).
+   playedFromStore copies the GRID draft in sequence order into PlayedGame.actions:
+   g.draft.map((a) => a.champion || null). Everywhere else, index i of actions means STANDARD_ORDER[i]
+   (its type, and its team through teamAt). The store keeps each action's type and team, but this line
+   drops them. The build report lists two games whose GRID order differs from the standard order
+   (build.draftOrderDeviations): one has indices [11, 12], the other [0, 1].
+   What the real data shows, for the game with [11, 12] (T1 vs KT Rolster, LCK Cup 2025, game 2): at index
+   11 T1 bans Zyra and at index 12 T1 picks Jax; the rosters confirm T1 played Jax. The app therefore shows
+   Zyra as T1's pick and Jax as a ban, the burned list holds Zyra instead of Jax, and since your Air 4
+   check, game 3 shows "Zyra was picked by T1 in game 2", which the data contradicts. The game with [0, 1]
+   has its first two bans the other way round, so the two bans are given to the wrong teams.
+   - Place each store action in the standard slot that matches it. For each team and action type, the
+     team's actions of that type, in GRID order, fill the standard slots for that team's drafting position
+     and that type, in order. The team's drafting position comes from g.firstDrafter, as today.
+   - When a game's actions do not fit the standard slots this way (a team has more or fewer actions of a
+     type than the standard order gives it), keep today's sequence order for that game, so no champion is
+     dropped, and say so in a comment. The real store has no such game; the test below is synthetic.
+   - An empty champion (a ban GRID recorded without a champion) stays null in its slot, as today.
+   - Tests in web/src/ui/series.test.ts, built from a fixture game copied and changed in the test (keep
+     every name made up):
+     - a game in standard order comes out exactly as today;
+     - a game with the actions at 11 and 12 swapped (the second drafter bans before making its last pick
+       of the first pick phase): the pick lands in slot 11 and the ban in slot 12;
+     - a game with the actions at 0 and 1 swapped: each ban lands in its team's slot;
+     - for every game in the fixture and for the two swapped games, each team's picks by teamAt equal the
+       champions in that team's roster;
+     - a series whose game 2 has the 11/12 swap and whose game 3 picks the champion banned at index 11:
+       seriesProblems reports nothing for game 3, and picksByTeam lists the champion picked at 12;
+     - a game whose counts do not fit keeps the sequence order and loses no champion.
+   - Plans already saved in browser storage keep their games as they were saved; replaying the series again
+     gives the corrected slots. Do not migrate saved plans.
+
+2. The first-pick statistic reads the draft by index (web/src/stats/scouting.ts).
+   firstPicks takes g.draft[6] as the first pick. It works in the real store today only because neither
+   out-of-order game moves index 6. Take the first drafter's first pick instead: the first action in the
+   draft with type "pick", counted when its team is the team being scouted and that team drafted first.
+   - Search web/src and burnlist/ for any other place that reads a draft action by its position in the
+     GRID list (draft[n], an index compared with STANDARD_ORDER) rather than by its type and team, and fix
+     it the same way. Say in your summary what you found, including "nothing else".
+   - Test in web/src/stats/scouting.test.ts with a fixture game where the first pick is not at index 6, and
+     check that the existing firstPicks expectations do not change.
+
+After the last commit:
+- Replay every series in the real store through seriesFromStore and seriesProblems, with a temporary test
+  or script that you delete before finishing (the real store is GRID-derived: never commit it or numbers
+  read from it into a test). Report how many series have a problem. The expected answer is 0.
+- Open the app in a browser with the real store (python -m burnlist serve), replay T1 vs KT Rolster from
+  LCK Cup 2025 as either team, and check that game 2 shows Jax as T1's pick and Zyra as a ban, that going
+  into game 3 Jax is burned and Zyra is not, and that game 3 shows no problem. If you cannot open a browser, say so instead of
+  claiming it.
+
+Then give me a short summary: the commits, the tests you added, the result of the real-store replay, what
+you checked in the browser and how, and anything you decided that this prompt did not tell you.
+```
