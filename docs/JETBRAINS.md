@@ -270,7 +270,16 @@ Review by Claude Code, outside the IDE:
   - `c12c289`: a replay records the series in the plan (`replayOf`, kept in browser storage, dropped by export and
     import), and the scouting window of both teams ends the day before the series (`windowBeforeSeries`), with a
     line that says so and a button that counts every game. The README tour mentions it.
-- Not recorded here: the agent's own summary and the Air window, which the owner has not shared.
+- The end of the agent's summary, read by Claude Code from the Air window in PyCharm after the session
+  ([screenshot](jetbrains/2026-12-14-air-6-summary-end.jpg); the start of the summary was scrolled out of view and
+  is not recorded). The agent said, among other things:
+  - plans saved before this change have no `replayOf` and keep the empty window, since saved plans are not
+    migrated;
+  - "Count every game" clears the end date for both teams, and replaying the same series again keeps the window
+    the user set;
+  - a date filter keeps games with no start time; the real store has none, so `filterGames` was left alone;
+  - one slip: a shell command left an empty file, `E:\1Hackathon2026\burnlist-tmp-unused`, outside the repository,
+    and the agent deleted it. Claude Code checked afterwards: the file is not there.
 
 Review by Claude Code, outside the IDE:
 - `python -m pytest`: 49 passed. `npm test`: 158 passed in 12 files (144 before). `npm run build`: OK.
