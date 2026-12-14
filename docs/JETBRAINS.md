@@ -1,8 +1,8 @@
 # JetBrains usage
 
-**Status (2026-12-14): five Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-14): six Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3") and
-`9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4") and `1a5e7bc`, `d1a8644` (prompt "Air 5") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+`9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4") `1a5e7bc`, `d1a8644` (prompt "Air 5") and `1dee75a`, `c12c289` (prompt "Air 6") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -259,3 +259,34 @@ Review by Claude Code, outside the IDE:
   - the scouting window of a replayed series is empty, so it counts the series itself and every later game
     (for T1 vs KT Rolster, 24 January 2025: 109 games of KT Rolster, 5 of them before that day).
 - The prompt is saved word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 6").
+
+### 2026-12-14: sixth Air session (prompt "Air 6")
+
+- The owner ran the prompt in JetBrains Air, in the Burnlist project. Two commits, 15:45 and 15:51, each with the
+  line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `1dee75a`: plan boxes list burned champions after the free ones, with "picked by <team> in game N"
+    (`planSuggestions` in the new `web/src/ui/suggest.ts`). A chosen one is struck through and the column shows the
+    conflict. Text not chosen is cleared when the box loses focus. Draft entry is unchanged.
+  - `c12c289`: a replay records the series in the plan (`replayOf`, kept in browser storage, dropped by export and
+    import), and the scouting window of both teams ends the day before the series (`windowBeforeSeries`), with a
+    line that says so and a button that counts every game. The README tour mentions it.
+- Not recorded here: the agent's own summary and the Air window, which the owner has not shared.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 158 passed in 12 files (144 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked".
+- In the browser, with the real store on port 8770 at 1366x768, replaying T1 vs KT Rolster (LCK Cup 2025) as T1:
+  - The panel said "Games before this series (24 Jan 2025), as a coach would have had them." and counted 5 games of
+    KT Rolster, each list marked as a small sample. Pressing Enter on "Count every game in the data" counted 109,
+    and the line offered "Count only games before it".
+  - After game 1, typing "Vi" in game 3's top pick listed Viego, Anivia and Sivir, then Vi and Viktor with "picked
+    by KT Rolster in game 1" and "picked by T1 in game 1". Choosing Viktor by arrow keys and Enter saved it, struck
+    through, and the column showed "Viktor was picked by T1 in game 1".
+  - "Az" typed in game 3's jungle pick and left with Tab was cleared; the plan held nothing.
+  - The saved plan the browser held before was still there when the review started, and was put back afterwards.
+    The console showed no new errors.
+- Two small findings, not fixed:
+  - Typing a burned champion's full name puts it after the free matches, so "Vi" then Enter chooses Viego. The prompt
+    asked for that order; an exact name match first would avoid the surprise.
+  - The replay-window button is replaced by the other one when pressed, so keyboard focus falls back to the top of
+    the page.
