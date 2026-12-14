@@ -40,8 +40,8 @@ export function championList(store: Store | null): string[] {
   return [...byKey.values()].sort((a, b) => a.localeCompare(b));
 }
 
-/** Up to 8 champions for a typed query: key prefix matches first, then key substring matches. */
-export function searchChampions(list: string[], query: string, exclude: Set<string>): string[] {
+/** Up to `limit` (8) champions for a typed query: key prefix matches first, then key substring matches. */
+export function searchChampions(list: string[], query: string, exclude: Set<string>, limit = 8): string[] {
   const q = championKey(query);
   if (!q) return [];
   const prefix: string[] = [];
@@ -52,5 +52,5 @@ export function searchChampions(list: string[], query: string, exclude: Set<stri
     if (key.startsWith(q)) prefix.push(name);
     else if (key.includes(q)) inner.push(name);
   }
-  return [...prefix, ...inner].slice(0, 8);
+  return [...prefix, ...inner].slice(0, limit);
 }
