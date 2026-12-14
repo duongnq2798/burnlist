@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-15): fifteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-15): sixteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14") and `21fd5ad`, `3d01de1` (prompt "Air 15") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14"), `21fd5ad`, `3d01de1` (prompt "Air 15") and `184b872`, `a10c988` (prompt "Air 16") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -744,3 +744,45 @@ Review by Claude Code, outside the IDE:
 - Claude Code wrote the sixteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 16"):
   say what is true under standard draft, and make a Bo5 board's five games visible at laptop width.
 
+### 2026-12-15: sixteenth Air session (prompt "Air 16")
+
+- Two commits, 01:17 and 01:20, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `184b872`: the wording that depends on the rule comes from three pure functions in `web/src/ui/format.ts`
+    (`burnStripWords`, `noMatchLine`, `poolStruckNote`), tested for off, soft and hard. Under a standard draft the
+    strip is labelled "Champions picked so far", empty rows read "nothing picked yet", picks are plain text, the
+    draft pop-up's no-match line reads "No champion matches "...". It may already be in this draft.", and the pool
+    note drops its "Struck through" sentence. Hard and soft Fearless read as before.
+  - `a10c988`: a board with more than three games gets the class `wrap` and lays its columns out in rows
+    (`repeat(auto-fit, minmax(17rem, 1fr))`), 3 + 2 at 1280 and 1366 px. CSS and a class name only; the commit
+    says there is no vitest test for it and that it was measured in the browser instead.
+- The end of the agent's summary, read in the PyCharm window
+  ([screenshot](jetbrains/2026-12-15-air-16-summary-end.jpg)); the start was not visible, as PyCharm cannot be
+  scrolled from the background. It says the agent:
+  - chose wrapping into rows over narrower columns (under 190 px, too narrow for the pickers) or a row of game links
+    (which would point at columns still off screen), and named the catch itself: at 768 or 800 px high, games 4
+    and 5 are below the fold on first load, reached by scrolling down, with "Bo5" in the title;
+  - compared the Bo3 board before and after by stashing the layout change, rebuilding and measuring, then putting
+    it back: identical at 1366x768 and 1280x800; it says the stash is gone and the tree is clean;
+  - kept the strip's first line, "Standard draft: nothing is burned.", as true, and left the README unchanged;
+  - put its own browser's saved plan back (1803 characters; its browser is not the one Claude Code uses), removed
+    the previous-plan key, stopped the server and deleted `.playwright-mcp/`.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 237 passed in 18 files (234 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770:
+  - at 1366x768 the saved soft-Fearless test plan still has the strip labelled "Burned champions" with 11 struck
+    picks, and its three game columns at 305 px, in one row, the board class unchanged ("board");
+  - "Alpha Std vs Bravo Std" (Bo3, standard draft): the strip is labelled "Champions picked so far" and reads
+    "nothing picked yet"; in the game 1 pop-up "zzq" gave "No champion matches "zzq". It may already be in this
+    draft."; after all 20 actions were entered by keyboard and Enter saved, the strip listed each team's five picks
+    in 10 plain `span` elements and no `<s>`;
+  - T1 vs G2 Esports: under standard draft the pool note has no "Struck through" sentence; under hard Fearless it
+    still reads "Struck through: burned for G2 Esports in this series.";
+  - T1 vs G2 Esports, Bo5, hard Fearless: the board has the class "board wrap" and no sideways scroll (939 px wide,
+    scrollWidth 939); game headings 1 to 3 sit at y=208 and games 4 and 5 at y=889, all inside the window width,
+    at 1366x768 and at 1280x800. So the columns are all reachable by the page's own scroll, but on first load at
+    those heights games 4 and 5 are below the fold, as the agent said;
+  - at 375x812 the Bo5 board is a single 335 px column with no sideways scrolling.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
