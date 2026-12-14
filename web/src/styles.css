@@ -168,6 +168,10 @@ textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 1px solid 
 .pool-list { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 0.75rem; font-family: var(--display); }
 .pool-list .num { margin-left: 0.25rem; font-size: 0.8rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .pool-list li.gone { color: var(--ash); }
+.pool-detail { margin-top: 0.3rem; font-size: 0.85rem; }
+.pool-detail summary { cursor: pointer; color: var(--ink-soft); }
+.pool-detail ul { list-style: none; padding: 0; margin: 0.25rem 0 0; display: grid; gap: 0.15rem; }
+.pool-detail .champ-name { font-family: var(--display); }
 
 /* Setup and replay */
 .setup { max-width: 34rem; margin: 2rem auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 1.25rem; display: grid; gap: 0.75rem; }

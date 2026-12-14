@@ -14,3 +14,21 @@ export function formatRate(r: Rate, verb: string): string {
 export function formatShare(r: Rate): string {
   return r.total === 0 ? "–" : `${r.count}/${r.total}`;
 }
+
+/** "game 1 ×2, game 3 ×1": in which game number of a series a champion was played, in game-number order,
+ * only game numbers with a count. */
+export function gameBreakdown(byGameNumber: Record<number, number>): string {
+  return Object.entries(byGameNumber)
+    .map(([n, c]) => [Number(n), c] as const)
+    .filter(([, c]) => c > 0)
+    .sort((a, b) => a[0] - b[0])
+    .map(([n, c]) => `game ${n} ×${c}`)
+    .join(", ");
+}
+
+/** A pool row's detail: the win rate worded by formatRate (count, total, interval, small sample), then the
+ * game numbers it was played in. */
+export function poolDetail(wins: Rate, byGameNumber: Record<number, number>): string {
+  const games = gameBreakdown(byGameNumber);
+  return games ? `${formatRate(wins, "won")}; played in ${games}` : formatRate(wins, "won");
+}

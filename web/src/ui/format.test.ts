@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { formatRate, formatShare } from "./format";
+import { formatRate, formatShare, gameBreakdown, poolDetail } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -24,5 +24,32 @@ describe("formatShare", () => {
   it("is a short share with its count", () => {
     expect(formatShare(rate(4, 9))).toBe("4/9");
     expect(formatShare(rate(0, 0))).toBe("–");
+  });
+});
+
+describe("gameBreakdown", () => {
+  it("lists game numbers in order, only those with a count", () => {
+    expect(gameBreakdown({ 3: 1, 1: 2, 2: 0 })).toBe("game 1 ×2, game 3 ×1");
+  });
+
+  it("handles a champion played in one game number only", () => {
+    expect(gameBreakdown({ 2: 3 })).toBe("game 2 ×3");
+  });
+
+  it("orders game 4 and 5 after the others, numerically", () => {
+    expect(gameBreakdown({ 5: 1, 10: 1, 4: 2, 1: 1 })).toBe("game 1 ×1, game 4 ×2, game 5 ×1, game 10 ×1");
+  });
+});
+
+describe("poolDetail", () => {
+  it("gives the win rate with count, total and interval, then the game numbers", () => {
+    expect(poolDetail(rate(1, 2), { 1: 2 })).toBe(`${formatRate(rate(1, 2), "won")}; played in game 1 ×2`);
+    expect(poolDetail(rate(1, 2), { 1: 2 })).toContain("won 1 of 2 games");
+    expect(poolDetail(rate(1, 2), { 1: 2 })).toContain("small sample");
+  });
+
+  it("drops the small sample mark from 10 games", () => {
+    expect(poolDetail(rate(6, 12), { 1: 4, 4: 5, 5: 3 }))
+      .toBe("won 6 of 12 games (50%, 95% interval 25–75%); played in game 1 ×4, game 4 ×5, game 5 ×3");
   });
 });

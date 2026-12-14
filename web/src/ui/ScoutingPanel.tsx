@@ -7,7 +7,7 @@ import {
   banPriority, fearlessDepth, filterGames, firstPicks, latePicks, latestLineup, playerPool, remainingPool,
   type ChampionRate, type Window,
 } from "../stats/scouting";
-import { formatRate, formatShare } from "./format";
+import { formatRate, formatShare, poolDetail } from "./format";
 
 interface Props {
   store: Store;
@@ -134,16 +134,26 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
                 <ul className="pool-list">
                   {pool.slice(0, 8).map((p) => {
                     const gone = burned.has(championKey(p.champion));
-                    const byGame = depth.get(p.champion) ?? {};
                     return (
-                      <li key={p.champion} className={gone ? "gone" : undefined}
-                          title={`${p.champion}: ${formatRate(p.wins, "won")}; played in ${Object.entries(byGame).map(([n, c]) => `game ${n} ×${c}`).join(", ")}`}>
+                      <li key={p.champion} className={gone ? "gone" : undefined}>
                         {gone ? <s>{p.champion}</s> : p.champion}
                         <span className="num">{p.games}</span>
                       </li>
                     );
                   })}
                 </ul>
+              )}
+              {pool.length > 0 && (
+                <details className="pool-detail">
+                  <summary>Win rates and game numbers{pool.length > 8 ? `, top 8 of ${pool.length}` : ""}</summary>
+                  <ul>
+                    {pool.slice(0, 8).map((p) => (
+                      <li key={p.champion}>
+                        <span className="champ-name">{p.champion}</span>: {poolDetail(p.wins, depth.get(p.champion) ?? {})}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               )}
               {late.length > 0 && (
                 <p className="fine">In game 3 or later: {late.slice(0, 4).map((l) => `${l.champion} (${l.games})`).join(", ")}</p>
