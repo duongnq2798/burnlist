@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-14): eleven Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-14): twelve Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") and `329207e` (prompt "Air 11") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11") and `b79564e`, `644ff32` (prompt "Air 12") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -538,3 +538,36 @@ Review by Claude Code, outside the IDE:
 - Claude Code wrote the twelfth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 12"):
   an "Undo" for "Clear game" with focus on the game's heading, and the reset box saved as false while disabled,
   with the strip's sentence from one pure function that uses the engine's condition.
+
+### 2026-12-14: twelfth Air session (prompt "Air 12")
+
+- Two commits, 18:37 and 18:38, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `b79564e`: after "Clear game" the notice says "Game <n>'s draft was cleared." with "Undo", which puts the
+    exact played game back (kept in app state only); focus goes to the game's heading after both. Undo is
+    withdrawn once a new draft is entered for that game, so it never overwrites one. The pure functions are
+    `clearPlayed` and `restorePlayed` in `web/src/plan/model.ts` and `clearedNotice` and `restoredNotice` in
+    `web/src/ui/format.ts`.
+  - `644ff32`: the final-game box shows unticked while disabled and a new plan gets `resetOnFinalGame: false`; the
+    user's choice shows again once Bo3 or Bo5 with Fearless is chosen. `clearsFinalGame` in
+    `web/src/rules/engine.ts` is the one condition, now also requiring Fearless to be on, and the burned strip's
+    sentence comes from `burnRuleNote` in `web/src/ui/format.ts`, which uses it.
+- The agent's own summary was not read: the Burnlist window in PyCharm was minimized when Claude Code reviewed the
+  session, so what the agent says it checked in the browser is not recorded here.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 204 passed in 14 files (194 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770 at 1366x768:
+  - on the saved test plan, Enter on "Clear game" under game 2 showed "Game 2's draft was cleared." with "Undo" and
+    "Dismiss", put focus on the "Game 2" heading, and took game 2 out of browser storage;
+  - Enter on "Undo" showed "Game 2's draft is back.", put focus on the "Game 2" heading, and the stored plan was
+    byte for byte the one from before;
+  - in "New series", ticking the final-game box and then choosing "Standard draft" showed it unticked and disabled;
+    choosing hard Fearless again showed it ticked; starting with "Standard draft" saved `resetOnFinalGame: false`
+    and the strip read "Standard draft: nothing is burned.";
+  - ticking it and then choosing Bo1 showed it unticked and disabled, saved `resetOnFinalGame: false`, and the strip
+    read "Picked champions are burned for both teams.";
+  - a stored Bo1 plan with `resetOnFinalGame: true`, set from a script as an older version would have saved it,
+    read "Picked champions are burned for both teams." after a reload.
+- The browser's saved plan was put back afterwards, with no previous-plan key left.
