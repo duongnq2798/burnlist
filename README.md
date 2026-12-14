@@ -85,7 +85,8 @@ the virtual environment at `.venv`.
 
 `python -m burnlist build` on the GRID LoL data (745 series) printed:
 
-- 1684 games kept. Skipped: 18 sessions GRID marked invalid, 8 games whose draft has 19 actions, 5 with 18.
+- 1684 games kept, 57 games skipped: 44 in sessions GRID marked invalid and not kept from another session, 8 whose
+  draft has 19 actions, 5 with 18. Each skipped game is counted once.
 - No champion was picked twice in a series in the kept games, which is consistent with hard Fearless throughout.
 - In 238 games, all in LCS and LEC 2026, the team on red side made the first ban and pick. Burnlist therefore
   tracks who drafts first separately from the side, and its rules and scouting follow the drafting order.

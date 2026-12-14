@@ -84,6 +84,9 @@ def _action_complete(a) -> bool:
     return isinstance(drafter, dict) and bool(drafter.get("id")) and isinstance(draftable, dict) and bool(draftable.get("name"))
 
 
+ROLLED_BACK = "rolled back in a later session"
+
+
 def extract_series(
     series_id: str, states: list[dict]
 ) -> tuple[list[GameRecord], list[Skip], dict[str, str], dict[str, str]]:
@@ -91,15 +94,32 @@ def extract_series(
     the skips with their reasons, and the team and player names seen.
 
     A game finished in one valid session and shown as not finished in a later valid one was rolled back and is
-    dropped. A game absent from a later session is kept. Invalid sessions never override or drop anything."""
+    dropped. A game absent from a later session is kept. Invalid sessions never override or drop anything.
+
+    Every skip is one game, at most once per game id: the reason from the latest valid session that showed it,
+    else "session invalid". An invalid session with no games at all gives one skip with game id None.
+    """
     by_id: dict[str, GameRecord] = {}
     order: list[str] = []
-    skips: list[Skip] = []
+    from_valid: dict[str | None, str] = {}
+    from_invalid: dict[str | None, str] = {}
+    seen: list[str | None] = []  # skipped game ids in order of first appearance
     teams: dict[str, str] = {}
     players: dict[str, str] = {}
+
+    def note(table: dict[str | None, str], game_id: str | None, reason: str) -> None:
+        if game_id not in from_valid and game_id not in from_invalid:
+            seen.append(game_id)
+        if not (reason == "game not finished" and table.get(game_id) == ROLLED_BACK):
+            table[game_id] = reason
+
     for state in states:
         if not state.get("valid", False):
-            skips.append(Skip(series_id, None, "session invalid"))
+            invalid_games = state.get("games") or []
+            if not invalid_games:
+                note(from_invalid, None, "session invalid")
+            for g in invalid_games:
+                note(from_invalid, g.get("id"), "session invalid")
             continue
         for g in state.get("games") or []:
             for t in g.get("teams", []):
@@ -113,21 +133,25 @@ def extract_series(
                     # Finished in an earlier session, not finished in this later valid one: rolled back.
                     del by_id[g["id"]]
                     order.remove(g["id"])
-                    skips.append(Skip(series_id, g["id"], "rolled back in a later session"))
+                    note(from_valid, g["id"], ROLLED_BACK)
                 else:
-                    skips.append(Skip(series_id, g.get("id"), "game not finished"))
+                    note(from_valid, g.get("id"), "game not finished")
                 continue
             n = len(g.get("draftActions") or [])
             if n != 20:
-                skips.append(Skip(series_id, g.get("id"), f"draft has {n} actions"))
+                note(from_valid, g.get("id"), f"draft has {n} actions")
                 continue
             if not all(_action_complete(x) for x in g["draftActions"]):
-                skips.append(Skip(series_id, g.get("id"), "draft action missing a team or champion"))
+                note(from_valid, g.get("id"), "draft action missing a team or champion")
                 continue
             record = _game_record(series_id, g)
             if record.id not in by_id:
                 order.append(record.id)
             by_id[record.id] = record
     games = sorted((by_id[i] for i in order), key=lambda r: r.number)
-    skips = [s for s in skips if s.game_id not in by_id]
+    skips = [
+        Skip(series_id, gid, from_valid.get(gid) or from_invalid[gid])
+        for gid in seen
+        if gid is None or gid not in by_id
+    ]
     return games, skips, teams, players

@@ -46,7 +46,7 @@ def test_extract_skips_invalid_session_and_short_draft():
     games, skips, _, _ = extract_series("S-1", [invalid, valid])
 
     assert games == []
-    assert skips == [Skip("S-1", None, "session invalid"), Skip("S-1", "G-2", "draft has 18 actions")]
+    assert skips == [Skip("S-1", "G-1", "session invalid"), Skip("S-1", "G-2", "draft has 18 actions")]
 
 
 def test_unfinished_game_skipped():
@@ -129,3 +129,46 @@ def test_game_finished_again_after_a_rollback_is_kept():
     games, skips, _, _ = extract_series("S-1", [done, rolled, again])
     assert [(g.id, g.winner) for g in games] == [("G-1", B)]
     assert skips == []
+
+
+# --- one skip entry per game (issue 4) ---
+
+def test_invalid_session_records_each_game_not_kept_elsewhere():
+    invalid = fk.full_state("S-1", [one_game("G-1", 1), one_game("G-2", 2)], valid=False)
+    valid = fk.full_state("S-1", [one_game("G-1", 1)])
+    games, skips, _, _ = extract_series("S-1", [invalid, valid])
+    assert [g.id for g in games] == ["G-1"]
+    assert skips == [Skip("S-1", "G-2", "session invalid")]
+
+
+def test_invalid_sessions_without_games_record_one_entry():
+    empty1 = fk.full_state("S-1", [], valid=False)
+    empty2 = fk.full_state("S-1", [], valid=False)
+    _, skips, _, _ = extract_series("S-1", [empty1, empty2])
+    assert skips == [Skip("S-1", None, "session invalid")]
+
+
+def test_game_skipped_in_two_sessions_is_counted_once():
+    s1 = fk.full_state("S-1", [one_game("G-1", 1, finished=False)])
+    s2 = fk.full_state("S-1", [one_game("G-1", 1, finished=False)])
+    bad = fk.full_state("S-1", [one_game("G-1", 1, finished=False)], valid=False)
+    _, skips, _, _ = extract_series("S-1", [s1, bad, s2])
+    assert skips == [Skip("S-1", "G-1", "game not finished")]
+
+
+def test_a_valid_session_reason_wins_over_an_invalid_one():
+    short = one_game("G-1", 1)
+    short["draftActions"] = short["draftActions"][:19]
+    valid = fk.full_state("S-1", [short])
+    invalid = fk.full_state("S-1", [one_game("G-1", 1)], valid=False)
+    _, skips, _, _ = extract_series("S-1", [valid, invalid])
+    assert skips == [Skip("S-1", "G-1", "draft has 19 actions")]
+
+
+def test_the_latest_valid_session_gives_the_reason():
+    short = one_game("G-1", 1)
+    short["draftActions"] = short["draftActions"][:19]
+    s1 = fk.full_state("S-1", [one_game("G-1", 1, finished=False)])
+    s2 = fk.full_state("S-1", [short])
+    _, skips, _, _ = extract_series("S-1", [s1, s2])
+    assert skips == [Skip("S-1", "G-1", "draft has 19 actions")]

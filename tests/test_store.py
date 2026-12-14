@@ -111,3 +111,24 @@ def test_malformed_feeds_are_skipped_not_fatal(tmp_path, capsys):
     assert "feed unreadable" in text
     assert "draft action missing a team or champion" in text
     assert "JSON lines skipped: 1 in 1 series" in text
+
+
+def test_summary_counts_games_skipped_by_reason(tmp_path):
+    from burnlist.store import summary
+
+    data = make_data(tmp_path)
+    invalid = fk.full_state("S-5", [fk.game(f"G-5{i}", i, B, C, B, fk.standard_draft(B, C, fk.CHAMPIONS[:20]))
+                                    for i in (1, 2)], valid=False)
+    fk.write_feed(data / "lol" / "events_S-5_grid.jsonl.zst", [fk.session("S-5", [invalid]), fk.session("S-5", [invalid])],
+                  series_id="S-5")
+    with open(data / "lol" / "series.csv", "a", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow(["S-5", "Made-up League 2030", "Groups", "2030-01-05T10:00:00Z", "Bravo vs Charlie",
+                                "lol/events_S-5_grid.jsonl.zst"])
+    store = build_store(data)
+    pairs = [(s["seriesId"], s["gameId"]) for s in store["build"]["skipped"]]
+    assert len(pairs) == len(set(pairs))  # each (series, game) at most once
+    text = summary(store)
+    assert "games skipped: 4" in text
+    assert "  session invalid: 2 games" in text  # two sessions, the same two games
+    assert "  draft has 19 actions: 1 game" in text
+    assert "  feed file missing: 1 game" in text

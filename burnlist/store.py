@@ -97,6 +97,7 @@ def build_store(data_dir: Path, progress=None) -> dict:
             "dataDir": str(data_dir),
             "seriesRead": read,
             "gamesKept": len(games),
+            # One entry per skipped game, at most once per (series, game); a feed with no games is one entry, game id null.
             "skipped": [_skip_json(s) for s in skips],
             "linesSkipped": lines_skipped,
             "draftOrderDeviations": deviations,
@@ -131,7 +132,8 @@ def summary(store: dict) -> str:
     lines = [
         f"series read: {b['seriesRead']}",
         f"games kept: {b['gamesKept']}",
-        "skipped: " + (", ".join(f"{k} x{v}" for k, v in sorted(reasons.items())) or "none"),
+        f"games skipped: {len(b['skipped'])}",
+        *(f"  {k}: {v} {'game' if v == 1 else 'games'}" for k, v in sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0]))),
         f"JSON lines skipped: {sum(lines_skipped.values())} in {len(lines_skipped)} series",
         f"draft-order deviations: {len(b['draftOrderDeviations'])} games",
         f"Fearless violations (champion picked twice in a series): {len(b['fearlessViolations'])}",
