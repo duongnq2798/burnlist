@@ -15,7 +15,12 @@ __pycache__/
 .pytest_cache/
 node_modules/
 web/dist/
+*.tsbuildinfo
 .superpowers/
 
 # Local tool settings
 .claude/
+
+# JetBrains: only the shared run configurations are tracked
+.idea/*
+!.idea/runConfigurations/
