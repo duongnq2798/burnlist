@@ -377,3 +377,82 @@ After the last commit:
 Then give me a short summary: the commits, the tests you added, the result of the real-store replay, what
 you checked in the browser and how, and anything you decided that this prompt did not tell you.
 ```
+
+## Air 6: burned champions in planned picks, scouting window of a replayed series (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 5 commits (1a5e7bc and d1a8644) were reviewed outside the IDE
+and passed: pytest 49, vitest 144, the build and python -m burnlist check. A temporary replay of all 745 real
+series through seriesProblems found no problem, exactly the two out-of-order games come out reordered, each
+team's picks match its roster in every game, and firstPicks gives the same counts as before. In the browser,
+T1 vs KT Rolster game 2 shows Jax picked and Zyra banned, and game 3 shows no problem.
+The review then walked the README's 60-second tour on the real store (a 2026 LCS Bo5 replayed as Cloud9 Kia,
+at 1366x768) and found two issues. Fix them in this order, one commit each. Work test-first: for each issue
+write the test that reproduces it, run it and watch it fail, then make it pass. The rules in AGENTS.md apply:
+synthetic data only in tests (web/src/stats/fixture.ts for the store), never commit GRID data or anything
+derived from it, never claim a test or result that did not happen.
+
+Commit rules for every commit:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .idea/ files other than .idea/runConfigurations/, *.zst, *.jsonl,
+  store.json.
+- The commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. A burned champion typed into a planned main pick is ignored without a word (web/src/ui/ChampionPicker.tsx,
+   web/src/ui/PlanBoard.tsx).
+   After two replayed games, typing "Ezreal" (picked by Cloud9 Kia in game 1) into "game 3 top pick" and
+   pressing Enter does nothing: ChampionPicker leaves burned champions out of its suggestions, so there is
+   nothing to choose and no reason is shown. The typed text then stays in the box after Tab, so it looks
+   chosen, but the plan holds null. The same champion typed into "Add game 3 ban" is accepted, shown struck
+   through, and the column says "Ezreal was picked by Cloud9 Kia in game 1". The board treats the two boxes
+   differently for the same fact.
+   - Make the planned main pick behave like the planned bans: a burned champion can be chosen, it is shown
+     struck through, and the column shows the conflict from planConflicts with its reason, worded as today.
+   - In the suggestions of any plan box that knows the burned list, list burned champions after the free
+     ones, each marked with the reason ("picked by <team> in game N"), so the user sees why before choosing.
+     Free champions keep their order. Keep the suggestion text building in a pure function and test it.
+   - Text typed into a plan box and not chosen is cleared when the box loses focus, as Escape does today, so
+     the box never shows a champion the plan does not hold.
+   - Do not change draft entry (web/src/ui/DraftEntry.tsx): a real draft still cannot take a burned
+     champion, and its list of burned champions with reasons stays as it is.
+   - Tests: the suggestion function (free champions first, then burned ones with their reason, a query that
+     matches only burned champions, no burned list given); planConflicts reports a planned main pick that is
+     burned (add the test if there is none).
+
+2. The scouting panel of a replayed series counts games that came after it (web/src/ui/ScoutingPanel.tsx,
+   web/src/App.tsx, web/src/stats/scouting.ts).
+   When a series is replayed, the scouting window starts empty, so every rate, pool and "in game 3 or later"
+   list counts all games in the store: the series being replayed and everything played after it. Replaying
+   T1 vs KT Rolster from 24 January 2025 shows 109 games of KT Rolster; only 5 of them were played before that
+   day, and the other 104 are that series and later ones. The
+   panel therefore shows what the coach could not have known before that series, and the pools include the
+   very games the user is stepping through.
+   - When a series is replayed, set the window's end date, for both teams, to the day before the first game
+     of that series (the day of its earliest startedAt), so the panel shows the games played before it.
+     Above the counts, say so in one line, for example "Games before this series (24 Jan 2025), as a coach
+     would have had them.", with a control that clears the end date to count every game in the store. The
+     date input keeps showing the end date, and the user can change it as today.
+   - When no game of the team falls before the series (the store's earliest events), show "No games of
+     <team> before this series in the data." and keep the control that counts every game.
+   - A plan that is not a replay (New series, an imported plan) keeps today's empty window.
+   - The replayed series id or its date may live in app state or in the plan, but an exported plan must not
+     carry it: the export holds only the user's own picks and notes, as the README says. Check this.
+   - Put the date arithmetic in a pure function (for example windowBeforeSeries(store, seriesId)) and test
+     it in vitest with the fixture: a series with earlier games of the team, the first series of the store
+     (no earlier games), a series whose games start on different days (the earliest day counts), and a game
+     with no startedAt.
+
+After the last commit, open the app in a browser with the real store (python -m burnlist serve) and check by
+keyboard: in a replayed series, a burned champion typed into a planned main pick shows its reason in the
+suggestions and, once chosen, the conflict in the column; text left in a plan box is cleared on Tab; and the
+scouting panel of T1 vs KT Rolster (LCK Cup 2025) counts only games before 24 January 2025 (5 games of KT
+Rolster, a small sample), with the line that says so and the control that counts every game. If you cannot open a browser, say so instead of claiming it.
+Leave the browser's saved plan as you found it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```

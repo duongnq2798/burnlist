@@ -248,3 +248,14 @@ Review by Claude Code, outside the IDE:
   Jax as T1's P6 and Zyra among T1's bans; after game 2 the picked list holds Jax and not Zyra; game 3 (where KT
   Rolster bans Zyra) shows no problem. The console showed no new errors. The saved plan in the browser was put
   back afterwards.
+
+### 2026-12-14: prompt "Air 6" written
+
+- Before writing it, Claude Code walked the README's 60-second tour in the browser on the real store (a 2026 LCS
+  Bo5 replayed as Cloud9 Kia, at 1366x768). Replay, the burned strip, the "you planned Azir in games 3 and 4"
+  conflict, keyboard draft entry and the discard question all worked. Two issues were found:
+  - a burned champion typed into a planned main pick is ignored with no reason, and the typed text stays in the
+    box although the plan holds nothing, while the same champion in a planned ban is accepted and flagged;
+  - the scouting window of a replayed series is empty, so it counts the series itself and every later game
+    (for T1 vs KT Rolster, 24 January 2025: 109 games of KT Rolster, 5 of them before that day).
+- The prompt is saved word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 6").
