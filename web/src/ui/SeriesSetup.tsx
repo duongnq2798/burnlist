@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { Store } from "../data/store";
+import { matchTeam } from "../data/teams";
 import type { RuleSet } from "../rules/types";
 import { newSeries, type SeriesPlan, type TeamRef } from "../plan/model";
 import { latestLineup } from "../stats/scouting";
@@ -12,8 +13,41 @@ interface Props {
 
 function resolveTeam(store: Store | null, name: string): TeamRef {
   const trimmed = name.trim();
-  const id = store && Object.entries(store.teams).find(([, n]) => n.toLowerCase() === trimmed.toLowerCase())?.[0];
-  return id ? { id, name: store!.teams[id]! } : { name: trimmed };
+  const match = store ? matchTeam(store.teams, trimmed) : null;
+  return match?.kind === "exact" ? { id: match.id, name: store!.teams[match.id]! } : { name: trimmed };
+}
+
+/** One team field, with a line under it (once the store is loaded and the field is not empty) saying whether the
+ * name is a team in the GRID data, and offering the data names that contain it. */
+function TeamField({ label, value, onChange, store }: { label: string; value: string; onChange: (v: string) => void; store: Store | null }) {
+  const lineId = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const typed = value.trim();
+  const match = store && typed ? matchTeam(store.teams, typed) : null;
+  const choose = (name: string) => { onChange(name); input.current?.focus(); };
+  let line = null;
+  if (store && match?.kind === "exact") {
+    const n = store.games.filter((g) => g.blue === match.id || g.red === match.id).length;
+    line = <>{store.teams[match.id]} is in the GRID data, with {n} {n === 1 ? "game" : "games"} in the store.</>;
+  } else if (store && match?.kind === "close" && match.ids.length > 0) {
+    line = (
+      <>
+        “{typed}” is not a team name in the GRID data. Teams with a similar name:{" "}
+        {match.ids.map((id) => (
+          <button type="button" className="quiet team-choice" key={id} onClick={() => choose(store.teams[id]!)}>{store.teams[id]}</button>
+        ))}
+      </>
+    );
+  } else if (store && match) {
+    line = <>“{typed}” is not in the GRID data, so this team will have no scouting.</>;
+  }
+  return (
+    <>
+      <label>{label}<input ref={input} list="team-names" value={value} onChange={(e) => onChange(e.target.value)}
+        placeholder={store ? "pick or type a name" : "type a name"} aria-describedby={line ? lineId : undefined} /></label>
+      {line && <p className="fine team-line" id={lineId}>{line}</p>}
+    </>
+  );
 }
 
 export function SeriesSetup({ store, onStart, onCancel }: Props) {
@@ -37,8 +71,8 @@ export function SeriesSetup({ store, onStart, onCancel }: Props) {
     <form className="setup" onSubmit={(e) => { e.preventDefault(); if (ready) start(); }}>
       <h2>New series</h2>
       <datalist id="team-names">{teamNames.map((n) => <option key={n} value={n} />)}</datalist>
-      <label>Our team<input list="team-names" value={us} onChange={(e) => setUs(e.target.value)} placeholder={store ? "pick or type a name" : "type a name"} /></label>
-      <label>Opponent<input list="team-names" value={them} onChange={(e) => setThem(e.target.value)} placeholder={store ? "pick or type a name" : "type a name"} /></label>
+      <TeamField label="Our team" value={us} onChange={setUs} store={store} />
+      <TeamField label="Opponent" value={them} onChange={setThem} store={store} />
       {store && <p className="fine">A team picked from the list brings its GRID games for scouting. A typed name works too, without scouting.</p>}
       <fieldset className="inline">
         <legend>Format</legend>
