@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { backNotice, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, noticeCloseButton, poolDetail, replacedNotice, replayWindow, teamNote } from "./format";
+import { backNotice, clearedNotice, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, noticeCloseButton, poolDetail, replacedNotice, restoredNotice, replayWindow, teamNote } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -123,5 +123,24 @@ describe("noticeCloseButton", () => {
 
   it("is Dismiss, and changes nothing in storage, for any other notice", () => {
     expect(noticeCloseButton(false)).toEqual({ label: "Dismiss", forgetsKeptPlan: false });
+  });
+});
+
+describe("clearedNotice", () => {
+  it("says which game's draft was cleared and offers Undo", () => {
+    expect(clearedNotice(2, false)).toEqual({ text: "Game 2's draft was cleared.", undo: true });
+  });
+
+  it("offers no Undo once a new draft has been entered for that game", () => {
+    expect(clearedNotice(2, true)).toEqual({
+      text: "Game 2's draft was cleared. A new draft has been entered for game 2 since, so Undo is no longer offered.",
+      undo: false,
+    });
+  });
+});
+
+describe("restoredNotice", () => {
+  it("says the cleared game is back", () => {
+    expect(restoredNotice(2)).toBe("Game 2's draft is back.");
   });
 });

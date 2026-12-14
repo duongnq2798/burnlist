@@ -11,6 +11,8 @@ interface Props {
   nameOf: (team: string) => string;
   onChange: (plan: SeriesPlan) => void;
   onEnterDraft: (gameNumber: number) => void;
+  /** "Clear game" on a played game: the app takes it out of the plan and offers Undo. */
+  onClearGame: (gameNumber: number) => void;
   /** Next game of a replayed series, if any. */
   nextReplay?: number | null;
   onReplayNext?: () => void;
@@ -40,7 +42,7 @@ function PlayedDraft({ game, nameOf }: { game: PlayedGame; nameOf: (t: string) =
   );
 }
 
-export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, nextReplay, onReplayNext }: Props) {
+export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, onClearGame, nextReplay, onReplayNext }: Props) {
   const us = teamKey(plan.us);
   const them = teamKey(plan.them);
   const conflicts = planConflicts(plan.rules, plan.games, plan.played, us, them, nameOf);
@@ -53,7 +55,6 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, nex
     setGame(g.gameNumber, { picks: { ...g.picks, [role]: { main, backups: backups ?? g.picks[role].backups } } });
   const setSide = (i: number, side: Side) => onChange({ ...plan, ourSides: plan.ourSides.map((s, j) => (j === i ? side : s)) });
   const setFirst = (i: number, first: boolean) => onChange({ ...plan, weDraftFirst: plan.weDraftFirst.map((s, j) => (j === i ? first : s)) });
-  const clearGame = (n: number) => onChange({ ...plan, played: plan.played.filter((g) => g.number !== n) });
 
   return (
     <section className="board" aria-label="Series plan">
@@ -93,7 +94,7 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, nex
                 )}
                 <div className="game-actions">
                   <button type="button" onClick={() => onEnterDraft(g.gameNumber)}>Edit draft</button>
-                  <button type="button" className="quiet" onClick={() => clearGame(g.gameNumber)}>Clear game</button>
+                  <button type="button" className="quiet" onClick={() => onClearGame(g.gameNumber)}>Clear game</button>
                 </div>
               </>
             ) : (

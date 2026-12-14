@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { holdsWork, newSeries } from "./model";
+import { clearPlayed, holdsWork, newSeries, restorePlayed } from "./model";
 import { clearPrevious, exportPlan, importPlan, loadLocal, loadPrevious, PREVIOUS_KEY, saveLocal, savePrevious, STORAGE_KEY } from "./storage";
 
 const rules = { fearless: "hard" as const, resetOnFinalGame: false, format: 3 as const };
@@ -212,5 +212,43 @@ describe("the previous plan", () => {
     clearPrevious(storage);
     expect(loadPrevious(storage)).toBeNull();
     expect(storage.getItem(PREVIOUS_KEY)).toBeNull();
+  });
+});
+
+describe("clearPlayed and restorePlayed", () => {
+  const game = (number: number, champion: string) => ({
+    number, first: "Alpha Test", second: "Bravo Test", blue: "Alpha Test",
+    actions: Array.from({ length: 20 }, (_, i) => (i === 6 ? champion : `Ban${i}`)), source: "manual" as const,
+  });
+  const withGames = () => ({ ...newSeries({ name: "Alpha Test" }, { name: "Bravo Test" }, rules), played: [game(1, "Ahri"), game(2, "Azir")] });
+
+  it("takes the game out of the plan and hands back exactly that game", () => {
+    const p = withGames();
+    const r = clearPlayed(p, 2);
+    expect(r.plan.played.map((g) => g.number)).toEqual([1]);
+    expect(r.cleared).toBe(p.played[1]);
+    expect(p.played).toHaveLength(2); // the plan passed in is not changed
+  });
+
+  it("hands back null and the same plan when the game was not played", () => {
+    const p = withGames();
+    const r = clearPlayed(p, 3);
+    expect(r.cleared).toBeNull();
+    expect(r.plan).toBe(p);
+  });
+
+  it("puts a cleared game back as it was, in game order", () => {
+    const p = withGames();
+    const { plan: cleared, cleared: g1 } = clearPlayed(p, 1);
+    const back = restorePlayed(cleared, g1!);
+    expect(back!.played).toEqual(p.played);
+    expect(back!.played[0]).toBe(g1);
+  });
+
+  it("does not put a cleared game back over a newer draft for the same game", () => {
+    const p = withGames();
+    const { plan: cleared, cleared: g2 } = clearPlayed(p, 2);
+    const redone = { ...cleared, played: [...cleared.played, game(2, "Orianna")] };
+    expect(restorePlayed(redone, g2!)).toBeNull();
   });
 });

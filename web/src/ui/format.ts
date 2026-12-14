@@ -92,3 +92,16 @@ export function keptNotice(p: Titled): string {
 export function noticeCloseButton(offersBack: boolean): { label: "Forget it" | "Dismiss"; forgetsKeptPlan: boolean } {
   return offersBack ? { label: "Forget it", forgetsKeptPlan: true } : { label: "Dismiss", forgetsKeptPlan: false };
 }
+
+/** The notice after "Clear game" on game `n`, and whether it offers "Undo": not once a new draft has been entered for
+ * that game (`newerDraft`), since putting the cleared one back would overwrite it. */
+export function clearedNotice(n: number, newerDraft: boolean): { text: string; undo: boolean } {
+  return newerDraft
+    ? { text: `Game ${n}'s draft was cleared. A new draft has been entered for game ${n} since, so Undo is no longer offered.`, undo: false }
+    : { text: `Game ${n}'s draft was cleared.`, undo: true };
+}
+
+/** The notice after "Undo" put game `n`'s cleared draft back. */
+export function restoredNotice(n: number): string {
+  return `Game ${n}'s draft is back.`;
+}

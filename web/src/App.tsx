@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { championList } from "./data/champions";
 import { loadStore, type Store, type StoreLoad } from "./data/store";
 import { browserDownload, downloadFile, exportFilename } from "./plan/download";
-import { holdsWork, teamKey, type SeriesPlan } from "./plan/model";
+import { clearPlayed, holdsWork, restorePlayed, teamKey, type SeriesPlan } from "./plan/model";
 import { clearPrevious, exportPlan, importPlan, loadLocal, loadPrevious, saveLocal, savePrevious } from "./plan/storage";
 import type { PlayedGame } from "./rules/types";
 import { BurnStrip } from "./ui/BurnStrip";
 import { DraftEntry } from "./ui/DraftEntry";
-import { backNotice, keptNotice, noticeCloseButton, replacedNotice } from "./ui/format";
+import { backNotice, clearedNotice, keptNotice, noticeCloseButton, replacedNotice, restoredNotice } from "./ui/format";
 import { returnFocus, type PopupClose } from "./ui/popupFocus";
 import { PlanBoard } from "./ui/PlanBoard";
 import { ReplayPicker } from "./ui/ReplayPicker";
@@ -29,6 +29,15 @@ export function App() {
   const [offerBack, setOfferBack] = useState(savedPrevious !== null && saved.plan !== null);
   const [notice, setNotice] = useState<string | null>(
     [saved.error, savedPrevious && saved.plan ? keptNotice(savedPrevious) : null].filter(Boolean).join(" ") || null);
+  // The played game "Clear game" last took out, while the notice offers to put it back (app state only).
+  const [cleared, setCleared] = useState<PlayedGame | null>(null);
+  // A game whose column heading takes focus after the next render ("Clear game" and "Undo" remove or add buttons).
+  const [focusGame, setFocusGame] = useState<number | null>(null);
+  useEffect(() => {
+    if (focusGame === null) return;
+    document.querySelector<HTMLElement>(`[data-game-heading="${focusGame}"]`)?.focus();
+    setFocusGame(null);
+  }, [focusGame]);
   const [setupOpen, setSetupOpen] = useState(false);
   const [replayOpen, setReplayOpen] = useState(false);
   const [queue, setQueue] = useState<PlayedGame[]>([]);
@@ -74,6 +83,7 @@ export function App() {
     setPlan(next);
     setQueue(nextQueue);
     setOfferBack(kept !== null);
+    setCleared(null);
     setNotice([lead, kept ? replacedNotice(kept) : null].filter(Boolean).join(" ") || null);
   };
   /** Swap the plan and the previous plan; pressing it twice returns to where you were. */
@@ -84,6 +94,7 @@ export function App() {
     setPlan(previous);
     setQueue(previous.replayOf && store ? seriesFromStore(store, previous.replayOf, teamKey(previous.us)).queue : []);
     setOfferBack(true);
+    setCleared(null);
     setNotice(backNotice(previous));
   };
 
@@ -120,11 +131,34 @@ export function App() {
   const saveDraft = (g: PlayedGame) => { savePlayed(g); setClosed({ popup: "draft", how: "save", gameNumber: g.number }); };
   const cancelDraft = () => { if (entry !== null) setClosed({ popup: "draft", how: "cancel", gameNumber: entry }); setEntry(null); };
 
+  /** "Clear game": take the played game out and say so, offering Undo. This notice takes the place of any other,
+   * including one offering "Bring it back"; the kept plan stays in browser storage and is offered again on reload. */
+  const clearGame = (n: number) => {
+    if (!plan) return;
+    const r = clearPlayed(plan, n);
+    if (!r.cleared) return;
+    setPlan(r.plan);
+    setCleared(r.cleared);
+    setOfferBack(false);
+    setNotice(null);
+    setFocusGame(n);
+  };
+  const undoClear = () => {
+    if (!plan || !cleared) return;
+    const back = restorePlayed(plan, cleared);
+    if (!back) return;
+    setPlan(back);
+    setCleared(null);
+    setNotice(restoredNotice(cleared.number));
+    setFocusGame(cleared.number);
+  };
+
   const download = () => {
     if (!plan) return;
     const blob = new Blob([exportPlan(plan)], { type: "application/json" });
     downloadFile(blob, exportFilename(plan.us.name, plan.them.name), browserDownload);
     setOfferBack(false);
+    setCleared(null);
     setNotice(plan.played.some((g) => g.source === "replay")
       ? "Plan exported. Games replayed from GRID data were left out of the file."
       : "Plan exported.");
@@ -134,11 +168,13 @@ export function App() {
     if (!file) return;
     const r = importPlan(await file.text());
     if (r.plan) replacePlan(r.plan, [], `Imported ${file.name}.`);
-    else { setNotice(r.error); setOfferBack(false); }
+    else { setNotice(r.error); setOfferBack(false); setCleared(null); }
   };
 
   const showSetup = setupOpen || !plan;
   const offersBack = offerBack && previous !== null && plan !== null;
+  const clearedNote = cleared && plan ? clearedNotice(cleared.number, plan.played.some((g) => g.number === cleared.number)) : null;
+  const noticeText = clearedNote?.text ?? notice;
   const closeButton = noticeCloseButton(offersBack);
   /** Hide the notice; "Forget it" also lets the kept plan go, from storage too. The current plan stays. Focus goes
    * to the header's first button, so it does not fall to the page body with the notice. */
@@ -146,6 +182,7 @@ export function App() {
     if (closeButton.forgetsKeptPlan) { clearPrevious(); setPrevious(null); }
     setNotice(null);
     setOfferBack(false);
+    setCleared(null);
     topActions.current?.querySelector<HTMLElement>("button")?.focus();
   };
 
@@ -175,10 +212,11 @@ export function App() {
       {load?.kind === "damaged" && (
         <p className="notice">The GRID store could not be read ({load.problem}), so scouting and replay are off. Rebuild it with <code>python -m burnlist build</code> and reload.</p>
       )}
-      {notice && (
+      {noticeText && (
         <p className="notice" role="status">
-          {notice}{" "}
-          {offersBack && <button type="button" onClick={bringBack}>Bring it back</button>}{" "}
+          {noticeText}{" "}
+          {offersBack && <button type="button" onClick={bringBack}>Bring it back</button>}
+          {clearedNote?.undo && <button type="button" onClick={undoClear}>Undo</button>}{" "}
           <button type="button" className="quiet" onClick={closeNotice}>{closeButton.label}</button>
         </p>
       )}
@@ -191,7 +229,7 @@ export function App() {
           <BurnStrip rules={plan.rules} played={plan.played}
             teams={[{ key: teamKey(plan.us), name: plan.us.name }, { key: teamKey(plan.them), name: plan.them.name }]} />
           <main className={store ? "layout" : "layout solo"}>
-            <PlanBoard plan={plan} champions={champions} nameOf={nameOf} onChange={setPlan} onEnterDraft={openDraft}
+            <PlanBoard plan={plan} champions={champions} nameOf={nameOf} onChange={setPlan} onEnterDraft={openDraft} onClearGame={clearGame}
               nextReplay={nextReplay?.number ?? null} onReplayNext={() => nextReplay && savePlayed(nextReplay)} />
             {store && <ScoutingPanel key={plan.replayOf ? `replay ${plan.replayOf} ${teamKey(plan.us)}` : "plan"} store={store} plan={plan}
               onLineup={(l) => setPlan({ ...plan, opponentLineup: l })} />}

@@ -59,3 +59,16 @@ export function holdsWork(plan: SeriesPlan): boolean {
     ROLES.some((r) => g.picks[r].main !== null || g.picks[r].backups.length > 0));
   return inGames || plan.played.some((g) => g.source === "manual");
 }
+
+/** The plan without played game `n`, and the game taken out (null, and the same plan, when it was not played). */
+export function clearPlayed(plan: SeriesPlan, n: number): { plan: SeriesPlan; cleared: PlayedGame | null } {
+  const cleared = plan.played.find((g) => g.number === n) ?? null;
+  return cleared ? { plan: { ...plan, played: plan.played.filter((g) => g !== cleared) }, cleared } : { plan, cleared };
+}
+
+/** The plan with a cleared game put back exactly as it was, in game order; null when a draft for that game has been
+ * entered since, which Undo must not overwrite. */
+export function restorePlayed(plan: SeriesPlan, game: PlayedGame): SeriesPlan | null {
+  if (plan.played.some((g) => g.number === game.number)) return null;
+  return { ...plan, played: [...plan.played, game].sort((a, b) => a.number - b.number) };
+}
