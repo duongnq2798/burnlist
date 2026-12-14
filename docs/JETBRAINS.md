@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-14): thirteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-15): fourteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12") and `6281bb7`, `eb40137` (prompt "Air 13") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13") and `1524075`, `b9129fd` (prompt "Air 14") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -641,3 +641,37 @@ Review by Claude Code, outside the IDE:
 - The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
 - Claude Code wrote the fourteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 14"):
   the pop-up says when the list is cut, and a replay's own side uses the roster that played the series.
+
+### 2026-12-15: fourteenth Air session (prompt "Air 14")
+
+- Two commits, 00:14 and 00:17, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `1524075`: the replay list comes from `replayRows` in `web/src/ui/replayList.ts` (filter, newest first, the
+    number matched). When more match than the 40 shown, a line tied to the filter box by `aria-describedby` reads
+    "<n> series match; the newest 40 are shown. Type a team or event to narrow the list." with a "Show all <n>"
+    button that moves focus to the first series it reveals; typing a new filter brings the limit back.
+  - `b9129fd`: `ourLineup` in `web/src/ui/series.ts` gives our side, in a replay, the roster our team fielded in the
+    series' first game (the game the opponent's lineup comes from), and the latest roster otherwise. Both sides
+    share `seriesLineup`, which falls back to the team's latest roster when that game has none; before, the
+    opponent's side stored an empty lineup in that case and the panel then showed the latest roster.
+- The agent's own summary was read in the PyCharm window
+  ([screenshot](jetbrains/2026-12-15-air-14-summary-end.jpg); the start was scrolled out of view and is not
+  recorded here). It explains the "Show all" button (a filter cannot always reach older series without knowing
+  their event), says it left out a live `role="status"` so the count is not announced on every keystroke, and
+  reports that a one-off node script it tried for an edit was blocked by a safety check and that it made the same
+  edit with the Edit tool instead.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 228 passed in 17 files (217 in 16 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770 at 1366x768:
+  - "Replay a real series" opened with focus on the filter "Cloud9", 40 rows ending at 2025-05-04, and the line
+    "45 series match; the newest 40 are shown. Type a team or event to narrow the list." with "Show all 45";
+  - Tab then Enter on "Show all 45" showed 45 rows, the last on 2025-01-26, removed the line, and put focus on
+    "as Cloud9 Kia" in row 41 (2025-04-27);
+  - emptying the filter by keyboard gave "552 series match; the newest 40 are shown. ..." with "Show all 552" and
+    40 rows, so the limit came back;
+  - replaying the 2025-05-04 series as Cloud9 Kia, the LYON side listed Hena, Saint, Oddielan, Lyonz, Licorice,
+    and the Cloud9 Kia side listed Vulcan, Zven, Blaber, Thanatos, Loki, with Zven at "10 of 10 champions still
+    free" instead of Tactical with no games.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
