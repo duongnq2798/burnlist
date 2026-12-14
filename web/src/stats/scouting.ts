@@ -58,15 +58,16 @@ export function banPriority(games: StoreGame[], team: string, position: Drafter)
   return ranked(counts, onSide.length);
 }
 
-/** The first pick of the draft (index 6) in games where the team drafted first. */
+/** The first pick of the draft (the first action of type "pick", wherever GRID's order puts it), counted when the
+ * team made it, out of the games where the team drafted first. */
 export function firstPicks(games: StoreGame[], team: string): ChampionRate[] {
-  const blue = games.filter((g) => g.firstDrafter === team);
+  const first = games.filter((g) => g.firstDrafter === team);
   const counts = new Map<string, number>();
-  for (const g of blue) {
-    const pick = g.draft[6];
-    if (pick && pick.type === "pick" && pick.team === team) counts.set(pick.champion, (counts.get(pick.champion) ?? 0) + 1);
+  for (const g of first) {
+    const pick = g.draft.find((a) => a.type === "pick");
+    if (pick && pick.team === team) counts.set(pick.champion, (counts.get(pick.champion) ?? 0) + 1);
   }
-  return ranked(counts, blue.length);
+  return ranked(counts, first.length);
 }
 
 function playerGames(games: StoreGame[], player: string): { game: StoreGame; team: string; champion: string }[] {

@@ -40,6 +40,19 @@ describe("firstPicks", () => {
     ]);
     expect(firstPicks(all, B).map((p) => p.champion)).toEqual(["Rumble"]);
   });
+
+  it("takes the draft's first pick by type, not index 6, when the GRID order moves it", () => {
+    const g1 = store.games.find((g) => g.id === "G-1")!;
+    const moved = (i: number, j: number) => {
+      const draft = g1.draft.map((a) => ({ ...a }));
+      [draft[i], draft[j]] = [draft[j]!, draft[i]!];
+      return { ...g1, id: `G-1-${i}-${j}`, draft };
+    };
+    // Bravo's last early ban after Alpha's first pick: index 6 is a ban, the first pick is at 5.
+    const late = moved(5, 6);
+    expect(late.draft[6]).toMatchObject({ type: "ban", team: B });
+    expect(firstPicks([late], A)).toEqual([{ champion: "K'Sante", rate: expect.objectContaining({ count: 1, total: 1 }) }]);
+  });
 });
 
 describe("playerPool", () => {
