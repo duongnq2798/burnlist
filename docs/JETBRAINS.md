@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-15): fourteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-15): fifteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13") and `1524075`, `b9129fd` (prompt "Air 14") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14") and `21fd5ad`, `3d01de1` (prompt "Air 15") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -690,3 +690,39 @@ Review by Claude Code, outside the IDE:
 - The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
 - Claude Code wrote the fifteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 15"):
   show the plan under a played game, and say so when the window's From date is after its To date.
+
+### 2026-12-15: fifteenth Air session (prompt "Air 15")
+
+- Two commits, 00:29 and 00:30, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `21fd5ad`: under a played game the board shows "Our plan" for that game, read-only and only the parts that
+    hold something (`planSummary` in `web/src/ui/planSummary.ts`); nothing shows for an empty plan. The notes are
+    read-only there too. "Clear game", "Undo", export and import are unchanged. README mentions it under "Plan the
+    series".
+  - `3d01de1`: `dateRangeProblem` in `web/src/ui/format.ts` gives a sentence when From is after To; it shows next
+    to the dates with `role="alert"`, both date inputs get `aria-invalid` and `aria-describedby` pointing at it,
+    and the window's summary adds ": From is after To" so the reason shows while the window is closed. The counts
+    stay at zero. Equal dates are a valid one-day window.
+- The agent's own summary was not read: the Burnlist window in PyCharm was minimized when Claude Code reviewed the
+  session, so what the agent says it checked in the browser and decided is not recorded here beyond its commit
+  messages.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 234 passed in 18 files (228 in 17 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770 at 1366x768:
+  - on the saved test plan, games 1 and 2 (no plan) showed no "Our plan" section;
+  - by keyboard, game 3 got the planned ban Azir, the mid pick Taliyah and the note "If they first-pick Azir,
+    answer with Taliyah."; a full game 3 draft was entered by keyboard and saved with the Save button pressed from
+    a script. The column then showed the played draft and, under it, "Our plan" (labelled "Our plan for game 3")
+    with Bans Azir, Mid Taliyah and the note, and no input;
+  - Enter on "Clear game" under game 3 showed "Game 3's draft was cleared." and gave back the plan inputs holding
+    Azir, Taliyah and the note;
+  - with T1 vs G2 Esports, From 2026-06-01 and To 2025-06-01 (set from a script, as before) gave the summary
+    "0 games of G2 Esports in the window: From is after To", also with the window closed, the line "From
+    (1 Jun 2026) is after To (1 Jun 2025), so no game can be in the window. Change one of the dates.", and both
+    inputs `aria-invalid="true"` and described by that line;
+  - equal dates 2026-06-01 removed the line and the invalid marks (0 games that day); equal dates 2026-06-07, the
+    last day G2 Esports played in the store, gave "5 games of G2 Esports in the window", the number of its games
+    on that day; From 2026-01-01 to 2026-06-01 gave 51 games.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
