@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-14): ten Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-14): eleven Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") and `b86a091`, `1a50fe2` (prompt "Air 10") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") and `329207e` (prompt "Air 11") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -489,3 +489,36 @@ Review by Claude Code, outside the IDE:
   saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 11"). It asks for the button to read "Forget
   it" on that notice, for it to call `clearPrevious`, for focus not to fall to the page body when a notice is
   hidden, and for other notices to keep "Dismiss" as they are.
+
+### 2026-12-14: eleventh Air session (prompt "Air 11")
+
+- The first time the owner reported the session done, the repository had no new commits, the Burnlist window
+  was minimized and the Spotter window showed an earlier Spotter session; the owner then ran the prompt in the
+  Burnlist project.
+- One commit, 17:36, with the line "Made with Claude Agent in JetBrains Air (PyCharm).": `329207e`. When the notice
+  offers "Bring it back", its other button reads "Forget it", which hides the notice and clears the kept plan from
+  the app's state and from browser storage (`clearPrevious`). Other notices keep "Dismiss". Either button sends
+  focus to the header's first button. The label rule is a pure function, `noticeCloseButton` in
+  `web/src/ui/format.ts`.
+- The end of the agent's summary, read by Claude Code from the Air window in PyCharm after the session
+  ([screenshot](jetbrains/2026-12-14-air-11-summary-end.jpg); the start was scrolled out of view and is not
+  recorded). The agent checked with Playwright in its own Chromium, whose saved plan held only replayed games, so it
+  first started "Alpha Test vs Bravo Test" with a note in game 1 to have a plan with work. It says the exported file
+  landed in the git-ignored `.playwright-mcp/` folder, which it deleted, and that the README tour does not mention
+  this notice, so it left the README alone.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 194 passed in 14 files (192 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770 at 1366x768, over the saved test plan (two games entered by
+  hand), by keyboard:
+  - replaying T1 vs KT Rolster (LCK Cup 2025) as T1 showed "Bring it back" and "Forget it";
+  - after a reload the notice read "The plan for Alpha Test vs Bravo Test, replaced earlier, is kept." with the same
+    two buttons;
+  - Enter on "Forget it" hid the notice, put focus on "Replay a real series", and left only
+    `burnlist.series.v1` in browser storage; T1 vs KT Rolster stayed the plan;
+  - after another reload no notice was shown;
+  - Export (the download caught by a script in the page) showed "Plan exported." with a single "Dismiss", which put
+    focus on "Replay a real series".
+- The browser's saved plan was put back afterwards, with no previous-plan key left.
