@@ -1,0 +1,48 @@
+import { ROLES } from "../rules/types";
+import type { GamePlan, PlayedGame, Role, RolePlan, RuleSet, Side } from "../rules/types";
+
+export interface TeamRef {
+  /** Team id in the store, when the team comes from GRID data. */
+  id?: string;
+  name: string;
+}
+
+export interface SeriesPlan {
+  version: 1;
+  us: TeamRef;
+  them: TeamRef;
+  rules: RuleSet;
+  /** Our side in each game (display). */
+  ourSides: Side[];
+  /** Whether we draft first in each game (the draft order follows this, not the side). */
+  weDraftFirst: boolean[];
+  games: GamePlan[];
+  played: PlayedGame[];
+  /** Opposing players (store ids) whose pools the scouting panel shows. */
+  opponentLineup: string[];
+}
+
+export function emptyGamePlan(gameNumber: number): GamePlan {
+  const picks = Object.fromEntries(ROLES.map((r) => [r, { main: null, backups: [] } as RolePlan])) as Record<Role, RolePlan>;
+  return { gameNumber, bans: [], picks, expectedOpponent: [], notes: "" };
+}
+
+export function newSeries(us: TeamRef, them: TeamRef, rules: RuleSet): SeriesPlan {
+  const n = rules.format;
+  return {
+    version: 1,
+    us,
+    them,
+    rules,
+    ourSides: Array.from({ length: n }, () => "blue"),
+    weDraftFirst: Array.from({ length: n }, () => true),
+    games: Array.from({ length: n }, (_, i) => emptyGamePlan(i + 1)),
+    played: [],
+    opponentLineup: [],
+  };
+}
+
+/** The identifier used for a team in the rules engine: its store id, or its typed name. */
+export function teamKey(t: TeamRef): string {
+  return t.id ?? t.name;
+}
