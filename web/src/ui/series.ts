@@ -11,6 +11,32 @@ export function formatFromStore(format: string | null, games: number): RuleSet["
   return want <= 1 ? 1 : want <= 3 ? 3 : 5;
 }
 
+/** The store's draft placed in the standard slots: index i of the result is STANDARD_ORDER[i]. For each team and
+ * action type, the team's actions of that type, in GRID order, fill the standard slots of that team's drafting
+ * position and that type, in order. So a game whose GRID order swaps two actions (a team banning before its last
+ * early pick) still has its picks in pick slots and each ban with the team that made it. A ban recorded without a
+ * champion stays null in its slot.
+ * When the actions do not fit the standard slots this way (a team has more or fewer actions of a type than the
+ * standard order gives it, or an action names a team not in the game), the GRID sequence order is kept instead, so
+ * no champion is dropped. */
+function standardSlots(g: StoreGame, second: string): (string | null)[] {
+  const sequence = g.draft.map((a) => a.champion || null);
+  const queues = new Map<string, (string | null)[]>();
+  for (const a of g.draft) {
+    const drafter = a.team === g.firstDrafter ? "first" : a.team === second ? "second" : null;
+    if (drafter === null) return sequence;
+    const key = `${drafter} ${a.type}`;
+    queues.set(key, [...(queues.get(key) ?? []), a.champion || null]);
+  }
+  const slots: (string | null)[] = [];
+  for (const slot of STANDARD_ORDER) {
+    const queue = queues.get(`${slot.drafter} ${slot.type}`);
+    if (!queue || queue.length === 0) return sequence;
+    slots.push(queue.shift()!);
+  }
+  return [...queues.values()].some((q) => q.length > 0) ? sequence : slots;
+}
+
 export function playedFromStore(g: StoreGame): PlayedGame {
   const second = g.firstDrafter === g.blue ? g.red : g.blue;
   return {
@@ -18,7 +44,7 @@ export function playedFromStore(g: StoreGame): PlayedGame {
     first: g.firstDrafter,
     second,
     blue: g.blue,
-    actions: g.draft.map((a) => a.champion || null),
+    actions: standardSlots(g, second),
     source: "replay",
   };
 }
