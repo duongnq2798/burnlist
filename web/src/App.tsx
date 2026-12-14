@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { championList } from "./data/champions";
 import { loadStore, type Store, type StoreLoad } from "./data/store";
 import { browserDownload, downloadFile, exportFilename } from "./plan/download";
@@ -226,7 +226,10 @@ export function App() {
         <p className="notice" role="status">
           {noticeText}{" "}
           {offersBack && <button type="button" onClick={bringBack}>Bring it back</button>}
-          {clearedNote?.undo.map((u) => <button type="button" key={u.gameNumber} onClick={() => undoClear(u.gameNumber)}>{u.label}</button>)}{" "}
+          {clearedNote?.undo.map((u, i) => (
+            // A space between the buttons, as between the notice's other buttons, so they do not touch.
+            <Fragment key={u.gameNumber}>{i > 0 && " "}<button type="button" onClick={() => undoClear(u.gameNumber)}>{u.label}</button></Fragment>
+          ))}{" "}
           <button type="button" className="quiet" onClick={closeNotice}>{closeButton.label}</button>
         </p>
       )}
