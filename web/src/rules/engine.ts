@@ -10,7 +10,9 @@ function resets(rules: RuleSet, gameNumber: number): boolean {
   return rules.resetOnFinalGame && rules.format > 1 && gameNumber === rules.format;
 }
 
-/** Champions `team` cannot pick (or ban) in game `gameNumber`, keyed by championKey, each with why. */
+/** Champions `team` cannot pick in game `gameNumber`, keyed by championKey, each with why.
+ *  A ban is checked against the other team's set: banning only matters if they could still pick it.
+ *  Under hard Fearless both sets are the same. */
 export function unavailable(rules: RuleSet, played: PlayedGame[], team: string, gameNumber: number): Map<string, Burn> {
   const out = new Map<string, Burn>();
   if (rules.fearless === "off" || resets(rules, gameNumber)) return out;
@@ -54,7 +56,9 @@ export function validateDraft(rules: RuleSet, played: PlayedGame[], game: Played
       return;
     }
     seen.set(key, i);
-    const team = teamAt(game, i);
+    const actor = teamAt(game, i);
+    // A pick must be free for the picker; a ban is wasted if the opponent cannot pick it anyway.
+    const team = slot.type === "pick" ? actor : actor === game.first ? game.second : game.first;
     if (!burnedFor.has(team)) burnedFor.set(team, unavailable(rules, played, team, game.number));
     const burn = burnedFor.get(team)!.get(key);
     if (burn) problems.push({ index: i, kind: "unavailable", message: burnMessage(champion, burn, name) });
@@ -76,7 +80,7 @@ export function planConflicts(
   plans: GamePlan[],
   played: PlayedGame[],
   us: string,
-  _them: string,
+  them: string,
   name: Namer = asIs,
 ): PlanConflict[] {
   const done = new Set(played.map((g) => g.number));
@@ -84,11 +88,14 @@ export function planConflicts(
   const out: PlanConflict[] = [];
   for (const plan of future) {
     const g = plan.gameNumber;
-    const burned = unavailable(rules, played, us, g);
-    for (const champion of [...plan.bans, ...allPicks(plan)]) {
+    const ours = unavailable(rules, played, us, g);
+    const theirs = unavailable(rules, played, them, g);
+    const check = (champion: string, burned: Map<string, Burn>) => {
       const burn = burned.get(championKey(champion));
       if (burn) out.push({ gameNumber: g, champion, kind: "burned", message: burnMessage(champion, burn, name) });
-    }
+    };
+    plan.bans.forEach((c) => check(c, theirs));
+    allPicks(plan).forEach((c) => check(c, ours));
     if (rules.fearless === "off" || resets(rules, g)) continue;
     for (const champion of mainPicks(plan)) {
       const earlier = future.find((p) => p.gameNumber < g && mainPicks(p).some((c) => championKey(c) === championKey(champion)));

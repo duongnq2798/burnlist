@@ -65,3 +65,29 @@ describe("export and import", () => {
     expect(importPlan(JSON.stringify({ ...s, rules: { ...rules, fearless: "maybe" } })).error).toMatch(/not a Burnlist plan/);
   });
 });
+
+describe("import rejects damaged plans", () => {
+  const base = () => JSON.parse(exportPlan(newSeries({ name: "Us" }, { name: "Them" }, rules)));
+  const damaged: [string, (p: Record<string, any>) => void][] = [
+    ["a role set to null", (p) => { p.games[0].picks.top = null; }],
+    ["backups that are not a list", (p) => { p.games[0].picks.mid.backups = "Ahri"; }],
+    ["a main pick that is a number", (p) => { p.games[0].picks.bot.main = 7; }],
+    ["draft actions that are not names", (p) => {
+      p.played = [{ number: 1, first: "a", second: "b", blue: "a", actions: Array(20).fill(7), source: "manual" }];
+    }],
+    ["a side that is not blue or red", (p) => { p.ourSides[0] = "green"; }],
+    ["a game count that does not match the format", (p) => { p.games.pop(); }],
+    ["a game number outside the series", (p) => { p.games[0].gameNumber = 9; }],
+  ];
+  for (const [what, damage] of damaged) {
+    it(`rejects ${what}`, () => {
+      const p = base();
+      damage(p);
+      expect(importPlan(JSON.stringify(p))).toEqual({ plan: null, error: "That file is not a Burnlist plan." });
+    });
+  }
+
+  it("still accepts an undamaged export", () => {
+    expect(importPlan(JSON.stringify(base())).plan).not.toBeNull();
+  });
+});

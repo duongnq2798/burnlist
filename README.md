@@ -96,7 +96,7 @@ the virtual environment at `.venv`.
 
 ## How the numbers are made
 
-- Counts come from the games in the chosen window (events and patches). Nothing is predicted: a pool is "played
+- Counts come from the games in the chosen window (events, dates and patches), set separately for each team. Nothing is predicted: a pool is "played
   in the data", never "will pick".
 - Every rate has its count, its total and a Wilson 95% interval. Under 10 games it is marked "small sample".
 - No language model is involved anywhere; all text with numbers is a template filled with counts.

@@ -9,23 +9,47 @@ function isStringArray(x: unknown): x is string[] {
   return Array.isArray(x) && x.every((v) => typeof v === "string");
 }
 
-/** Shape check for a plan read from storage or a file. */
+const isName = (v: unknown) => typeof v === "string";
+const isNameOrEmpty = (v: unknown) => v === null || typeof v === "string";
+
+function isRolePlan(x: unknown): boolean {
+  if (!x || typeof x !== "object") return false;
+  const r = x as Record<string, unknown>;
+  return isNameOrEmpty(r.main) && isStringArray(r.backups);
+}
+
+/** Shape check for a plan read from storage or a file, down to every name, so a damaged file is
+ * rejected here instead of breaking the board later. */
 export function isSeriesPlan(x: unknown): x is SeriesPlan {
   if (!x || typeof x !== "object") return false;
   const p = x as Record<string, unknown>;
   const rules = p.rules as Record<string, unknown> | undefined;
-  const team = (t: unknown) => !!t && typeof t === "object" && typeof (t as { name?: unknown }).name === "string";
-  if (p.version !== 1 || !team(p.us) || !team(p.them) || !rules) return false;
+  const team = (t: unknown) => !!t && typeof t === "object" && isName((t as { name?: unknown }).name);
+  if (p.version !== 1 || !team(p.us) || !team(p.them) || !rules || typeof rules !== "object") return false;
   if (!["hard", "soft", "off"].includes(rules.fearless as string)) return false;
-  if (![1, 3, 5].includes(rules.format as number) || typeof rules.resetOnFinalGame !== "boolean") return false;
-  if (!Array.isArray(p.ourSides) || !Array.isArray(p.weDraftFirst) || !isStringArray(p.opponentLineup)) return false;
-  if (!Array.isArray(p.games) || !Array.isArray(p.played)) return false;
-  const gamesOk = p.games.every((g: Record<string, unknown>) =>
-    typeof g?.gameNumber === "number" && isStringArray(g.bans) && isStringArray(g.expectedOpponent) &&
-    typeof g.notes === "string" && !!g.picks && ROLES.every((r) => (g.picks as Record<string, unknown>)[r] !== undefined));
-  const playedOk = p.played.every((g: Record<string, unknown>) =>
-    typeof g?.number === "number" && typeof g.first === "string" && typeof g.second === "string" &&
-    Array.isArray(g.actions) && g.actions.length === 20 && (g.source === "manual" || g.source === "replay"));
+  const format = rules.format;
+  if (format !== 1 && format !== 3 && format !== 5) return false;
+  if (typeof rules.resetOnFinalGame !== "boolean") return false;
+  const inSeries = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= format;
+  const perGame = (a: unknown, ok: (v: unknown) => boolean) => Array.isArray(a) && a.length === format && a.every(ok);
+  if (!perGame(p.ourSides, (v) => v === "blue" || v === "red")) return false;
+  if (!perGame(p.weDraftFirst, (v) => typeof v === "boolean")) return false;
+  if (!isStringArray(p.opponentLineup)) return false;
+  if (!Array.isArray(p.games) || p.games.length !== format || !Array.isArray(p.played)) return false;
+  const gamesOk = p.games.every((g: unknown) => {
+    if (!g || typeof g !== "object") return false;
+    const o = g as Record<string, unknown>;
+    const picks = o.picks as Record<string, unknown> | null | undefined;
+    return inSeries(o.gameNumber) && isStringArray(o.bans) && isStringArray(o.expectedOpponent) &&
+      typeof o.notes === "string" && !!picks && typeof picks === "object" && ROLES.every((r) => isRolePlan(picks[r]));
+  });
+  const playedOk = p.played.every((g: unknown) => {
+    if (!g || typeof g !== "object") return false;
+    const o = g as Record<string, unknown>;
+    return inSeries(o.number) && isName(o.first) && isName(o.second) && isName(o.blue) &&
+      Array.isArray(o.actions) && o.actions.length === 20 && o.actions.every(isNameOrEmpty) &&
+      (o.source === "manual" || o.source === "replay");
+  });
   return gamesOk && playedOk;
 }
 

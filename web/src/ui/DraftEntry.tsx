@@ -38,7 +38,11 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
   const game: PlayedGame = { ...initial, actions };
   const others = played.filter((g) => g.number !== initial.number);
   const onClock = cursor < 20 ? teamAt(game, cursor) : null;
-  const burned = onClock ? unavailable(rules, others, onClock, initial.number) : new Map<string, never>();
+  // Search leaves out what this slot cannot take: for a pick, the picker's burned champions;
+  // for a ban, the opponent's (banning something they cannot pick does nothing).
+  const slotTeam = onClock === null ? null
+    : STANDARD_ORDER[cursor]?.type === "ban" ? (onClock === game.first ? game.second : game.first) : onClock;
+  const burned = slotTeam ? unavailable(rules, others, slotTeam, initial.number) : new Map<string, never>();
   const usedHere = new Set(actions.filter((c): c is string => !!c).map(championKey));
   const hits = searchChampions(champions, query, new Set([...usedHere, ...burned.keys()]));
   const problems = validateDraft(rules, others, game, nameOf);
@@ -119,7 +123,7 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
                 )}
                 {burned.size > 0 && (
                   <details className="burned-list">
-                    <summary>{burned.size} champions are burned for {nameOf(onClock!)}</summary>
+                    <summary>{burned.size} {burned.size === 1 ? "champion is" : "champions are"} burned for {nameOf(slotTeam!)}{slotTeam !== onClock ? ", so banning them does nothing" : ""}</summary>
                     <ul>
                       {[...burned.values()].map((b) => (
                         <li key={b.champion}><s>{b.champion}</s> <span className="muted">picked by {nameOf(b.team)} in game {b.gameNumber}</span></li>

@@ -178,3 +178,5 @@ textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 1px solid 
 .replay-teams { display: flex; gap: 0.3rem; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.window .dates { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; }
+.window .dates input { font-size: 0.85rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }

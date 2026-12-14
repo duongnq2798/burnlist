@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { A, B, fixtureStore as store } from "../stats/fixture";
+import { isSeriesPlan } from "../plan/storage";
 import { formatFromStore, picksByTeam, playedFromStore, seriesFromStore } from "./series";
 
 describe("formatFromStore", () => {
@@ -33,6 +34,19 @@ describe("seriesFromStore", () => {
     expect(plan.opponentLineup).toEqual(["P-B1", "P-B2", "P-B3", "P-B4", "P-B5"]);
     expect(queue.map((g) => g.number)).toEqual([1, 2, 3]);
     expect(queue[1]!.source).toBe("replay");
+  });
+
+  it("puts each game's side and first drafter in that game's column when game numbers have gaps", () => {
+    const gapped = { ...store, games: store.games.filter((g) => g.id !== "G-1") };
+    const { plan, queue } = seriesFromStore(gapped, "S-1", A);
+    expect(queue.map((g) => g.number)).toEqual([2, 3]);
+    expect(plan.ourSides).toEqual(["blue", "red", "blue"]);
+    expect(plan.weDraftFirst).toEqual([true, false, true]);
+  });
+
+  it("makes a plan that passes the saved-plan check, with every replayed game played", () => {
+    const { plan, queue } = seriesFromStore(store, "S-1", A);
+    expect(isSeriesPlan({ ...plan, played: queue })).toBe(true);
   });
 });
 

@@ -35,14 +35,14 @@ export function seriesFromStore(store: Store, seriesId: string, us: string): { p
     { id: them, name: store.teams[them] ?? them },
     { fearless: "hard", resetOnFinalGame: false, format },
   );
-  games.forEach((g, i) => {
-    if (i < plan.ourSides.length) {
-      plan.ourSides[i] = g.blue === us ? "blue" : "red";
-      plan.weDraftFirst[i] = g.firstDrafter === us;
-    }
-  });
+  // Game numbers can have gaps in the data (a game GRID marked invalid), so place each by its number.
+  const inSeries = games.filter((g) => g.number >= 1 && g.number <= format);
+  for (const g of inSeries) {
+    plan.ourSides[g.number - 1] = g.blue === us ? "blue" : "red";
+    plan.weDraftFirst[g.number - 1] = g.firstDrafter === us;
+  }
   plan.opponentLineup = first ? (first.rosters[them] ?? []).map((e) => e.player) : latestLineup(store, them);
-  return { plan, queue: games.map(playedFromStore) };
+  return { plan, queue: inSeries.map(playedFromStore) };
 }
 
 export interface PickRecord {

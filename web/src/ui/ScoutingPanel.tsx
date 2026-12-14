@@ -42,7 +42,10 @@ function RateList({ title, rows, verb, empty }: { title: string; rows: ChampionR
 
 export function ScoutingPanel({ store, plan, onLineup }: Props) {
   const [who, setWho] = useState<"them" | "us">("them");
-  const [win, setWin] = useState<Window>({});
+  // Each team keeps its own window: an event only the opponent played would leave our side empty.
+  const [wins, setWins] = useState<Record<"them" | "us", Window>>({ them: {}, us: {} });
+  const win = wins[who];
+  const setWin = (w: Window) => setWins({ ...wins, [who]: w });
   const ref = who === "them" ? plan.them : plan.us;
   const team = ref.id;
   if (!team || !store.teams[team]) {
@@ -82,6 +85,11 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
             </label>
           ))}
         </fieldset>
+        <fieldset className="dates">
+          <legend>Dates</legend>
+          <label>From <input type="date" value={win.from ?? ""} onChange={(e) => setWin({ ...win, from: e.target.value || undefined })} /></label>
+          <label>To <input type="date" value={win.to ?? ""} onChange={(e) => setWin({ ...win, to: e.target.value || undefined })} /></label>
+        </fieldset>
         <fieldset>
           <legend>Patches</legend>
           <div className="patches">
@@ -93,7 +101,7 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
             ))}
           </div>
         </fieldset>
-        <p className="fine">No box ticked means every event or patch.</p>
+        <p className="fine">No box ticked means every event or patch; empty dates mean no limit. Both ends are included.</p>
       </details>
 
       <RateList title="Bans when drafting first" verb="banned in" rows={banPriority(games, team, "first")} empty="No games drafting first in the window." />

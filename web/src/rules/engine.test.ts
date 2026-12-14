@@ -166,3 +166,28 @@ describe("planConflicts", () => {
     expect(planConflicts(hard, [p1], [g1], A, B)).toEqual([]);
   });
 });
+
+describe("soft fearless bans", () => {
+  const soft: RuleSet = { ...hard, fearless: "soft" };
+  // Game 2, A drafts first: slot 0 is A's first ban, slot 1 is B's first ban.
+  const ban = (slot: number, champion: string): PlayedGame => {
+    const actions: (string | null)[] = Array(20).fill(null);
+    actions[slot] = champion;
+    return { number: 2, first: A, second: B, blue: A, actions, source: "manual" };
+  };
+
+  it("lets a team ban its own burned champion, which the opponent can still pick", () => {
+    expect(validateDraft(soft, [g1], ban(0, "Azir"))).toEqual([]);
+  });
+
+  it("flags a ban on a champion the opponent has already burned", () => {
+    const problems = validateDraft(soft, [g1], ban(1, "Azir"));
+    expect(problems).toEqual([{ index: 1, kind: "unavailable", message: "Azir was picked by T-ALPHA in game 1" }]);
+  });
+
+  it("plans: our ban of our own burned pick is fine, a ban of their burned pick is not", () => {
+    const plans = [emptyPlan(1), emptyPlan(2, { bans: ["Azir", "Orianna"] })];
+    const conflicts = planConflicts(soft, plans, [g1], A, B);
+    expect(conflicts.map((c) => c.champion)).toEqual(["Orianna"]);
+  });
+});
