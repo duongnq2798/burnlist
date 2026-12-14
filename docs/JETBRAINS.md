@@ -1,8 +1,8 @@
 # JetBrains usage
 
-**Status (2026-12-14): four Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-14): five Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3") and
-`9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+`9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4") and `1a5e7bc`, `d1a8644` (prompt "Air 5") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -223,3 +223,28 @@ Review by Claude Code, outside the IDE:
     other place that reads a draft action by its position;
   - after the commits, a temporary replay of every real series through `seriesProblems` (expected: 0 series with a
     problem) and a browser check of the T1 vs KT Rolster series.
+
+### 2026-12-14: fifth Air session (prompt "Air 5")
+
+- The first time the owner reported the session done, the repository had no new commits and no changed files, and
+  the open PyCharm window was the Sightline project. The owner ran the prompt again in the Burnlist project.
+- Two commits, 15:25 and 15:26, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `1a5e7bc`: `playedFromStore` places each replayed action in the standard slot for its team and type
+    (`standardSlots` in `web/src/ui/series.ts`). A game whose actions do not fit the standard slots keeps the GRID
+    sequence order. Seven new tests in `series.test.ts`, on fixture games with actions swapped at 11/12 and 0/1.
+  - `d1a8644`: `firstPicks` takes the first action of type "pick" instead of `draft[6]`, with a test where the
+    first pick sits at index 5.
+- Not recorded here: the agent's own summary and the Air window, which the owner has not shared, so whether the
+  agent ran the real-store replay and the browser check is not known.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 144 passed in 11 files (136 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked".
+- A temporary test, deleted afterwards, replayed every series in the real store (745): `seriesProblems` reports no
+  problem in any series (1 before). Exactly two games come out reordered, the two draft-order deviations in the
+  build report. In all 1684 games, each team's picks read through the standard order equal its roster's champions.
+  `firstPicks` gives the same counts as before for every team.
+- In the browser, with the real store on port 8770, replaying T1 vs KT Rolster (LCK Cup 2025) as T1: game 2 shows
+  Jax as T1's P6 and Zyra among T1's bans; after game 2 the picked list holds Jax and not Zyra; game 3 (where KT
+  Rolster bans Zyra) shows no problem. The console showed no new errors. The saved plan in the browser was put
+  back afterwards.
