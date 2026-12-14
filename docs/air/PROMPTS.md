@@ -907,3 +907,63 @@ cannot open a browser, say so instead of claiming it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 14: the replay list limit, and our roster in a replay (written 2026-12-15)
+
+```
+Read AGENTS.md and README.md first. Your Air 13 commits (6281bb7, eb40137) were reviewed outside the IDE and
+passed: pytest 49, vitest 217, the build and python -m burnlist check. In the browser, on the real store at
+1366x768: after ticking an LEC event for G2 Esports and importing a plan against Gen.G Esports, the window read
+"115 games of Gen.G Esports in the window" with no box ticked; in a board ban box and in the draft pop-up,
+aria-activedescendant named the marked option, Escape removed it, and the keys and mouse picking worked as before.
+
+A walk of the replay pop-up and of the scouting panel during a replay found two problems. Fix them in two commits,
+one per problem. Work test-first: write the test that reproduces each problem, run it and watch it fail, then make
+it pass. The rules in AGENTS.md apply: synthetic data only in tests, never commit GRID data or anything derived
+from it, never claim a test or result that did not happen.
+
+Commit rules:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- Each commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. "Replay a real series" cuts its list at 40 series and does not say so (web/src/ui/ReplayPicker.tsx).
+   Found: the pop-up opens with the filter "Cloud9". 45 series with two or more games match it, but the list shows
+   40, newest first, ending at 2025-05-04; the five older ones cannot be reached with that filter, and nothing on
+   screen says the list was cut. With the filter emptied, 552 series match and 40 show, again with no word.
+   - When more series match than are shown, the pop-up says how many match and how many are shown, and how to
+     narrow the list (team or event). When all are shown, it says nothing extra. Choose whether to also offer a
+     way to show more; say what you chose and why.
+   - Keep the order (newest first), the filter by team or event, Escape and the focus trap as they are.
+   - Put the filtering, ordering and counting in a pure function and test it in vitest, including a match count
+     above, at and below the limit, and an empty filter.
+
+2. During a replay, our own side's player pools use the team's latest roster in the store, not the roster that
+   played the series (web/src/ui/ScoutingPanel.tsx, web/src/ui/series.ts).
+   Found: replaying the LTA North series of 2025-05-04 as Cloud9 Kia, the store has the same five Cloud9 Kia
+   players in all three games, with Zven in the second slot. On the Cloud9 Kia side of the scouting panel the
+   second pool is Tactical, Cloud9 Kia's player in its latest game in the store, who reads "0 of 0 champions still
+   free" and "No games in the window" (the window ends the day before the series); Zven is not shown. The
+   opponent's side is right, because seriesFromStore sets opponentLineup from the series' first game.
+   - In a replay, our side's pools use the roster our team fielded in the replayed series (the same game the
+     opponent's lineup comes from), so both sides show the players who played it. Outside a replay our side keeps
+     the team's latest roster.
+   - If a replay's games hold no roster for our team, fall back as the opponent's side does; say what you did.
+   - Put the choice of our side's lineup in a pure function and test it in vitest with synthetic stores: a replay
+     where the latest roster differs from the series roster, a non-replay plan, and a series with no roster.
+
+After the commits, open the app in a browser with the real store (python -m burnlist serve) at 1366x768. Before
+you start, copy the browser's saved plan (burnlist.series.v1) and put it back afterwards, exactly as you found
+it, and leave no burnlist.series.previous.v1 key behind. Then: open "Replay a real series" and say what the
+pop-up reads with the filter "Cloud9" and with the filter emptied. Then replay the 2025-05-04 series as Cloud9
+Kia, switch the scouting panel to Cloud9 Kia, and say which five players it lists. If you cannot open a browser,
+say so instead of claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```

@@ -626,3 +626,18 @@ Review by Claude Code, outside the IDE:
     ticked, and filled lists and player pools. The "(no games of ...)" box itself was not seen, because the new key
     no longer carries a window across teams; it is covered by the vitest tests only.
 - The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+
+### 2026-12-15: prompt "Air 14" written
+
+- Claude Code walked the replay pop-up and the scouting panel during a replay in the browser, with the real store
+  on port 8770 at 1366x768, and found two problems:
+  - "Replay a real series" opened with the filter "Cloud9"; 45 series with two or more games matched it, but the
+    list showed 40, ending at 2025-05-04, with nothing saying it was cut (`slice(0, 40)` in `ReplayPicker.tsx`).
+    With the filter emptied, 552 series match and at most 40 show;
+  - replaying the 2025-05-04 LTA North series as Cloud9 Kia, the store has the same five Cloud9 Kia players in all
+    three games, with Zven second; our side of the scouting panel listed Tactical there instead (the team's latest
+    roster in the store), whose pool read "0 of 0 champions still free" and "No games in the window". The
+    opponent's side used the series roster.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+- Claude Code wrote the fourteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 14"):
+  the pop-up says when the list is cut, and a replay's own side uses the roster that played the series.
