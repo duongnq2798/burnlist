@@ -515,3 +515,66 @@ claiming it. Leave the browser's saved plan as you found it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 8: keep keyboard focus inside the pop-ups, and give it back when they close (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 7 commits (96462e7 and fac453d) were reviewed outside the IDE
+and passed: pytest 49, vitest 165, the build and python -m burnlist check. In the browser, on the real store
+at 1366x768, replaying T1 vs KT Rolster (LCK Cup 2025) as T1: "Vi" then Enter in game 3's top pick chose Vi
+with "Vi was picked by KT Rolster in game 1", "Vie" then Enter chose Viego, and Enter on the replay-window
+button kept focus on it both ways (109 games, then 5). The browser's saved plan was left as it was.
+
+A keyboard walk of the two pop-up windows then found two problems. Both pop-ups are a div with
+role="dialog" and aria-modal="true": the draft entry (web/src/ui/DraftEntry.tsx, opened by "Enter game N
+draft" in web/src/ui/PlanBoard.tsx) and the replay picker (web/src/ui/ReplayPicker.tsx, opened by "Replay a
+real series"); App.tsx renders both. Fix them in this order, one commit each. Work test-first where the change
+has logic: write the test that reproduces it, run it and watch it fail, then make it pass. The rules in
+AGENTS.md apply: synthetic data only in tests, never commit GRID data or anything derived from it, never claim
+a test or result that did not happen.
+
+Commit rules for every commit:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- The commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. Tab leaves an open pop-up (DraftEntry.tsx and ReplayPicker.tsx).
+   With the game 1 draft open, about 30 presses of Tab move focus out of the pop-up to "Notes for game 1"
+   on the board behind it, which the pop-up covers. The pop-up says it is modal, so focus should stay in it.
+   - While a pop-up is open, Tab from its last focusable control goes to its first, and Shift+Tab from its
+     first goes to its last. Controls behind it are never reached.
+   - Put the wrap-around rule in one small pure function both pop-ups use (for example: given the number of
+     focusable controls, the index of the focused one, and whether Shift is held, return the index to focus,
+     or null to let the browser move focus as usual), and test it in vitest. The tests run in the node
+     environment, with no DOM, so test the function, not the components.
+   - Keep what the draft entry already does with keys: typing, Enter, Backspace on an empty box, the arrow
+     keys in the suggestions, Escape, and the discard question with its own focus rule (focusTarget in
+     web/src/ui/draftFlow.ts).
+
+2. Closing a pop-up drops focus to the top of the page (App.tsx, and the two pop-ups if needed).
+   Open the game 1 draft with Enter on "Enter game 1 draft", then press Escape: focus lands on the page body,
+   and a keyboard user has to tab through the whole board again. The replay picker does the same: Enter on
+   "Replay a real series", then Escape.
+   - When a pop-up closes by Escape or Cancel, focus goes back to the button that opened it.
+   - When the draft entry closes by saving, focus goes back to that game's "Enter game N draft" button if it is
+     still on the page; if not, to that game's column (its heading may need tabIndex={-1}).
+   - When a series is chosen in the replay picker, focus goes to the "Replay a real series" button, which stays
+     in the header.
+   - Keep the rest as it is. The "New series" form is not a pop-up and does not change.
+
+After the last commit, open the app in a browser with the real store (python -m burnlist serve) at 1366x768
+and check by keyboard only: in a series, Enter on "Enter game 1 draft", Tab 40 times and Shift+Tab 40 times,
+and focus stays in the pop-up; Escape puts focus back on "Enter game 1 draft". Then Enter on "Replay a real
+series", Tab past the last series and back, Escape, and focus is back on that button. Then replay T1 vs KT
+Rolster (LCK Cup 2025) as T1 and say where focus is after the replay starts. If you cannot open a browser, say
+so instead of claiming it. Before you start, copy the browser's saved plan (localStorage key
+burnlist.series.v1) and put it back afterwards, exactly as you found it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```

@@ -335,3 +335,17 @@ Review by Claude Code, outside the IDE:
   - After game 1, "Vi" in game 3's top pick listed Vi first with "picked by KT Rolster in game 1"; Enter chose Vi
     and the column showed "Vi was picked by KT Rolster in game 1". "Vie" then Enter in the jungle pick chose Viego.
   - The console showed no new errors. The browser's saved plan was put back afterwards.
+
+### 2026-12-14: prompt "Air 8" written
+
+- With no open findings left, Claude Code walked parts of the app the earlier reviews had not covered, in the
+  browser with the real store on port 8770: a new Cloud9 Kia vs FlyQuest Bo3 with soft Fearless and the burned
+  list cleared for game 3, the "you planned Azir in games 1 and 2" conflict, the page at 375 px wide (no sideways
+  overflow), the labels of the scouting checkboxes and date inputs, and both pop-ups by keyboard.
+- It found two keyboard problems in the pop-ups (the draft entry and the replay picker), both marked as modal:
+  - with the game 1 draft open, 31 presses of Tab moved focus out of the pop-up to "Notes for game 1" behind it;
+  - closing either pop-up with Escape left focus on the page body, not on the button that opened it.
+- Claude Code wrote the eighth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 8").
+  It asks Air to keep Tab and Shift+Tab inside an open pop-up through one tested pure function, and to give focus
+  back to the opening button (or the game's column after a save) when a pop-up closes.
+- The browser's saved plan was put back afterwards.
