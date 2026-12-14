@@ -42,3 +42,33 @@ describe("planSuggestions", () => {
     expect(planSuggestions(champions, "  ", new Set(), burned, nameOf)).toEqual([]);
   });
 });
+
+describe("planSuggestions with a full champion name", () => {
+  const list = ["Anivia", "Kai'Sa", "Kalista", "Sivir", "Vi", "Viego", "Viktor"];
+
+  it("puts a burned champion typed in full first, with its note, before free champions starting the same way", () => {
+    const burned = new Map([burn("Vi", "T-ALPHA", 1)]);
+    expect(planSuggestions(list, "vi", new Set(), burned, nameOf)).toEqual([
+      { champion: "Vi", note: "picked by Team Alpha in game 1" },
+      { champion: "Viego", note: null },
+      { champion: "Viktor", note: null },
+      { champion: "Anivia", note: null },
+      { champion: "Sivir", note: null },
+    ]);
+  });
+
+  it("keeps a free champion typed in full first", () => {
+    const burned = new Map([burn("Viego", "T-ALPHA", 1)]);
+    expect(planSuggestions(list, "Vi", new Set(), burned, nameOf).map((s) => s.champion)).toEqual(["Vi", "Viktor", "Anivia", "Sivir", "Viego"]);
+  });
+
+  it("matches a full name in another case or without its apostrophe", () => {
+    const burned = new Map([burn("Kai'Sa", "T-BRAVO", 2)]);
+    expect(planSuggestions(list, "KAISA", new Set(), burned, nameOf)[0]).toEqual({ champion: "Kai'Sa", note: "picked by Team Bravo in game 2" });
+  });
+
+  it("still leaves out a champion typed in full that is already in the box", () => {
+    const burned = new Map([burn("Vi", "T-ALPHA", 1)]);
+    expect(planSuggestions(list, "vi", new Set([championKey("Vi")]), burned, nameOf).map((s) => s.champion)).toEqual(["Viego", "Viktor", "Anivia", "Sivir"]);
+  });
+});
