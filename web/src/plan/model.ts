@@ -18,7 +18,7 @@ export interface SeriesPlan {
   weDraftFirst: boolean[];
   games: GamePlan[];
   played: PlayedGame[];
-  /** Opposing players (store ids) whose pools the scouting panel shows. */
+  /** Opposing players whose pools the scouting panel shows: store player ids, or names typed for players the store does not know. */
   opponentLineup: string[];
 }
 

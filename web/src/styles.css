@@ -164,7 +164,7 @@ textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 1px solid 
 .bar .pt { position: absolute; top: -2px; bottom: -2px; width: 3px; margin-left: -1px; background: var(--ink); }
 .pool { border-top: 1px solid var(--rule); padding-top: 0.45rem; margin-top: 0.45rem; }
 .pool-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem; align-items: baseline; }
-.pool-head select { font-family: var(--display); border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
+.pool-head .lineup-input { font-family: var(--display); border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); min-width: 0; flex: 1 1 12rem; max-width: 18rem; }
 .pool-list { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 0.75rem; font-family: var(--display); }
 .pool-list .num { margin-left: 0.25rem; font-size: 0.8rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .pool-list li.gone { color: var(--ash); }

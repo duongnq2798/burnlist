@@ -91,3 +91,36 @@ describe("import rejects damaged plans", () => {
     expect(importPlan(JSON.stringify(base())).plan).not.toBeNull();
   });
 });
+
+describe("a lineup with a typed name", () => {
+  const withTyped = () => {
+    const s = newSeries({ name: "Us" }, { id: "T-BRAVO", name: "Bravo" }, rules);
+    s.opponentLineup = ["P-B1", "New Signing", "P-B3", "P-B4", "P-B5"];
+    s.played = [
+      { number: 1, first: "Us", second: "T-BRAVO", blue: "Us", actions: Array(20).fill("Champ"), source: "replay" },
+      { number: 2, first: "T-BRAVO", second: "Us", blue: "Us", actions: Array(20).fill(null), source: "manual" },
+    ];
+    return s;
+  };
+
+  it("still loads from browser storage", () => {
+    const st = memoryStorage();
+    saveLocal(withTyped(), st);
+    expect(loadLocal(st).plan?.opponentLineup).toEqual(["P-B1", "New Signing", "P-B3", "P-B4", "P-B5"]);
+  });
+
+  it("still exports and imports, and the file holds no numbers from the GRID data", () => {
+    const text = exportPlan(withTyped());
+    expect(importPlan(text).plan?.opponentLineup).toEqual(["P-B1", "New Signing", "P-B3", "P-B4", "P-B5"]);
+    // Every number in the file is a plan setting or a game number, never a count or rate from the store.
+    const numbers: string[] = [];
+    const walk = (x: unknown, key: string) => {
+      if (typeof x === "number") numbers.push(key);
+      else if (Array.isArray(x)) x.forEach((v) => walk(v, key));
+      else if (x && typeof x === "object") Object.entries(x).forEach(([k, v]) => walk(v, k));
+    };
+    walk(JSON.parse(text), "");
+    expect(new Set(numbers)).toEqual(new Set(["version", "format", "gameNumber", "number"]));
+    expect(JSON.parse(text).played.map((g: { source: string }) => g.source)).toEqual(["manual"]);
+  });
+});

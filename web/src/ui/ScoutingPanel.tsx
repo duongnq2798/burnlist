@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { championKey } from "../data/champions";
+import { playerIndex, type PlayerIndex } from "../data/players";
 import type { Store } from "../data/store";
 import { unavailable } from "../rules/engine";
 import type { SeriesPlan } from "../plan/model";
@@ -13,6 +14,32 @@ interface Props {
   store: Store;
   plan: SeriesPlan;
   onLineup: (players: string[]) => void;
+}
+
+/** One opposing lineup slot: type a name, or pick a store player from the suggestions. The entry is committed on
+ * Enter, on leaving the box, or when a suggestion is picked; Escape puts the slot back. Empty text keeps the slot. */
+function LineupInput({ slot, player, index, onCommit }: { slot: number; player: string; index: PlayerIndex; onCommit: (entry: string) => void }) {
+  const [text, setText] = useState(index.display(player));
+  useEffect(() => setText(index.display(player)), [player, index]);
+  const commit = (t: string) => {
+    if (t.trim() === "") { setText(index.display(player)); return; }
+    const entry = index.resolve(t);
+    if (entry !== player) onCommit(entry);
+    else setText(index.display(entry));
+  };
+  return (
+    <input className="lineup-input" list="store-players" aria-label={`Opposing player ${slot + 1}`} value={text} autoComplete="off"
+      onChange={(e) => {
+        setText(e.target.value);
+        // A picked suggestion arrives as its full label.
+        if (index.suggestions.some((s) => s.label === e.target.value)) commit(e.target.value);
+      }}
+      onBlur={() => commit(text)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") { e.preventDefault(); commit(text); }
+        else if (e.key === "Escape") setText(index.display(player));
+      }} />
+  );
 }
 
 function RateList({ title, rows, verb, empty }: { title: string; rows: ChampionRate[]; verb: string; empty: string }) {
@@ -66,7 +93,7 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
   const allInWindow = filterGames(store, win);
 
   const lineup = who === "them" && plan.opponentLineup.length ? plan.opponentLineup : latestLineup(store, team);
-  const playersOfTeam = [...new Set(teamGames.flatMap((g) => (g.rosters[team] ?? []).map((e) => e.player)))];
+  const players = playerIndex(store);
   const nextGame = Math.max(0, ...plan.played.map((g) => g.number)) + 1;
   const burned = unavailable(plan.rules, plan.played, team, nextGame);
   const toggle = (list: string[] | undefined, v: string) => (list?.includes(v) ? list.filter((x) => x !== v) : [...(list ?? []), v]);
@@ -120,17 +147,19 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
           const depth = new Map(fearlessDepth(allInWindow, player).map((d) => [d.champion, d.byGameNumber]));
           const late = latePicks(allInWindow, player);
           return (
-            <div className="pool" key={`${slot}-${player}`}>
+            <div className="pool" key={slot}>
               <div className="pool-head">
                 {who === "them" ? (
-                  <select aria-label={`Opposing player ${slot + 1}`} value={player}
-                    onChange={(e) => onLineup(lineup.map((p, j) => (j === slot ? e.target.value : p)))}>
-                    {[...new Set([player, ...playersOfTeam])].map((p) => <option key={p} value={p}>{store.players[p] ?? p}</option>)}
-                  </select>
+                  <LineupInput slot={slot} player={player} index={players}
+                    onCommit={(entry) => onLineup(lineup.map((p, j) => (j === slot ? entry : p)))} />
                 ) : <strong>{store.players[player] ?? player}</strong>}
-                <span className="muted">{left.length} of {pool.length} champions still free</span>
+                {players.known(player) && <span className="muted">{left.length} of {pool.length} champions still free</span>}
               </div>
-              {pool.length === 0 ? <p className="muted">No games in the window.</p> : (
+              {!players.known(player) ? (
+                <p className="muted">{players.sharedName(player)
+                  ? `More than one player in the data is called ${player}. Choose one from the suggestions.`
+                  : `No games in the data for ${player}.`}</p>
+              ) : pool.length === 0 ? <p className="muted">No games in the window.</p> : (
                 <ul className="pool-list">
                   {pool.slice(0, 8).map((p) => {
                     const gone = burned.has(championKey(p.champion));
@@ -163,6 +192,11 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
             </div>
           );
         })}
+        {who === "them" && (
+          <datalist id="store-players">
+            {players.suggestions.map((p) => <option key={p.id} value={p.label} />)}
+          </datalist>
+        )}
         {who === "them" && team && (
           <button type="button" className="quiet" onClick={() => onLineup(latestLineup(store, team))}>Use their latest lineup</button>
         )}
