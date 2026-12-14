@@ -1,8 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-14): two Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
-"Air 1") and `6ed04ce` (prompt "Air 2") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and
-the prompt itself, was written by Claude Code in the Claude desktop app. The shared run configurations in
+**Status (2026-12-14): three Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+"Air 1"), `6ed04ce` (prompt "Air 2") and `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3")
+were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
 evidence, and never claims usage that did not happen.
@@ -91,3 +92,36 @@ evidence, and never claims usage that did not happen.
   - the export link is revoked right after the click;
   - the run configurations name a Windows-only interpreter path;
   - a README example names a real team.
+
+### 2026-12-14: third Air session (prompt "Air 3")
+
+- **Where it ran:** the owner reported that the Air agent had finished. The owner had been asked to use a new Air
+  session in a PyCharm window opened on `E:\1Hackathon2026\burnlist`; which window and session it actually ran in
+  was not reported, and no screenshot was taken.
+- **Commits made by the agent in Air**, between 11:35 and 11:42 (UTC+7), one per issue. Each message ends with
+  "Made with Claude Agent in JetBrains Air (PyCharm)." and a `Co-Authored-By: Claude Opus 5.5` trailer:
+  - `a28a40c`: `checkStore` checks every store field the app reads and names the first problem by its path, for
+    example `games[0].id is not a string`. `loadStore` now tells a store, a missing store and a damaged store
+    apart, and the app shows a "could not be read" notice for a damaged one. 12 tests, including the 404 case.
+  - `6547d5c`: HEAD requests go through the same routing as GET (one `_route` method) and send headers only.
+    5 tests.
+  - `50ef04e`: exporting a plan adds the link to the page for the click, removes it, and revokes the file URL 10
+    seconds later instead of at once. The steps live in `web/src/plan/download.ts`, with 4 tests.
+  - `66614cd`: the four run configurations use the `burnlist` module's interpreter instead of the Windows-only
+    path `.venv/Scripts/python.exe`. The README's "In PyCharm" section says how to set the interpreter.
+  - `a532627`: the README example "Azir was picked by LYON in game 1" now says "the opponent".
+- **Review outside the IDE**, by Claude Code in the Claude desktop app:
+  - It read each diff against the prompt.
+  - It ran the checks: pytest 49 passed (44 before), vitest 105 passed (89 before), `npm run build` passed,
+    `python -m burnlist check` passed.
+  - It ran the new store check on the real store in `.cache/store.json` with a temporary test file, then
+    deleted it: the store passed, with 1684 games.
+  - Against the running server, HEAD answered 200 with the store's length for `/data/store.json`, and 200 with
+    the app shell for `/series/plan`. A traversal path got the app shell, as it does for GET, so no file
+    outside the app folder was reached.
+  - In the browser, with a small synthetic damaged store in place of the real one (the real one was put back
+    afterwards), the app showed "The GRID store could not be read (games[0].id is not a string)".
+  - Pressing "Export plan" with the browser's file URL functions wrapped: the link was in the page when clicked,
+    the URL was revoked about 10 seconds later, and no link was left behind.
+  - Not checked here: running the four PyCharm run configurations. They now depend on the module name
+    `burnlist`, which PyCharm takes from `pyproject.toml` and keeps in the untracked `.idea/burnlist.iml`.
