@@ -22,38 +22,49 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):  # keep the console quiet
         pass
 
-    def _send(self, status: int, body: bytes, ctype: str) -> None:
+    def _send(self, status: int, body: bytes, ctype: str, with_body: bool) -> None:
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        if with_body:
+            self.wfile.write(body)
 
-    def do_GET(self):
+    def _route(self, with_body: bool) -> None:
+        """The one routing decision for GET and HEAD; HEAD sends the same status and headers, no body."""
         path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
         clean = posixpath.normpath(path)
         if clean == STORE_URL:
             if self.store.is_file():
-                self._send(200, self.store.read_bytes(), "application/json; charset=utf-8")
+                self._send(200, self.store.read_bytes(), "application/json; charset=utf-8", with_body)
             else:
-                self._send(404, json.dumps(NO_STORE).encode("utf-8"), "application/json; charset=utf-8")
+                self._send(404, json.dumps(NO_STORE).encode("utf-8"), "application/json; charset=utf-8", with_body)
             return
         root = Path(self.directory).resolve()
         target = (root / clean.lstrip("/")).resolve()
         if not target.is_relative_to(root):
-            self._send(404, b"not found", "text/plain; charset=utf-8")
+            self._send(404, b"not found", "text/plain; charset=utf-8", with_body)
             return
         if clean != "/" and not target.is_file():
             # Single-page app: unknown paths get the app shell.
             index = root / "index.html"
             if index.is_file():
-                self._send(200, index.read_bytes(), "text/html; charset=utf-8")
+                self._send(200, index.read_bytes(), "text/html; charset=utf-8", with_body)
             else:
-                self._send(404, b"not found", "text/plain; charset=utf-8")
+                self._send(404, b"not found", "text/plain; charset=utf-8", with_body)
             return
         self.path = clean
-        super().do_GET()
+        if with_body:
+            super().do_GET()
+        else:
+            super().do_HEAD()
+
+    def do_GET(self):
+        self._route(with_body=True)
+
+    def do_HEAD(self):
+        self._route(with_body=False)
 
 
 def make_server(port: int, dist: Path, store: Path) -> ThreadingHTTPServer:
