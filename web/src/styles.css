@@ -212,3 +212,5 @@ textarea { width: 100%; min-height: 3.2rem; resize: vertical; border: 1px solid 
 .window .dates input { font-size: 0.85rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
 .window .dates input[aria-invalid="true"] { border-color: var(--red); }
 .window .date-problem { flex-basis: 100%; margin: 0; font-size: 0.85rem; border-left: 3px solid var(--red); padding: 0.15rem 0.5rem; }
+.choice-count { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.window-empty { margin: 0.4rem 0 0; font-size: 0.85rem; border-left: 3px solid var(--ember); padding: 0.15rem 0.5rem; }

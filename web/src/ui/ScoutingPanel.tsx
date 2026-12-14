@@ -10,7 +10,7 @@ import {
   windowBeforeSeries, type ChampionRate, type Window,
 } from "../stats/scouting";
 import { dateRangeProblem, formatRate, poolStruckNote, formatShare, poolDetail, replayWindow, teamNote } from "./format";
-import { windowChoices } from "./scoutWindow";
+import { emptyWindowLine, windowChoiceCounts, windowChoices } from "./scoutWindow";
 import { ourLineup } from "./series";
 
 interface Props {
@@ -105,6 +105,9 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
   // Reversed dates keep the counts at zero, as the window really holds no game; the dates say why.
   const dateProblem = dateRangeProblem(win.from, win.to);
   const dateAria = dateProblem ? { "aria-invalid": true, "aria-describedby": dateProblemId } : {};
+  // How many games each box holds with the rest of the window, and why an empty window is empty.
+  const counts = windowChoiceCounts(store, team, win);
+  const emptyLine = emptyWindowLine(win, store.teams[team]!, games.length);
 
   // Our side: in a replay, who played the series (ourLineup); the opponent: the lineup kept in the plan.
   const lineup = who === "us" ? ourLineup(store, plan) : plan.opponentLineup.length ? plan.opponentLineup : latestLineup(store, team);
@@ -135,7 +138,7 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
           {windowChoices(events, win.events).map((c) => (
             <label className="check" key={c.value}>
               <input type="checkbox" checked={c.checked} onChange={() => setWin({ ...win, events: toggle(win.events, c.value) })} />
-              {c.value}{c.foreign && <span className="muted"> (no games of {store.teams[team]})</span>}
+              {c.value} <span className="choice-count">({counts.events.get(c.value) ?? 0})</span>{c.foreign && <span className="muted"> (no games of {store.teams[team]})</span>}
             </label>
           ))}
         </fieldset>
@@ -151,13 +154,14 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
             {windowChoices(patches, win.patches).map((c) => (
               <label className="check" key={c.value}>
                 <input type="checkbox" checked={c.checked} onChange={() => setWin({ ...win, patches: toggle(win.patches, c.value) })} />
-                {c.value}{c.foreign && <span className="muted"> (no games of {store.teams[team]})</span>}
+                {c.value} <span className="choice-count">({counts.patches.get(c.value) ?? 0})</span>{c.foreign && <span className="muted"> (no games of {store.teams[team]})</span>}
               </label>
             ))}
           </div>
         </fieldset>
-        <p className="fine">No box ticked means every event or patch; empty dates mean no limit. Both ends are included.</p>
+        <p className="fine">No box ticked means every event or patch; empty dates mean no limit. Both ends are included. A game must match one ticked event, one ticked patch and the dates; the number by each box is how many games it would hold with the rest of the window.</p>
       </details>
+      {emptyLine && <p className="window-empty">{emptyLine}</p>}
 
       <RateList title="Bans when drafting first" verb="banned in" rows={banPriority(games, team, "first")} empty="No games drafting first in the window." />
       <RateList title="Bans when drafting second" verb="banned in" rows={banPriority(games, team, "second")} empty="No games drafting second in the window." />
