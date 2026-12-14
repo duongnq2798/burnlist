@@ -1,0 +1,142 @@
+import { pickOrdinal, STANDARD_ORDER, teamAt } from "../rules/draftOrder";
+import { planConflicts, unavailable } from "../rules/engine";
+import { ROLES } from "../rules/types";
+import type { GamePlan, PlayedGame, Role, Side } from "../rules/types";
+import { teamKey, type SeriesPlan } from "../plan/model";
+import { ChampionChips, ChampionPicker } from "./ChampionPicker";
+
+interface Props {
+  plan: SeriesPlan;
+  champions: string[];
+  nameOf: (team: string) => string;
+  onChange: (plan: SeriesPlan) => void;
+  onEnterDraft: (gameNumber: number) => void;
+  /** Next game of a replayed series, if any. */
+  nextReplay?: number | null;
+  onReplayNext?: () => void;
+}
+
+const ROLE_LABEL: Record<Role, string> = { top: "Top", jungle: "Jungle", mid: "Mid", bot: "Bot", support: "Support" };
+
+function PlayedDraft({ game, nameOf }: { game: PlayedGame; nameOf: (t: string) => string }) {
+  const teams = [game.first, game.second];
+  return (
+    <div className="played">
+      {teams.map((team) => {
+        const side: Side = team === game.blue ? "blue" : "red";
+        const picks = game.actions.flatMap((c, i) => (c && STANDARD_ORDER[i]!.type === "pick" && teamAt(game, i) === team ? [{ c, i }] : []));
+        const bans = game.actions.flatMap((c, i) => (STANDARD_ORDER[i]!.type === "ban" && teamAt(game, i) === team ? [c] : []));
+        return (
+          <div className={`played-team side-${side}`} key={team}>
+            <h4>{nameOf(team)} <span className="muted">{side}{team === game.first ? ", first" : ""}</span></h4>
+            <ol className="played-picks">
+              {picks.map(({ c, i }) => <li key={i}><span className="slot-n">P{pickOrdinal(i)}</span> {c}</li>)}
+            </ol>
+            <p className="played-bans"><span className="muted">Bans</span> {bans.map((b) => b ?? "none").join(", ")}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, nextReplay, onReplayNext }: Props) {
+  const us = teamKey(plan.us);
+  const them = teamKey(plan.them);
+  const conflicts = planConflicts(plan.rules, plan.games, plan.played, us, them, nameOf);
+
+  const setGame = (n: number, change: Partial<GamePlan>) =>
+    onChange({ ...plan, games: plan.games.map((g) => (g.gameNumber === n ? { ...g, ...change } : g)) });
+  const setRole = (g: GamePlan, role: Role, main: string | null, backups?: string[]) =>
+    setGame(g.gameNumber, { picks: { ...g.picks, [role]: { main, backups: backups ?? g.picks[role].backups } } });
+  const setSide = (i: number, side: Side) => onChange({ ...plan, ourSides: plan.ourSides.map((s, j) => (j === i ? side : s)) });
+  const setFirst = (i: number, first: boolean) => onChange({ ...plan, weDraftFirst: plan.weDraftFirst.map((s, j) => (j === i ? first : s)) });
+  const clearGame = (n: number) => onChange({ ...plan, played: plan.played.filter((g) => g.number !== n) });
+
+  return (
+    <section className="board" aria-label="Series plan">
+      {plan.games.map((g, i) => {
+        const played = plan.played.find((p) => p.number === g.gameNumber);
+        const burned = unavailable(plan.rules, plan.played, us, g.gameNumber);
+        const mine = conflicts.filter((c) => c.gameNumber === g.gameNumber);
+        const side = plan.ourSides[i] ?? "blue";
+        return (
+          <article className={`game-col${played ? " is-played" : ""}`} key={g.gameNumber} aria-label={`Game ${g.gameNumber}`}>
+            <header className="game-head">
+              <h2>Game {g.gameNumber}</h2>
+              {played ? (
+                <span className="muted">{played.source === "replay" ? "from GRID data" : "entered"}</span>
+              ) : (
+                <span className="game-setup">
+                  <select aria-label={`Our side in game ${g.gameNumber}`} value={side} onChange={(e) => setSide(i, e.target.value as Side)}>
+                    <option value="blue">we are blue</option>
+                    <option value="red">we are red</option>
+                  </select>
+                  <label className="check">
+                    <input type="checkbox" checked={plan.weDraftFirst[i] ?? true} onChange={(e) => setFirst(i, e.target.checked)} />
+                    we draft first
+                  </label>
+                </span>
+              )}
+            </header>
+
+            {played ? (
+              <>
+                <PlayedDraft game={played} nameOf={nameOf} />
+                <div className="game-actions">
+                  <button type="button" onClick={() => onEnterDraft(g.gameNumber)}>Edit draft</button>
+                  <button type="button" className="quiet" onClick={() => clearGame(g.gameNumber)}>Clear game</button>
+                </div>
+              </>
+            ) : (
+              <>
+                {mine.length > 0 && (
+                  <ul className="conflicts" aria-label={`Conflicts in game ${g.gameNumber}`}>
+                    {mine.map((c, k) => <li key={k} className={c.kind}>{c.message}</li>)}
+                  </ul>
+                )}
+                <div className="plan-block">
+                  <h3>Our bans</h3>
+                  <ChampionChips label={`game ${g.gameNumber} ban`} values={g.bans} champions={champions} burned={burned} nameOf={nameOf}
+                    onChange={(bans) => setGame(g.gameNumber, { bans })} />
+                </div>
+                <div className="plan-block">
+                  <h3>Our picks</h3>
+                  <dl className="roles">
+                    {ROLES.map((role) => (
+                      <div className="role-row" key={role}>
+                        <dt>{ROLE_LABEL[role]}</dt>
+                        <dd>
+                          <ChampionPicker label={`game ${g.gameNumber} ${role} pick`} value={g.picks[role].main} champions={champions}
+                            burned={burned} nameOf={nameOf} placeholder="main" onChange={(c) => setRole(g, role, c)} />
+                          <ChampionChips label={`game ${g.gameNumber} ${role} backup`} values={g.picks[role].backups} max={3}
+                            champions={champions} burned={burned} nameOf={nameOf}
+                            onChange={(b) => setRole(g, role, g.picks[role].main, b)} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                <div className="plan-block expected">
+                  <h3>Expected from {plan.them.name}</h3>
+                  <ChampionChips label={`game ${g.gameNumber} expected opponent pick`} values={g.expectedOpponent}
+                    champions={champions} burned={unavailable(plan.rules, plan.played, them, g.gameNumber)} nameOf={nameOf}
+                    onChange={(expectedOpponent) => setGame(g.gameNumber, { expectedOpponent })} />
+                </div>
+                <textarea aria-label={`Notes for game ${g.gameNumber}`} placeholder="Notes" value={g.notes}
+                  onChange={(e) => setGame(g.gameNumber, { notes: e.target.value })} />
+                <div className="game-actions">
+                  {nextReplay === g.gameNumber && onReplayNext ? (
+                    <button type="button" className="primary" onClick={onReplayNext}>Show the real game {g.gameNumber}</button>
+                  ) : (
+                    <button type="button" className="primary" onClick={() => onEnterDraft(g.gameNumber)}>Enter game {g.gameNumber} draft</button>
+                  )}
+                </div>
+              </>
+            )}
+          </article>
+        );
+      })}
+    </section>
+  );
+}
