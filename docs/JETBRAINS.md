@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-15): seventeen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-15): eighteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14"), `21fd5ad`, `3d01de1` (prompt "Air 15"), `184b872`, `a10c988` (prompt "Air 16") and `a5fc84a`, `b4c1147` (prompt "Air 17") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14"), `21fd5ad`, `3d01de1` (prompt "Air 15"), `184b872`, `a10c988` (prompt "Air 16"), `a5fc84a`, `b4c1147` (prompt "Air 17") and `8be7530`, `2ed83a4` (prompt "Air 18") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -859,3 +859,38 @@ Review by Claude Code, outside the IDE:
 - Claude Code wrote the eighteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md)
   ("Air 18"): keep every cleared game recoverable, and count the games each window choice would add.
 
+### 2026-12-15: eighteenth Air session (prompt "Air 18")
+
+- Two commits, 02:28 and 02:30, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `8be7530`: the cleared games are a list (`addCleared`, `removeCleared` in `web/src/ui/clearedGames.ts`); the
+    notice from `clearedListNotice` names them all and offers "Bring back game N" for each, or "Undo" when one is
+    left. Replacing the plan, "Bring it back", export, an import error and Dismiss still end the chance for all; a
+    new draft for a cleared game ends it for that game with the line `clearedNotice` gave before.
+  - `2ed83a4`: `windowChoiceCounts` in `web/src/ui/scoutWindow.ts` gives each event and patch box the number of the
+    team's games it would hold with the rest of the window, and `emptyWindowLine` says in words when what is set
+    shares no game. The reversed-dates line from Air 15 is unchanged and takes precedence.
+- After the commits the agent's own browser check found the "Bring back game 1" and "Bring back game 2" buttons
+  touching. It put a space between them in `web/src/App.tsx` and left that uncommitted. Its summary says it tried
+  to fold the fix into `8be7530` by moving the branch back, that the permission check blocked this as a history
+  rewrite, that it did not try another way, and it asks whether to commit the fix as a third commit
+  ([screenshot](jetbrains/2026-12-15-air-18-summary-end.jpg); only the end of the summary was visible). No
+  `git stash` was used.
+
+Review by Claude Code, outside the IDE, on the working tree with that uncommitted fix:
+- `python -m pytest`: 49 passed. `npm test`: 258 passed in 20 files (246 in 19 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". No `.playwright-mcp/` folder was left.
+- In the browser, with the real store on port 8770 at 1366x768:
+  - on the saved test plan, "Clear game" under game 2 gave "Game 2's draft was cleared." with Undo; then under
+    game 1, "The drafts of games 1 and 2 were cleared." with "Bring back game 1" and "Bring back game 2", 4 px
+    apart. "Bring back game 2" gave "Game 2's draft is back. Game 1's draft was cleared." with focus on the
+    "Game 2" heading and one button left, labelled "Undo"; it gave "Game 1's draft is back." Both drafts and the
+    saved plan were then exactly as before;
+  - T1 vs G2 Esports: the five event boxes read 20, 26, 13, 21 and 35 games, adding up to the 115 in the window,
+    and the patch boxes also add up to 115. "16.10" read (14) before any tick and (0) after ticking
+    "LEC - Winter 2025", when only 15.1 (3), 15.2 (6) and 15.3 (11) were above zero. Ticking it as well gave
+    "0 games" and "No game of G2 Esports matches the ticked events and patches together. ..."; the event box then
+    read (0). With the event ticked and To set to 2024-01-01 the line named "the ticked events and dates". With
+    From after To, only the Air 15 line showed.
+- One wording point for a later prompt: after one of two cleared games is brought back, the button left for the
+  other reads "Undo" next to "Game 2's draft is back.", which can read as undoing that restore.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
