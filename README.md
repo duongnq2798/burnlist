@@ -119,6 +119,10 @@ During frontend work, `npm run dev` in `web/` serves the app with hot reload and
 Design and plan: `docs/superpowers/specs/2026-12-14-burnlist-design.md`,
 `docs/superpowers/plans/2026-12-14-burnlist-v1.md`. Rules for coding agents: `AGENTS.md`.
 
+## Licence
+
+The code is released under the MIT licence: see [LICENSE](LICENSE). It does not cover the GRID data.
+
 ## Data licence
 
 The GRID match data is licensed for this hackathon only: it may not be redistributed or used commercially. This
