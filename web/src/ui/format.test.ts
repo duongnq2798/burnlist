@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { backNotice, burnRuleNote, clearedNotice, dateRangeProblem, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, noticeCloseButton, poolDetail, replacedNotice, restoredNotice, replayWindow, teamNote } from "./format";
+import { backNotice, burnRuleNote, burnStripWords, clearedNotice, dateRangeProblem, noMatchLine, poolStruckNote, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, noticeCloseButton, poolDetail, replacedNotice, restoredNotice, replayWindow, teamNote } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -179,5 +179,25 @@ describe("dateRangeProblem", () => {
     expect(dateRangeProblem(undefined, "2025-06-01")).toBeNull();
     expect(dateRangeProblem("2026-06-01", undefined)).toBeNull();
     expect(dateRangeProblem(undefined, undefined)).toBeNull();
+  });
+});
+
+describe("wording that depends on the draft rule", () => {
+  it("names the strip, its empty rows and its markup by what they hold", () => {
+    expect(burnStripWords("hard")).toEqual({ label: "Burned champions", empty: "nothing burned yet", struck: true });
+    expect(burnStripWords("soft")).toEqual({ label: "Burned champions", empty: "nothing burned yet", struck: true });
+    expect(burnStripWords("off")).toEqual({ label: "Champions picked so far", empty: "nothing picked yet", struck: false });
+  });
+
+  it("gives the draft pop-up's no-match line without 'burned' under standard draft", () => {
+    expect(noMatchLine("hard", "Zz")).toBe("No free champion matches “Zz”. It may be burned or already in this draft.");
+    expect(noMatchLine("soft", "Zz")).toBe("No free champion matches “Zz”. It may be burned or already in this draft.");
+    expect(noMatchLine("off", "Zz")).toBe("No champion matches “Zz”. It may already be in this draft.");
+  });
+
+  it("explains struck pools only when something can be burned", () => {
+    expect(poolStruckNote("hard", "Team Bravo")).toBe("Struck through: burned for Team Bravo in this series.");
+    expect(poolStruckNote("soft", "Team Bravo")).toBe("Struck through: burned for Team Bravo in this series.");
+    expect(poolStruckNote("off", "Team Bravo")).toBeNull();
   });
 });

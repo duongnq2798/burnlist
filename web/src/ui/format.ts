@@ -126,3 +126,23 @@ export function dateRangeProblem(from: string | undefined, to: string | undefine
   if (!from || !to || from <= to) return null;
   return `From (${formatDay(from)}) is after To (${formatDay(to)}), so no game can be in the window. Change one of the dates.`;
 }
+
+/** The burned strip's screen-reader label, its text for a team with nothing yet, and whether picks are shown struck
+ * through. Under a standard draft nothing is burned, so the strip lists the champions picked so far, not struck. */
+export function burnStripWords(fearless: RuleSet["fearless"]): { label: string; empty: string; struck: boolean } {
+  return fearless === "off"
+    ? { label: "Champions picked so far", empty: "nothing picked yet", struck: false }
+    : { label: "Burned champions", empty: "nothing burned yet", struck: true };
+}
+
+/** The draft pop-up's line when the search matches no champion it can offer. */
+export function noMatchLine(fearless: RuleSet["fearless"], query: string): string {
+  return fearless === "off"
+    ? `No champion matches “${query}”. It may already be in this draft.`
+    : `No free champion matches “${query}”. It may be burned or already in this draft.`;
+}
+
+/** The player-pool note on struck-through champions; null under a standard draft, where nothing is struck. */
+export function poolStruckNote(fearless: RuleSet["fearless"], team: string): string | null {
+  return fearless === "off" ? null : `Struck through: burned for ${team} in this series.`;
+}

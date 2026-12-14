@@ -9,7 +9,7 @@ import {
   banPriority, fearlessDepth, filterGames, firstPicks, latePicks, latestLineup, playerPool, remainingPool,
   windowBeforeSeries, type ChampionRate, type Window,
 } from "../stats/scouting";
-import { dateRangeProblem, formatRate, formatShare, poolDetail, replayWindow, teamNote } from "./format";
+import { dateRangeProblem, formatRate, poolStruckNote, formatShare, poolDetail, replayWindow, teamNote } from "./format";
 import { windowChoices } from "./scoutWindow";
 import { ourLineup } from "./series";
 
@@ -111,6 +111,7 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
   const players = playerIndex(store);
   const nextGame = Math.max(0, ...plan.played.map((g) => g.number)) + 1;
   const burned = unavailable(plan.rules, plan.played, team, nextGame);
+  const struckNote = poolStruckNote(plan.rules.fearless, store.teams[team]!);
   const toggle = (list: string[] | undefined, v: string) => (list?.includes(v) ? list.filter((x) => x !== v) : [...(list ?? []), v]);
 
   const line = replay
@@ -165,7 +166,7 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
       <div className="scout-block">
         <h3>Player pools</h3>
         <p className="fine">
-          Champions each player has played in the data within the window, for any team. A champion played for another team than {store.teams[team]} notes which teams, with games for each. Struck through: burned for {store.teams[team]} in this series.
+          Champions each player has played in the data within the window, for any team. A champion played for another team than {store.teams[team]} notes which teams, with games for each.{struckNote && ` ${struckNote}`}
           {store.build.slotStability < 0.95 && ` Players are not given roles: in the data a player sits in the same roster slot in only ${Math.round(store.build.slotStability * 100)}% of games.`}
         </p>
         {lineup.map((player, slot) => {

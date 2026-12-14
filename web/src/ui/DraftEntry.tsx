@@ -4,6 +4,7 @@ import { pickOrdinal, STANDARD_ORDER, teamAt } from "../rules/draftOrder";
 import { unavailable, validateDraft } from "../rules/engine";
 import type { PlayedGame, RuleSet } from "../rules/types";
 import { fillSlot, focusTarget, isComplete, laterGameWarnings, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack } from "./draftFlow";
+import { noMatchLine } from "./format";
 import { trapTab } from "./popupFocus";
 import { comboboxAria, optionId } from "./combobox";
 
@@ -129,7 +130,7 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
                     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
                   }} />
                 {query.trim() !== "" && hits.length === 0 && (
-                  <p className="muted">No free champion matches “{query}”. It may be burned or already in this draft.</p>
+                  <p className="muted">{noMatchLine(rules.fearless, query)}</p>
                 )}
                 <ul className="suggestions static" id={listId} role="listbox" aria-label="Matching champions" hidden={hits.length === 0}>
                   {hits.map((c, i) => (
