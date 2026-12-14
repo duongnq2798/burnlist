@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-14): seven Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-14): eight Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") and `f2589c3`, `8c0cd0b` (prompt "Air 8") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -349,3 +349,34 @@ Review by Claude Code, outside the IDE:
   It asks Air to keep Tab and Shift+Tab inside an open pop-up through one tested pure function, and to give focus
   back to the opening button (or the game's column after a save) when a pop-up closes.
 - The browser's saved plan was put back afterwards.
+
+### 2026-12-14: eighth Air session (prompt "Air 8")
+
+- Two commits, 16:32 and 16:34, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `f2589c3`: Tab and Shift+Tab wrap round inside the draft entry and the replay picker. The rule is a pure
+    function, `wrapFocus` in `web/src/ui/popupFocus.ts`; `trapTab` applies it in each pop-up's key handler,
+    before the draft entry's other keys.
+  - `8c0cd0b`: when a pop-up closes, focus goes back to the button that opened it (Escape or Cancel), to the game's
+    "Enter game N draft" button or, when that button is gone, the game's column heading (saving a draft), or to
+    "Replay a real series" (choosing a series). The rule is a pure function, `returnFocus`.
+- The end of the agent's summary, read by Claude Code from the Air window in PyCharm after the session
+  ([screenshot](jetbrains/2026-12-14-air-8-summary-end.jpg); the start was scrolled out of view and is not
+  recorded). The agent says that in the replay picker 84 presses of Tab through its 82 controls wrapped to the
+  filter box, that after a replay starts focus is on "Replay a real series", that it copied the browser's saved
+  plan and put it back with the same checksum, and that it deleted `.playwright-mcp/`. Among its own decisions:
+  when the pop-up itself has focus, Tab goes to its first control and Shift+Tab to its last; "Discard" in the
+  draft entry's discard question counts as Cancel.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 175 passed in 13 files (165 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770 at 1366x768, by keyboard:
+  - in the saved test plan (games 1 and 2 entered), Enter on "Enter game 3 draft", 40 presses of Tab and 40 of
+    Shift+Tab: focus stayed inside the pop-up; Escape put it back on "Enter game 3 draft";
+  - Enter on "Replay a real series", 100 presses of Tab and 100 of Shift+Tab: focus stayed inside; Escape put it
+    back on "Replay a real series";
+  - choosing T1 vs KT Rolster (LCK Cup 2025) as T1 with Enter left focus on "Replay a real series";
+  - in the test plan, 20 champions typed into game 3's draft and Enter saved it; the "Enter game 3 draft" button was
+    gone, and focus was on the "Game 3" heading with a visible 2 px outline.
+- The browser's saved plan was put back afterwards (games 1 and 2, as before).
