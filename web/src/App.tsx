@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { championList } from "./data/champions";
-import { loadStore, type Store } from "./data/store";
+import { loadStore, type Store, type StoreLoad } from "./data/store";
 import { teamKey, type SeriesPlan } from "./plan/model";
 import { exportPlan, importPlan, loadLocal, saveLocal } from "./plan/storage";
 import type { PlayedGame } from "./rules/types";
@@ -15,7 +15,9 @@ import { SeriesSetup } from "./ui/SeriesSetup";
 const saved = loadLocal();
 
 export function App() {
-  const [store, setStore] = useState<Store | null | undefined>(undefined);
+  const [load, setLoad] = useState<StoreLoad | undefined>(undefined);
+  // undefined while loading, null when there is no usable store.
+  const store: Store | null | undefined = load === undefined ? undefined : load.kind === "store" ? load.store : null;
   const [plan, setPlan] = useState<SeriesPlan | null>(saved.plan);
   const [notice, setNotice] = useState<string | null>(saved.error);
   const [setupOpen, setSetupOpen] = useState(false);
@@ -24,7 +26,7 @@ export function App() {
   const [entry, setEntry] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { void loadStore().then(setStore); }, []);
+  useEffect(() => { void loadStore().then(setLoad); }, []);
   useEffect(() => { if (plan) saveLocal(plan); }, [plan]);
 
   const champions = useMemo(() => championList(store ?? null), [store]);
@@ -107,8 +109,11 @@ export function App() {
         </nav>
       </header>
 
-      {store === null && (
+      {load?.kind === "missing" && (
         <p className="notice">No GRID store found, so scouting and replay are off. The board works by hand. To turn them on, run <code>python -m burnlist build</code> and reload.</p>
+      )}
+      {load?.kind === "damaged" && (
+        <p className="notice">The GRID store could not be read ({load.problem}), so scouting and replay are off. Rebuild it with <code>python -m burnlist build</code> and reload.</p>
       )}
       {notice && <p className="notice" role="status">{notice} <button type="button" className="quiet" onClick={() => setNotice(null)}>Dismiss</button></p>}
 
