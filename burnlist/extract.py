@@ -88,7 +88,10 @@ def extract_series(
     series_id: str, states: list[dict]
 ) -> tuple[list[GameRecord], list[Skip], dict[str, str], dict[str, str]]:
     """Games from every valid session (a later session overrides an earlier one for the same game id),
-    the skips with their reasons, and the team and player names seen."""
+    the skips with their reasons, and the team and player names seen.
+
+    A game finished in one valid session and shown as not finished in a later valid one was rolled back and is
+    dropped. A game absent from a later session is kept. Invalid sessions never override or drop anything."""
     by_id: dict[str, GameRecord] = {}
     order: list[str] = []
     skips: list[Skip] = []
@@ -106,7 +109,13 @@ def extract_series(
                     if p.get("name"):
                         players[p["id"]] = p["name"]
             if not g.get("finished"):
-                skips.append(Skip(series_id, g.get("id"), "game not finished"))
+                if g.get("id") in by_id:
+                    # Finished in an earlier session, not finished in this later valid one: rolled back.
+                    del by_id[g["id"]]
+                    order.remove(g["id"])
+                    skips.append(Skip(series_id, g["id"], "rolled back in a later session"))
+                else:
+                    skips.append(Skip(series_id, g.get("id"), "game not finished"))
                 continue
             n = len(g.get("draftActions") or [])
             if n != 20:

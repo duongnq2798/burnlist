@@ -95,3 +95,37 @@ def test_null_drafter_or_draftable_skips_the_game():
         Skip("S-1", "G-1", "draft action missing a team or champion"),
         Skip("S-1", "G-2", "draft action missing a team or champion"),
     ]
+
+
+# --- rolled-back games (issue 3) ---
+
+def test_game_rolled_back_in_a_later_valid_session_is_dropped():
+    first = fk.full_state("S-1", [one_game("G-1", 1), one_game("G-2", 2)])
+    second = fk.full_state("S-1", [one_game("G-1", 1), one_game("G-2", 2, finished=False)])
+    games, skips, _, _ = extract_series("S-1", [first, second])
+    assert [g.id for g in games] == ["G-1"]
+    assert skips == [Skip("S-1", "G-2", "rolled back in a later session")]
+
+
+def test_game_absent_from_a_later_session_is_kept():
+    first = fk.full_state("S-1", [one_game("G-1", 1), one_game("G-2", 2)])
+    second = fk.full_state("S-1", [one_game("G-1", 1)])
+    games, skips, _, _ = extract_series("S-1", [first, second])
+    assert [g.id for g in games] == ["G-1", "G-2"]
+    assert skips == []
+
+
+def test_invalid_session_never_rolls_back():
+    first = fk.full_state("S-1", [one_game("G-1", 1)])
+    invalid = fk.full_state("S-1", [one_game("G-1", 1, finished=False)], valid=False)
+    games, _, _, _ = extract_series("S-1", [first, invalid])
+    assert [g.id for g in games] == ["G-1"]
+
+
+def test_game_finished_again_after_a_rollback_is_kept():
+    done = fk.full_state("S-1", [one_game("G-1", 1, winner=A)])
+    rolled = fk.full_state("S-1", [one_game("G-1", 1, finished=False)])
+    again = fk.full_state("S-1", [one_game("G-1", 1, winner=B)])
+    games, skips, _, _ = extract_series("S-1", [done, rolled, again])
+    assert [(g.id, g.winner) for g in games] == [("G-1", B)]
+    assert skips == []
