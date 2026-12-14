@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { newSeries } from "./model";
-import { exportPlan, importPlan, loadLocal, saveLocal, STORAGE_KEY } from "./storage";
+import { holdsWork, newSeries } from "./model";
+import { clearPrevious, exportPlan, importPlan, loadLocal, loadPrevious, PREVIOUS_KEY, saveLocal, savePrevious, STORAGE_KEY } from "./storage";
 
 const rules = { fearless: "hard" as const, resetOnFinalGame: false, format: 3 as const };
 
@@ -140,5 +140,77 @@ describe("a lineup with a typed name", () => {
     walk(JSON.parse(text), "");
     expect(new Set(numbers)).toEqual(new Set(["version", "format", "gameNumber", "number"]));
     expect(JSON.parse(text).played.map((g: { source: string }) => g.source)).toEqual(["manual"]);
+  });
+});
+
+describe("holdsWork", () => {
+  const fresh = () => newSeries({ name: "Alpha Test" }, { name: "Bravo Test" }, rules);
+  const played = (source: "manual" | "replay") => ({ number: 1, first: "Alpha Test", second: "Bravo Test", blue: "Alpha Test", actions: Array(20).fill(null), source });
+
+  it("is false for a plan just made", () => {
+    expect(holdsWork(fresh())).toBe(false);
+  });
+
+  it("is true for each kind of the user's own work", () => {
+    const cases: ((p: ReturnType<typeof fresh>) => void)[] = [
+      (p) => { p.games[1]!.bans = ["Azir"]; },
+      (p) => { p.games[2]!.picks.mid.main = "Ahri"; },
+      (p) => { p.games[0]!.picks.bot.backups = ["Varus"]; },
+      (p) => { p.games[0]!.expectedOpponent = ["Jinx"]; },
+      (p) => { p.games[1]!.notes = "ban their jungler"; },
+      (p) => { p.played = [played("manual")]; },
+    ];
+    for (const change of cases) {
+      const p = fresh();
+      change(p);
+      expect(holdsWork(p)).toBe(true);
+    }
+  });
+
+  it("is false for a plan whose only games were replayed from GRID data, or whose notes are blank", () => {
+    const p = fresh();
+    p.played = [played("replay")];
+    p.games[0]!.notes = "  \n";
+    expect(holdsWork(p)).toBe(false);
+  });
+});
+
+describe("the previous plan", () => {
+  const plan = () => {
+    const p = newSeries({ name: "Alpha Test" }, { name: "Bravo Test" }, rules);
+    p.games[0]!.notes = "keep me";
+    return p;
+  };
+
+  it("is saved and loaded under its own key, next to the current plan", () => {
+    const storage = memoryStorage();
+    const current = newSeries({ name: "Charlie Test" }, { name: "Delta Test" }, rules);
+    saveLocal(current, storage);
+    savePrevious(plan(), storage);
+    expect(PREVIOUS_KEY).not.toBe(STORAGE_KEY);
+    expect(loadPrevious(storage)).toEqual(plan());
+    expect(loadLocal(storage).plan).toEqual(current);
+  });
+
+  it("keeps one plan only: a later one overwrites it", () => {
+    const storage = memoryStorage();
+    savePrevious(plan(), storage);
+    const later = newSeries({ name: "Echo Test" }, { name: "Foxtrot Test" }, rules);
+    savePrevious(later, storage);
+    expect(loadPrevious(storage)).toEqual(later);
+    expect(storage.length).toBe(1);
+  });
+
+  it("is null when missing, damaged or not a plan, and can be cleared", () => {
+    const storage = memoryStorage();
+    expect(loadPrevious(storage)).toBeNull();
+    storage.setItem(PREVIOUS_KEY, "{not json");
+    expect(loadPrevious(storage)).toBeNull();
+    storage.setItem(PREVIOUS_KEY, JSON.stringify({ version: 1 }));
+    expect(loadPrevious(storage)).toBeNull();
+    savePrevious(plan(), storage);
+    clearPrevious(storage);
+    expect(loadPrevious(storage)).toBeNull();
+    expect(storage.getItem(PREVIOUS_KEY)).toBeNull();
   });
 });

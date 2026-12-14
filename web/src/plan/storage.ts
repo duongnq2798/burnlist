@@ -2,6 +2,8 @@ import { ROLES } from "../rules/types";
 import type { SeriesPlan } from "./model";
 
 export const STORAGE_KEY = "burnlist.series.v1";
+/** The plan the current one replaced, kept so it can be brought back. One plan only. */
+export const PREVIOUS_KEY = "burnlist.series.previous.v1";
 
 type Result = { plan: SeriesPlan | null; error: string | null };
 
@@ -89,4 +91,25 @@ export function importPlan(text: string): Result {
     // fall through
   }
   return { plan: null, error: "That file is not a Burnlist plan." };
+}
+
+/** Keep `plan` as the previous plan, replacing any kept before. */
+export function savePrevious(plan: SeriesPlan, storage: Storage = localStorage): void {
+  storage.setItem(PREVIOUS_KEY, JSON.stringify(plan));
+}
+
+/** The previous plan, or null when there is none or the stored value is not a plan. */
+export function loadPrevious(storage: Storage = localStorage): SeriesPlan | null {
+  const text = storage.getItem(PREVIOUS_KEY);
+  if (text === null) return null;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return isSeriesPlan(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPrevious(storage: Storage = localStorage): void {
+  storage.removeItem(PREVIOUS_KEY);
 }

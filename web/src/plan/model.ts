@@ -49,3 +49,13 @@ export function newSeries(us: TeamRef, them: TeamRef, rules: RuleSet): SeriesPla
 export function teamKey(t: TeamRef): string {
   return t.id ?? t.name;
 }
+
+/** Whether the plan holds work of the user's own, which would be lost if it were replaced: any ban, main pick,
+ * backup, expected opponent pick or note (not just spaces) in any game, or a game entered by hand. Games replayed
+ * from GRID data are not: they can be replayed again. */
+export function holdsWork(plan: SeriesPlan): boolean {
+  const inGames = plan.games.some((g) =>
+    g.bans.length > 0 || g.expectedOpponent.length > 0 || g.notes.trim() !== "" ||
+    ROLES.some((r) => g.picks[r].main !== null || g.picks[r].backups.length > 0));
+  return inGames || plan.played.some((g) => g.source === "manual");
+}
