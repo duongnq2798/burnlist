@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { championList } from "./data/champions";
 import { loadStore, type Store, type StoreLoad } from "./data/store";
+import { browserDownload, downloadFile, exportFilename } from "./plan/download";
 import { teamKey, type SeriesPlan } from "./plan/model";
 import { exportPlan, importPlan, loadLocal, saveLocal } from "./plan/storage";
 import type { PlayedGame } from "./rules/types";
@@ -70,11 +71,7 @@ export function App() {
   const download = () => {
     if (!plan) return;
     const blob = new Blob([exportPlan(plan)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `burnlist-${plan.us.name}-vs-${plan.them.name}.json`.replace(/[^\w.-]+/g, "-");
-    a.click();
-    URL.revokeObjectURL(a.href);
+    downloadFile(blob, exportFilename(plan.us.name, plan.them.name), browserDownload);
     setNotice(plan.played.some((g) => g.source === "replay")
       ? "Plan exported. Games replayed from GRID data were left out of the file."
       : "Plan exported.");
