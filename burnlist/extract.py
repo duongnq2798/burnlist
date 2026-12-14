@@ -76,6 +76,14 @@ def _game_record(series_id: str, g: dict) -> GameRecord:
     )
 
 
+def _action_complete(a) -> bool:
+    """A draft action names the team that made it and the champion it took."""
+    if not isinstance(a, dict):
+        return False
+    drafter, draftable = a.get("drafter"), a.get("draftable")
+    return isinstance(drafter, dict) and bool(drafter.get("id")) and isinstance(draftable, dict) and bool(draftable.get("name"))
+
+
 def extract_series(
     series_id: str, states: list[dict]
 ) -> tuple[list[GameRecord], list[Skip], dict[str, str], dict[str, str]]:
@@ -103,6 +111,9 @@ def extract_series(
             n = len(g.get("draftActions") or [])
             if n != 20:
                 skips.append(Skip(series_id, g.get("id"), f"draft has {n} actions"))
+                continue
+            if not all(_action_complete(x) for x in g["draftActions"]):
+                skips.append(Skip(series_id, g.get("id"), "draft action missing a team or champion"))
                 continue
             record = _game_record(series_id, g)
             if record.id not in by_id:

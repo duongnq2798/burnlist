@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .extract import GameRecord, Skip, extract_series
-from .feed import final_states
+from .feed import FeedUnreadable, read_feed
 from .invariants import draft_order_deviations, fearless_violations, first_drafter, picks_match_rosters, slot_stability
 
 STORE_VERSION = 1
@@ -56,6 +56,7 @@ def build_store(data_dir: Path, progress=None) -> dict:
     teams: dict[str, str] = {}
     players: dict[str, str] = {}
     series = []
+    lines_skipped: dict[str, int] = {}
     read = 0
     for n, row in enumerate(rows, start=1):
         sid = row["series_id"]
@@ -63,8 +64,14 @@ def build_store(data_dir: Path, progress=None) -> dict:
         if not path.is_file():
             skips.append(Skip(sid, None, "feed file missing"))
             continue
-        states = final_states(path)
+        try:
+            states, bad = read_feed(path)
+        except FeedUnreadable:
+            skips.append(Skip(sid, None, "feed unreadable"))
+            continue
         read += 1
+        if bad:
+            lines_skipped[sid] = bad
         got, skipped, t, p = extract_series(sid, states)
         games += got
         skips += skipped
@@ -77,6 +84,7 @@ def build_store(data_dir: Path, progress=None) -> dict:
             "stage": row["stage"],
             "scheduledStart": row["scheduled_start"],
             "format": (valid[-1] if valid else states[-1] if states else {}).get("format"),
+            "linesSkipped": bad,
         })
         if progress and n % 50 == 0:
             progress(f"{n}/{len(rows)} series read")
@@ -90,6 +98,7 @@ def build_store(data_dir: Path, progress=None) -> dict:
             "seriesRead": read,
             "gamesKept": len(games),
             "skipped": [_skip_json(s) for s in skips],
+            "linesSkipped": lines_skipped,
             "draftOrderDeviations": deviations,
             "fearlessViolations": [
                 {"seriesId": v["series_id"], "champion": v["champion"], "games": v["games"]}
@@ -115,6 +124,7 @@ def write_store(store: dict, path: Path) -> None:
 
 def summary(store: dict) -> str:
     b = store["build"]
+    lines_skipped = b.get("linesSkipped", {})
     reasons: dict[str, int] = {}
     for s in b["skipped"]:
         reasons[s["reason"]] = reasons.get(s["reason"], 0) + 1
@@ -122,6 +132,7 @@ def summary(store: dict) -> str:
         f"series read: {b['seriesRead']}",
         f"games kept: {b['gamesKept']}",
         "skipped: " + (", ".join(f"{k} x{v}" for k, v in sorted(reasons.items())) or "none"),
+        f"JSON lines skipped: {sum(lines_skipped.values())} in {len(lines_skipped)} series",
         f"draft-order deviations: {len(b['draftOrderDeviations'])} games",
         f"Fearless violations (champion picked twice in a series): {len(b['fearlessViolations'])}",
         f"games whose picks do not match rosters: {len(b['picksMismatch'])}",

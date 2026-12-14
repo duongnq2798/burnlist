@@ -31,6 +31,8 @@ export interface StoreSeries {
   stage: string;
   scheduledStart: string;
   format: string | null;
+  /** Lines of the feed that were not a JSON envelope and were skipped (absent in stores built before it). */
+  linesSkipped?: number;
 }
 
 export interface StoreBuild {
@@ -39,6 +41,8 @@ export interface StoreBuild {
   seriesRead: number;
   gamesKept: number;
   skipped: { seriesId: string; gameId: string | null; reason: string }[];
+  /** Series id to the number of feed lines skipped as not JSON (absent in stores built before it). */
+  linesSkipped?: Record<string, number>;
   draftOrderDeviations: { gameId: string; indices: number[] }[];
   fearlessViolations: { seriesId: string; champion: string; games: number[] }[];
   picksMismatch: string[];

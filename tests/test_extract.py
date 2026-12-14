@@ -81,3 +81,17 @@ def test_player_without_champion_is_not_in_roster():
     g["teams"][0]["players"].append({"id": "P-SUB", "name": "Sub", "character": None})
     games, _, _, _ = extract_series("S-1", [fk.full_state("S-1", [g])])
     assert [e.player for e in games[0].rosters[A]] == ["P-ALPHA1", "P-ALPHA2", "P-ALPHA3", "P-ALPHA4", "P-ALPHA5"]
+
+
+def test_null_drafter_or_draftable_skips_the_game():
+    no_team = one_game("G-1", 1)
+    no_team["draftActions"][3]["drafter"] = None
+    no_champ = one_game("G-2", 2)
+    no_champ["draftActions"][8]["draftable"] = None
+    ok = one_game("G-3", 3)
+    games, skips, _, _ = extract_series("S-1", [fk.full_state("S-1", [no_team, no_champ, ok])])
+    assert [g.id for g in games] == ["G-3"]
+    assert skips == [
+        Skip("S-1", "G-1", "draft action missing a team or champion"),
+        Skip("S-1", "G-2", "draft action missing a team or champion"),
+    ]

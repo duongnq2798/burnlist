@@ -50,7 +50,8 @@ def test_build_store_end_to_end(tmp_path):
     assert b["redDraftedFirst"] == 0
     assert store["teams"][A] == "Team Alpha"
     assert store["series"][0] == {"id": "S-1", "event": "Made-up League 2030", "stage": "Groups",
-                                  "scheduledStart": "2030-01-01T10:00:00Z", "format": "best-of-3"}
+                                  "scheduledStart": "2030-01-01T10:00:00Z", "format": "best-of-3",
+                                  "linesSkipped": 0}
     g2 = store["games"][1]
     assert (g2["id"], g2["seriesId"], g2["number"], g2["blue"], g2["red"], g2["winner"], g2["patch"]) == (
         "G-2", "S-1", 2, B, A, B, "15.1")
@@ -69,3 +70,44 @@ def test_write_store_round_trips(tmp_path):
 def test_build_cli_missing_data_exits_2(tmp_path, capsys):
     assert main(["build", "--data", str(tmp_path / "nowhere")]) == 2
     assert "series.csv" in capsys.readouterr().err
+
+
+def test_malformed_feeds_are_skipped_not_fatal(tmp_path, capsys):
+    """A bad JSON line, a corrupt feed and a null draftable each skip what they break; the build still writes."""
+    from compression import zstd
+
+    data = make_data(tmp_path)
+    lol = data / "lol"
+    # S-1 gets one broken line between its envelopes.
+    with zstd.open(lol / "events_S-1_grid.jsonl.zst", "rt", encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    lines.insert(1, "{not json")
+    with zstd.open(lol / "events_S-1_grid.jsonl.zst", "wt", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    # S-3 exists but its bytes are not a zstd frame.
+    (lol / "events_S-3_grid.jsonl.zst").write_bytes(b"garbage, not zstd")
+    # S-4 has a game whose draft action has no champion.
+    g = fk.game("G-4", 1, B, C, B, fk.standard_draft(B, C, fk.CHAMPIONS[:20]))
+    g["draftActions"][5]["draftable"] = None
+    fk.write_feed(lol / "events_S-4_grid.jsonl.zst", [fk.session("S-4", [fk.full_state("S-4", [g])])], series_id="S-4")
+    with open(lol / "series.csv", "a", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow(["S-4", "Made-up League 2030", "Groups", "2030-01-04T10:00:00Z", "Bravo vs Charlie",
+                                "lol/events_S-4_grid.jsonl.zst"])
+
+    store = build_store(data)
+    b = store["build"]
+    assert b["gamesKept"] == 2
+    assert {(s["seriesId"], s["gameId"], s["reason"]) for s in b["skipped"]} >= {
+        ("S-3", None, "feed unreadable"),
+        ("S-4", "G-4", "draft action missing a team or champion"),
+    }
+    s1 = next(s for s in store["series"] if s["id"] == "S-1")
+    assert s1["linesSkipped"] == 1
+    assert b["linesSkipped"] == {"S-1": 1}
+    assert all(s["id"] != "S-3" for s in store["series"])
+
+    from burnlist.store import summary
+    text = summary(store)
+    assert "feed unreadable" in text
+    assert "draft action missing a team or champion" in text
+    assert "JSON lines skipped: 1 in 1 series" in text
