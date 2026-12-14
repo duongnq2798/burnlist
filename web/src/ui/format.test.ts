@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { formatDay, formatRate, formatShare, gameBreakdown, poolDetail, replayWindow, teamNote } from "./format";
+import { backNotice, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, poolDetail, replacedNotice, replayWindow, teamNote } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -103,5 +103,15 @@ describe("replayWindow", () => {
     const back = { text: "The window does not end before this series (24 Jan 2025).", button: "Count only games before it", nextTo: "2025-01-23" };
     expect(replayWindow(replay, undefined, true, "Team Alpha")).toEqual(back);
     expect(replayWindow(replay, "2025-03-01", true, "Team Alpha")).toEqual(back);
+  });
+});
+
+describe("plan replacement notices", () => {
+  const plan = { us: { name: "Alpha Test" }, them: { name: "Bravo Test" } };
+
+  it("says which plan was replaced, which is back, and which is kept from before", () => {
+    expect(replacedNotice(plan)).toBe("The plan for Alpha Test vs Bravo Test was replaced.");
+    expect(backNotice(plan)).toBe("The plan for Alpha Test vs Bravo Test is back.");
+    expect(keptNotice(plan)).toBe("The plan for Alpha Test vs Bravo Test, replaced earlier, is kept.");
   });
 });

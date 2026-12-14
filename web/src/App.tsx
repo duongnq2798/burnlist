@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { championList } from "./data/champions";
 import { loadStore, type Store, type StoreLoad } from "./data/store";
 import { browserDownload, downloadFile, exportFilename } from "./plan/download";
-import { teamKey, type SeriesPlan } from "./plan/model";
-import { exportPlan, importPlan, loadLocal, saveLocal } from "./plan/storage";
+import { holdsWork, teamKey, type SeriesPlan } from "./plan/model";
+import { exportPlan, importPlan, loadLocal, loadPrevious, saveLocal, savePrevious } from "./plan/storage";
 import type { PlayedGame } from "./rules/types";
 import { BurnStrip } from "./ui/BurnStrip";
 import { DraftEntry } from "./ui/DraftEntry";
+import { backNotice, keptNotice, replacedNotice } from "./ui/format";
 import { returnFocus, type PopupClose } from "./ui/popupFocus";
 import { PlanBoard } from "./ui/PlanBoard";
 import { ReplayPicker } from "./ui/ReplayPicker";
@@ -15,13 +16,19 @@ import { seriesFromStore } from "./ui/series";
 import { SeriesSetup } from "./ui/SeriesSetup";
 
 const saved = loadLocal();
+const savedPrevious = loadPrevious();
 
 export function App() {
   const [load, setLoad] = useState<StoreLoad | undefined>(undefined);
   // undefined while loading, null when there is no usable store.
   const store: Store | null | undefined = load === undefined ? undefined : load.kind === "store" ? load.store : null;
   const [plan, setPlan] = useState<SeriesPlan | null>(saved.plan);
-  const [notice, setNotice] = useState<string | null>(saved.error);
+  // The plan the current one replaced (kept in browser storage), and whether the notice offers it back. A plan
+  // kept from before a reload is offered again, so a reload does not take the way back away.
+  const [previous, setPrevious] = useState<SeriesPlan | null>(savedPrevious);
+  const [offerBack, setOfferBack] = useState(savedPrevious !== null && saved.plan !== null);
+  const [notice, setNotice] = useState<string | null>(
+    [saved.error, savedPrevious && saved.plan ? keptNotice(savedPrevious) : null].filter(Boolean).join(" ") || null);
   const [setupOpen, setSetupOpen] = useState(false);
   const [replayOpen, setReplayOpen] = useState(false);
   const [queue, setQueue] = useState<PlayedGame[]>([]);
@@ -58,13 +65,32 @@ export function App() {
     return store?.teams[t] ?? t;
   };
 
+  /** Make `next` the plan. A replaced plan that holds work is kept as the previous plan and the notice says so,
+   * after `lead` (e.g. "Imported plan.json."); one without work changes nothing from before. */
+  const replacePlan = (next: SeriesPlan, nextQueue: PlayedGame[], lead: string | null) => {
+    const kept = plan && holdsWork(plan) ? plan : null;
+    if (kept) { savePrevious(kept); setPrevious(kept); }
+    setPlan(next);
+    setQueue(nextQueue);
+    setOfferBack(kept !== null);
+    setNotice([lead, kept ? replacedNotice(kept) : null].filter(Boolean).join(" ") || null);
+  };
+  /** Swap the plan and the previous plan; pressing it twice returns to where you were. */
+  const bringBack = () => {
+    if (!previous || !plan) return;
+    savePrevious(plan);
+    setPrevious(plan);
+    setPlan(previous);
+    setQueue(previous.replayOf && store ? seriesFromStore(store, previous.replayOf, teamKey(previous.us)).queue : []);
+    setOfferBack(true);
+    setNotice(backNotice(previous));
+  };
+
   const startReplay = (seriesId: string, us: string) => {
     if (!store) return;
     const { plan: p, queue: q } = seriesFromStore(store, seriesId, us);
-    setPlan(p);
-    setQueue(q);
+    replacePlan(p, q, null);
     setReplayOpen(false);
-    setNotice(null);
     setClosed({ popup: "replay", how: "pick" });
   };
   const cancelReplay = () => { setReplayOpen(false); setClosed({ popup: "replay", how: "cancel" }); };
@@ -97,6 +123,7 @@ export function App() {
     if (!plan) return;
     const blob = new Blob([exportPlan(plan)], { type: "application/json" });
     downloadFile(blob, exportFilename(plan.us.name, plan.them.name), browserDownload);
+    setOfferBack(false);
     setNotice(plan.played.some((g) => g.source === "replay")
       ? "Plan exported. Games replayed from GRID data were left out of the file."
       : "Plan exported.");
@@ -105,8 +132,8 @@ export function App() {
   const upload = async (file: File | undefined) => {
     if (!file) return;
     const r = importPlan(await file.text());
-    if (r.plan) { setPlan(r.plan); setQueue([]); setNotice(`Imported ${file.name}.`); }
-    else setNotice(r.error);
+    if (r.plan) replacePlan(r.plan, [], `Imported ${file.name}.`);
+    else { setNotice(r.error); setOfferBack(false); }
   };
 
   const showSetup = setupOpen || !plan;
@@ -137,10 +164,16 @@ export function App() {
       {load?.kind === "damaged" && (
         <p className="notice">The GRID store could not be read ({load.problem}), so scouting and replay are off. Rebuild it with <code>python -m burnlist build</code> and reload.</p>
       )}
-      {notice && <p className="notice" role="status">{notice} <button type="button" className="quiet" onClick={() => setNotice(null)}>Dismiss</button></p>}
+      {notice && (
+        <p className="notice" role="status">
+          {notice}{" "}
+          {offerBack && previous && plan && <button type="button" onClick={bringBack}>Bring it back</button>}{" "}
+          <button type="button" className="quiet" onClick={() => { setNotice(null); setOfferBack(false); }}>Dismiss</button>
+        </p>
+      )}
 
       {showSetup ? (
-        <SeriesSetup store={store ?? null} onStart={(p) => { setPlan(p); setQueue([]); setSetupOpen(false); }}
+        <SeriesSetup store={store ?? null} onStart={(p) => { replacePlan(p, [], null); setSetupOpen(false); }}
           onCancel={plan ? () => setSetupOpen(false) : undefined} />
       ) : plan && (
         <>

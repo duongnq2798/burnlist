@@ -67,3 +67,22 @@ export function replayWindow(
     nextTo: undefined,
   };
 }
+
+type Titled = { us: { name: string }; them: { name: string } };
+const planTitle = (p: Titled) => `the plan for ${p.us.name} vs ${p.them.name}`;
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The notice when an action replaced a plan that held work. */
+export function replacedNotice(p: Titled): string {
+  return `${capital(planTitle(p))} was replaced.`;
+}
+
+/** The notice when "Bring it back" made `p` the plan again. */
+export function backNotice(p: Titled): string {
+  return `${capital(planTitle(p))} is back.`;
+}
+
+/** The notice on loading the page while a replaced plan is kept in browser storage. */
+export function keptNotice(p: Titled): string {
+  return `${capital(planTitle(p))}, replaced earlier, is kept.`;
+}
