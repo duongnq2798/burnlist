@@ -27,8 +27,16 @@ evidence, and never claims usage that did not happen.
   - `637908a`: a game rolled back in a later valid session is dropped.
   - `8801f81`: every skip is one game, counted once. The agent rebuilt the store from the GRID data and updated
     the README numbers: 1684 games kept, 57 skipped (44 in invalid sessions, 8 with 19 draft actions, 5 with 18).
-- **Not recorded here:** the model the agent used, and a screenshot of the session. This repository's `.idea/`
-  holds only the shared run configurations, so the repository itself does not show which IDE window hosted Air.
+- **Where it ran:** the owner sent a screenshot of the session. The Air agent ran in the PyCharm window of the
+  owner's other hackathon project, Sightline (`cloud9-hackathon`), not in a window opened on this repository.
+  It ran inside an existing Air chat whose title begins "Issue 41: game-clustered inte" (the screenshot cuts the
+  title off). Air's footer read "Sautéed for 3m 50s · done 10:55 AM". The commits still landed in this
+  repository's `main`.
+- **The agent's own summary** listed the choices it made unasked (among them a Cancel button, what counts as a
+  changed draft, how skipped lines are counted, and how a corrupt zstd frame is handled). It ended with a
+  "Not checked" note: it had not tried the draft overlay in a browser.
+- **Not recorded here:** the model the agent used. The screenshot is not committed, because the window also
+  shows Sightline's files.
 - **Review outside the IDE**, by Claude Code in the Claude desktop app:
   - It read each diff.
   - It ran the checks: pytest 44 passed (28 before), vitest 85 passed (69 before), `npm run build` passed,
