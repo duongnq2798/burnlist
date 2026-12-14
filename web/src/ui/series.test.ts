@@ -123,6 +123,10 @@ describe("seriesFromStore", () => {
     expect(queue[1]!.source).toBe("replay");
   });
 
+  it("records which series is replayed, for the scouting window", () => {
+    expect(seriesFromStore(store, "S-1", A).plan.replayOf).toBe("S-1");
+  });
+
   it("puts each game's side and first drafter in that game's column when game numbers have gaps", () => {
     const gapped = { ...store, games: store.games.filter((g) => g.id !== "G-1") };
     const { plan, queue } = seriesFromStore(gapped, "S-1", A);

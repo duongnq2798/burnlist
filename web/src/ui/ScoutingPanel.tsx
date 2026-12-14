@@ -6,9 +6,9 @@ import { unavailable } from "../rules/engine";
 import type { SeriesPlan } from "../plan/model";
 import {
   banPriority, fearlessDepth, filterGames, firstPicks, latePicks, latestLineup, playerPool, remainingPool,
-  type ChampionRate, type Window,
+  windowBeforeSeries, type ChampionRate, type Window,
 } from "../stats/scouting";
-import { formatRate, formatShare, poolDetail, teamNote } from "./format";
+import { formatDay, formatRate, formatShare, poolDetail, teamNote } from "./format";
 
 interface Props {
   store: Store;
@@ -69,10 +69,15 @@ function RateList({ title, rows, verb, empty }: { title: string; rows: ChampionR
 
 export function ScoutingPanel({ store, plan, onLineup }: Props) {
   const [who, setWho] = useState<"them" | "us">("them");
+  // A replayed series starts with the window ending the day before it, for both teams: what a coach would have
+  // had before that series. Any other plan starts with no limit.
+  const replay = plan.replayOf ? windowBeforeSeries(store, plan.replayOf) : null;
   // Each team keeps its own window: an event only the opponent played would leave our side empty.
-  const [wins, setWins] = useState<Record<"them" | "us", Window>>({ them: {}, us: {} });
+  const [wins, setWins] = useState<Record<"them" | "us", Window>>(() =>
+    replay ? { them: { to: replay.to }, us: { to: replay.to } } : { them: {}, us: {} });
   const win = wins[who];
   const setWin = (w: Window) => setWins({ ...wins, [who]: w });
+  const setEndForBoth = (to: string | undefined) => setWins({ them: { ...wins.them, to }, us: { ...wins.us, to } });
   const ref = who === "them" ? plan.them : plan.us;
   const team = ref.id;
   if (!team || !store.teams[team]) {
@@ -101,6 +106,23 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
   return (
     <aside className="scout" aria-label="Scouting">
       <Switch who={who} setWho={setWho} plan={plan} />
+      {replay && (
+        <p className="replay-window">
+          {win.to === replay.to ? (
+            <>
+              {teamGames.some((g) => (g.startedAt ?? "").slice(0, 10) <= replay.to && g.startedAt)
+                ? `Games before this series (${formatDay(replay.day)}), as a coach would have had them.`
+                : `No games of ${store.teams[team]} before this series in the data.`}
+              {" "}<button type="button" className="quiet" onClick={() => setEndForBoth(undefined)}>Count every game in the data</button>
+            </>
+          ) : (
+            <>
+              The window does not end before this series ({formatDay(replay.day)}).
+              {" "}<button type="button" className="quiet" onClick={() => setEndForBoth(replay.to)}>Count only games before it</button>
+            </>
+          )}
+        </p>
+      )}
       <details className="window">
         <summary>{games.length} games of {store.teams[team]} in the window</summary>
         <fieldset>

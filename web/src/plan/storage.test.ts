@@ -58,6 +58,24 @@ describe("export and import", () => {
     expect(back.plan!.played.map((g) => g.number)).toEqual([2]);
   });
 
+  it("keeps the replayed series id in browser storage but never in an export", () => {
+    const s = { ...newSeries({ name: "Us" }, { name: "Them" }, rules), replayOf: "S-1" };
+    const storage = memoryStorage();
+    saveLocal(s, storage);
+    expect(loadLocal(storage).plan!.replayOf).toBe("S-1");
+    const file = exportPlan(s);
+    expect(file).not.toContain("replayOf");
+    expect(file).not.toContain("S-1");
+    expect(importPlan(file).plan!.replayOf).toBeUndefined();
+  });
+
+  it("drops a replayed series id from an imported file, so an import keeps the empty window", () => {
+    const s = newSeries({ name: "Us" }, { name: "Them" }, rules);
+    const back = importPlan(JSON.stringify({ ...s, replayOf: "S-1" }));
+    expect(back.error).toBeNull();
+    expect(back.plan!.replayOf).toBeUndefined();
+  });
+
   it("rejects text that is not a plan", () => {
     expect(importPlan("not json")).toEqual({ plan: null, error: expect.stringMatching(/not a Burnlist plan/) });
     expect(importPlan("{}").error).toMatch(/not a Burnlist plan/);

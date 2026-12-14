@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { formatRate, formatShare, gameBreakdown, poolDetail, teamNote } from "./format";
+import { formatDay, formatRate, formatShare, gameBreakdown, poolDetail, teamNote } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -70,5 +70,12 @@ describe("teamNote", () => {
 
   it("falls back to the id for a team without a display name", () => {
     expect(teamNote([{ team: "T-ZULU", games: 4 }], "T-ALPHA", nameOf)).toBe("for T-ZULU 4");
+  });
+});
+
+describe("formatDay", () => {
+  it("writes a YYYY-MM-DD day as day, short month and year", () => {
+    expect(formatDay("2025-01-24")).toBe("24 Jan 2025");
+    expect(formatDay("2030-12-01")).toBe("1 Dec 2030");
   });
 });

@@ -67,6 +67,7 @@ export function seriesFromStore(store: Store, seriesId: string, us: string): { p
     plan.ourSides[g.number - 1] = g.blue === us ? "blue" : "red";
     plan.weDraftFirst[g.number - 1] = g.firstDrafter === us;
   }
+  plan.replayOf = seriesId;
   plan.opponentLineup = first ? (first.rosters[them] ?? []).map((e) => e.player) : latestLineup(store, them);
   return { plan, queue: inSeries.map(playedFromStore) };
 }

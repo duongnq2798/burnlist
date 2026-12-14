@@ -74,7 +74,8 @@ Interpreter → Add Interpreter → Existing).
 ## A 60-second tour
 
 1. **Replay a real series**, type a team (for example Cloud9), choose a series and the side to see it from.
-2. The scouting panel shows the opponent's bans and first picks with counts and intervals, and each player's pool.
+2. The scouting panel shows the opponent's bans and first picks with counts and intervals, and each player's pool,
+   counted from the games played before that series (one button counts every game in the data).
 3. Press **Show the real game 1**, then 2 and 3: the burned list grows, the pools strike out what is gone, and the
    count of champions still free goes down.
 4. In a later game's plan, put the same champion as a main pick in two games: the conflict appears at once.

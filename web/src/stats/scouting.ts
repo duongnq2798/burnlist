@@ -134,3 +134,18 @@ export function latestLineup(store: Store, team: string): string[] {
   const last = games[games.length - 1];
   return last ? last.rosters[team]!.map((e) => e.player) : [];
 }
+
+/** The scouting window for a replayed series: `day` is the day (UTC, as filterGames reads it) of the series'
+ * earliest game start, `to` the day before, so a window ending at `to` holds only games played before the series.
+ * Games without a start time are skipped; when none has one, the series' scheduled start is used. Null when the
+ * store has no such series or no date for it. */
+export function windowBeforeSeries(store: Store, seriesId: string): { day: string; to: string } | null {
+  const series = store.series.find((s) => s.id === seriesId);
+  if (!series) return null;
+  const starts = store.games.filter((g) => g.seriesId === seriesId && g.startedAt).map((g) => g.startedAt!.slice(0, 10)).sort();
+  const day = starts[0] ?? (series.scheduledStart ? series.scheduledStart.slice(0, 10) : null);
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const before = new Date(`${day}T00:00:00Z`);
+  before.setUTCDate(before.getUTCDate() - 1);
+  return { day, to: before.toISOString().slice(0, 10) };
+}

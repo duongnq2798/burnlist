@@ -39,3 +39,11 @@ export function teamNote(teams: { team: string; games: number }[], scouted: stri
   if (teams.every((t) => t.team === scouted)) return null;
   return `for ${teams.map((t) => `${nameOf(t.team)} ${t.games}`).join(", ")}`;
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "24 Jan 2025" for the day "2025-01-24". */
+export function formatDay(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return `${d} ${MONTHS[m! - 1]} ${y}`;
+}

@@ -20,6 +20,9 @@ export interface SeriesPlan {
   played: PlayedGame[];
   /** Opposing players whose pools the scouting panel shows: store player ids, or names typed for players the store does not know. */
   opponentLineup: string[];
+  /** The store series this plan replays, so the scouting window can end before it. Kept in browser storage,
+   *  never exported or imported: a plan file holds only the user's own plans and games. */
+  replayOf?: string;
 }
 
 export function emptyGamePlan(gameNumber: number): GamePlan {

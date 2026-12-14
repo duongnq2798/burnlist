@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { unavailable } from "../rules/engine";
 import { A, B, C, fixtureStore as store } from "./fixture";
-import { banPriority, fearlessDepth, filterGames, firstPicks, latePicks, latestLineup, playerPool, remainingPool } from "./scouting";
+import type { Store } from "../data/store";
+import { banPriority, fearlessDepth, filterGames, firstPicks, latePicks, latestLineup, playerPool, remainingPool, windowBeforeSeries } from "./scouting";
 
 const all = store.games;
 
@@ -96,5 +97,44 @@ describe("latestLineup", () => {
   it("is the five players of the team's most recent game", () => {
     expect(latestLineup(store, A)).toEqual(["P-A6", "P-A2", "P-A3", "P-A4", "P-A5"]);
     expect(latestLineup(store, "T-NOBODY")).toEqual([]);
+  });
+});
+
+describe("windowBeforeSeries", () => {
+  const ofTeam = (s: Store, team: string, to: string) => filterGames(s, { to }).filter((g) => g.blue === team || g.red === team);
+
+  it("ends the day before the series, so only the team's earlier games count", () => {
+    const w = windowBeforeSeries(store, "S-2");
+    expect(w).toEqual({ day: "2030-01-08", to: "2030-01-07" });
+    expect(ofTeam(store, A, w!.to).map((g) => g.id)).toEqual(["G-1", "G-2", "G-3"]);
+    expect(ofTeam(store, C, w!.to)).toEqual([]);
+  });
+
+  it("leaves no games for the first series of the store", () => {
+    const w = windowBeforeSeries(store, "S-1");
+    expect(w).toEqual({ day: "2030-01-01", to: "2029-12-31" });
+    expect(ofTeam(store, A, w!.to)).toEqual([]);
+  });
+
+  it("takes the earliest day when the series' games start on different days", () => {
+    const s: Store = { ...store, games: store.games.map((g) => (g.id === "G-3" ? { ...g, startedAt: "2029-12-30T23:30:00Z" } : g)) };
+    expect(windowBeforeSeries(s, "S-1")).toEqual({ day: "2029-12-30", to: "2029-12-29" });
+  });
+
+  it("skips a game with no start time, and falls back on the scheduled start when none has one", () => {
+    const one: Store = { ...store, games: store.games.map((g) => (g.id === "G-1" ? { ...g, startedAt: null } : g)) };
+    expect(windowBeforeSeries(one, "S-1")).toEqual({ day: "2030-01-01", to: "2029-12-31" });
+    const none: Store = {
+      ...store,
+      series: store.series.map((x) => (x.id === "S-3" ? { ...x, scheduledStart: "2030-03-01T09:00:00Z" } : x)),
+      games: store.games.map((g) => (g.seriesId === "S-3" ? { ...g, startedAt: null } : g)),
+    };
+    expect(windowBeforeSeries(none, "S-3")).toEqual({ day: "2030-03-01", to: "2030-02-28" });
+    const nothing: Store = { ...none, series: none.series.map((x) => (x.id === "S-3" ? { ...x, scheduledStart: "" } : x)) };
+    expect(windowBeforeSeries(nothing, "S-3")).toBeNull();
+  });
+
+  it("is null for a series the store does not have", () => {
+    expect(windowBeforeSeries(store, "S-404")).toBeNull();
   });
 });

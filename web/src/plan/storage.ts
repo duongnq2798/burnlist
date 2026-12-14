@@ -35,6 +35,7 @@ export function isSeriesPlan(x: unknown): x is SeriesPlan {
   if (!perGame(p.ourSides, (v) => v === "blue" || v === "red")) return false;
   if (!perGame(p.weDraftFirst, (v) => typeof v === "boolean")) return false;
   if (!isStringArray(p.opponentLineup)) return false;
+  if (p.replayOf !== undefined && typeof p.replayOf !== "string") return false;
   if (!Array.isArray(p.games) || p.games.length !== format || !Array.isArray(p.played)) return false;
   const gamesOk = p.games.every((g: unknown) => {
     if (!g || typeof g !== "object") return false;
@@ -70,15 +71,20 @@ export function loadLocal(storage: Storage = localStorage): Result {
 }
 
 /** A plan file to share: the coach's own plans and manually entered games. Replayed games come from GRID
- * data, so they are left out. */
+ * data, so they are left out, and so is the id of the replayed series. */
 export function exportPlan(plan: SeriesPlan): string {
-  return JSON.stringify({ ...plan, played: plan.played.filter((g) => g.source === "manual") }, null, 2);
+  const { replayOf: _, ...own } = plan;
+  return JSON.stringify({ ...own, played: plan.played.filter((g) => g.source === "manual") }, null, 2);
 }
 
 export function importPlan(text: string): Result {
   try {
     const parsed: unknown = JSON.parse(text);
-    if (isSeriesPlan(parsed)) return { plan: parsed, error: null };
+    if (isSeriesPlan(parsed)) {
+      // An imported plan is not a replay here, whatever the file says.
+      const { replayOf: _, ...plan } = parsed;
+      return { plan, error: null };
+    }
   } catch {
     // fall through
   }

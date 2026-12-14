@@ -124,7 +124,8 @@ export function App() {
           <main className={store ? "layout" : "layout solo"}>
             <PlanBoard plan={plan} champions={champions} nameOf={nameOf} onChange={setPlan} onEnterDraft={setEntry}
               nextReplay={nextReplay?.number ?? null} onReplayNext={() => nextReplay && savePlayed(nextReplay)} />
-            {store && <ScoutingPanel store={store} plan={plan} onLineup={(l) => setPlan({ ...plan, opponentLineup: l })} />}
+            {store && <ScoutingPanel key={plan.replayOf ? `replay ${plan.replayOf} ${teamKey(plan.us)}` : "plan"} store={store} plan={plan}
+              onLineup={(l) => setPlan({ ...plan, opponentLineup: l })} />}
           </main>
         </>
       )}
