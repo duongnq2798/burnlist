@@ -1,10 +1,11 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { championKey, searchChampions } from "../data/champions";
 import { pickOrdinal, STANDARD_ORDER, teamAt } from "../rules/draftOrder";
 import { unavailable, validateDraft } from "../rules/engine";
 import type { PlayedGame, RuleSet } from "../rules/types";
 import { fillSlot, focusTarget, isComplete, laterGameWarnings, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack } from "./draftFlow";
 import { trapTab } from "./popupFocus";
+import { comboboxAria, optionId } from "./combobox";
 
 interface Props {
   rules: RuleSet;
@@ -29,6 +30,7 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
   const { actions, noBan, cursor } = entry;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const listId = useId();
   const [confirming, setConfirming] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -118,7 +120,7 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
                 <label htmlFor="draft-search">
                   {slotLabel(cursor)} for <strong>{nameOf(onClock!)}</strong>
                 </label>
-                <input id="draft-search" ref={input} value={query} autoComplete="off"
+                <input id="draft-search" ref={input} value={query} autoComplete="off" {...comboboxAria(listId, hits.length, active)}
                   onChange={(e) => { setQuery(e.target.value); setActive(0); }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") { e.preventDefault(); if (hits[active]) fill(hits[active]!); }
@@ -129,9 +131,9 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
                 {query.trim() !== "" && hits.length === 0 && (
                   <p className="muted">No free champion matches “{query}”. It may be burned or already in this draft.</p>
                 )}
-                <ul className="suggestions static" role="listbox" aria-label="Matching champions" hidden={hits.length === 0}>
+                <ul className="suggestions static" id={listId} role="listbox" aria-label="Matching champions" hidden={hits.length === 0}>
                   {hits.map((c, i) => (
-                    <li key={c} role="option" aria-selected={i === active} className={i === active ? "active" : undefined}
+                    <li key={c} id={optionId(listId, i)} role="option" aria-selected={i === active} className={i === active ? "active" : undefined}
                         onMouseDown={(e) => { e.preventDefault(); fill(c); }}>{c}</li>
                   ))}
                 </ul>

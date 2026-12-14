@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { championKey } from "../data/champions";
 import type { Burn } from "../rules/types";
+import { comboboxAria, optionId } from "./combobox";
 import { planSuggestions } from "./suggest";
 
 interface Props {
@@ -45,9 +46,8 @@ export function ChampionPicker({ value, onChange, champions, exclude, burned, pl
         aria-label={label}
         placeholder={placeholder}
         value={query}
-        role="combobox"
-        aria-expanded={hits.length > 0}
-        aria-controls={listId}
+        autoComplete="off"
+        {...comboboxAria(listId, hits.length, active)}
         onChange={(e) => { setQuery(e.target.value); setActive(0); }}
         onKeyDown={(e) => {
           if (e.key === "Enter") { e.preventDefault(); choose(hits[active]?.champion); }
@@ -57,17 +57,15 @@ export function ChampionPicker({ value, onChange, champions, exclude, burned, pl
         }}
         onBlur={() => { setQuery(""); setActive(0); }}
       />
-      {hits.length > 0 && (
-        <ul className="suggestions" id={listId} role="listbox">
+      <ul className="suggestions" id={listId} role="listbox" aria-label={`Suggestions for ${label}`} hidden={hits.length === 0}>
           {hits.map(({ champion, note }, i) => (
-            <li key={champion} role="option" aria-selected={i === active}
+            <li key={champion} id={optionId(listId, i)} role="option" aria-selected={i === active}
                 className={[i === active ? "active" : "", note ? "burned" : ""].join(" ").trim() || undefined}
                 onMouseDown={(e) => { e.preventDefault(); choose(champion); }}>
               {note ? <><s>{champion}</s> <span className="burn-note">{note}</span></> : champion}
             </li>
           ))}
-        </ul>
-      )}
+      </ul>
     </span>
   );
 }
