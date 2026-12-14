@@ -3,7 +3,7 @@
 **Status (2026-12-15): eighteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14"), `21fd5ad`, `3d01de1` (prompt "Air 15"), `184b872`, `a10c988` (prompt "Air 16"), `a5fc84a`, `b4c1147` (prompt "Air 17") and `8be7530`, `2ed83a4` (prompt "Air 18") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14"), `21fd5ad`, `3d01de1` (prompt "Air 15"), `184b872`, `a10c988` (prompt "Air 16"), `a5fc84a`, `b4c1147` (prompt "Air 17") and `8be7530`, `2ed83a4`, `4a8da13` (prompt "Air 18") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -894,3 +894,7 @@ Review by Claude Code, outside the IDE, on the working tree with that uncommitte
 - One wording point for a later prompt: after one of two cleared games is brought back, the button left for the
   other reads "Undo" next to "Game 2's draft is back.", which can read as undoing that restore.
 - The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+- Asked by the owner, the agent then committed that fix as a third commit, `4a8da13` at 02:42 ("Put a space
+  between the "Bring back game N" buttons"), with the Air line and no history rewrite. It changes only
+  `web/src/App.tsx`, the same 5 added and 2 removed lines reviewed above. After it, `python -m pytest`: 49 passed;
+  `npm test`: 258 passed in 20 files; `npm run build`: OK; `python -m burnlist check`: OK; the tree was clean.
