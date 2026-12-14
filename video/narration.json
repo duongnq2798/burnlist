@@ -1,0 +1,49 @@
+{
+  "voice": "Eric - Smooth, Trustworthy (cjVigY5qzO86Huf0OWal)",
+  "model": "eleven_v3",
+  "note": "The script of docs/DEMO_SCRIPT.md. Every number was read from the running app on 2026-12-15 (store built 2026-12-14). 'say' is the text sent to the voice where a written form would be read wrongly; captions use 'text'.",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "Fearless Draft changed how a series is planned. A champion picked in game one is gone for the rest of the series. So a Bo5 is one plan, not five drafts, with only minutes between games.",
+      "say": "Fearless Draft changed how a series is planned. A champion picked in game one is gone for the rest of the series. So a best-of-five is one plan, not five drafts, with only minutes between games."
+    },
+    {
+      "id": "intro",
+      "text": "This is Burnlist, a draft board for the whole series. Let's replay a real one from official GRID data: Cloud9 Kia against LYON, in the LCS, on the third of October 2026.",
+      "say": "This is Burnlist, a draft board for the whole series. Let's replay a real one from official GRID data: Cloud Nine Kia against Lyon, in the L C S, on the third of October 2026."
+    },
+    {
+      "id": "scout",
+      "text": "First, scouting. Burnlist counts only the games played before that day, as a coach would have had them: 89 games of LYON. Drafting second, they banned Varus in 15 of 48. Their most common first pick is Varus too, 8 of 41. Every rate shows its count and a 95% interval, and small samples are labelled.",
+      "say": "First, scouting. Burnlist counts only the games played before that day, as a coach would have had them: 89 games of Lyon. Drafting second, they banned Varus in 15 of 48. Their most common first pick is Varus too, 8 of 41. Every rate shows its count and a 95 percent interval, and small samples are labelled."
+    },
+    {
+      "id": "burn",
+      "text": "Now the series itself. Game one, game two, game three. The burned list grows, and every LYON player's pool shrinks with it. The two champions Berserker has played most, Lucian and Yunara, are gone. 16 of 22 are still free.",
+      "say": "Now the series itself. Game one, game two, game three. The burned list grows, and every Lyon player's pool shrinks with it. The two champions Berserker has played most, Lucian and Yunara, are gone. 16 of 22 are still free."
+    },
+    {
+      "id": "plan",
+      "text": "Planning game four, I put Ezreal in the bot lane. The board flags it at once: Ezreal was picked by Cloud9 Kia in game one. Plan Azir for mid in both game four and game five, and it warns you that Azir can only be played once.",
+      "say": "Planning game four, I put Ezreal in the bot lane. The board flags it at once: Ezreal was picked by Cloud Nine Kia in game one. Plan Azir for mid in both game four and game five, and it warns you that Azir can only be played once."
+    },
+    {
+      "id": "entry",
+      "text": "When game four has been played, our plan stays under the real draft, so the staff can compare. Between games, the analyst types the next draft: twenty slots in draft order, type a name, press Enter. Burned champions are not offered, and the board says why: 40 are already burned."
+    },
+    {
+      "id": "rules",
+      "text": "The rules are modular: hard Fearless, soft Fearless, standard draft, and an option that clears the list for the last possible game. One rules engine drives the board, the search and every warning. And a plan exports as a file for the rest of the staff."
+    },
+    {
+      "id": "built",
+      "text": "I built Burnlist in PyCharm. In the JetBrains Air app, the Claude Agent made every change after version one: 18 sessions and 42 commits, each one reviewed outside the IDE, with every test run again.",
+      "say": "I built Burnlist in PyCharm. In the JetBrains Air app, the Claude Agent made every change after version one: 18 sessions and 42 commits, each one reviewed outside the I D E, with every test run again."
+    },
+    {
+      "id": "outro",
+      "text": "Burnlist. Plan the whole series, not just the next game."
+    }
+  ]
+}

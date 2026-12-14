@@ -24,3 +24,9 @@ web/dist/
 # JetBrains: only the shared run configurations are tracked
 .idea/*
 !.idea/runConfigurations/
+
+# Demo video: captures show GRID-derived numbers; audio and renders are large
+video/node_modules/
+video/public/captures/
+video/public/audio/
+video/out/

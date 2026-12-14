@@ -11,6 +11,7 @@ to the agent in JetBrains Air is kept word for word in [docs/air/PROMPTS.md](doc
 | Claude Code (Claude Opus model) in the Claude desktop app | The design, the v1 plan and its implementation (everything up to commit `3e66665`), the README, each Air prompt, the review of every Air session, browser testing, this file |
 | Claude Agent in JetBrains Air, inside PyCharm | 18 sessions, 42 commits: every change to the app after v1. Each of these commit messages carries the line "Made with Claude Agent in JetBrains Air (PyCharm)." |
 | PyCharm | The project interpreter and the four shared run configurations (`Burnlist: build`, `serve`, `tests`, `check`), each started from the toolbar and logged |
+| ElevenLabs (voice Eric, model eleven_v3; Eleven Music) and Remotion | The demo video only: the voice-over read from `video/narration.json`, its speech-to-text check, the music bed, and the render. Claude Code wrote the `video/` pipeline; Playwright captured the real app |
 
 Claude's "Help improve Claude" setting (use of chats for model training) was off, as the GRID data licence asks for
 AI tools.
