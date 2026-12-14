@@ -3,11 +3,11 @@ import { championList } from "./data/champions";
 import { loadStore, type Store, type StoreLoad } from "./data/store";
 import { browserDownload, downloadFile, exportFilename } from "./plan/download";
 import { holdsWork, teamKey, type SeriesPlan } from "./plan/model";
-import { exportPlan, importPlan, loadLocal, loadPrevious, saveLocal, savePrevious } from "./plan/storage";
+import { clearPrevious, exportPlan, importPlan, loadLocal, loadPrevious, saveLocal, savePrevious } from "./plan/storage";
 import type { PlayedGame } from "./rules/types";
 import { BurnStrip } from "./ui/BurnStrip";
 import { DraftEntry } from "./ui/DraftEntry";
-import { backNotice, keptNotice, replacedNotice } from "./ui/format";
+import { backNotice, keptNotice, noticeCloseButton, replacedNotice } from "./ui/format";
 import { returnFocus, type PopupClose } from "./ui/popupFocus";
 import { PlanBoard } from "./ui/PlanBoard";
 import { ReplayPicker } from "./ui/ReplayPicker";
@@ -35,6 +35,7 @@ export function App() {
   const [entry, setEntry] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const replayButton = useRef<HTMLButtonElement>(null);
+  const topActions = useRef<HTMLElement>(null);
   // The control that opened the current pop-up, and how the last pop-up closed: focus goes back after the render.
   const opener = useRef<HTMLElement | null>(null);
   const [closed, setClosed] = useState<PopupClose | null>(null);
@@ -137,6 +138,16 @@ export function App() {
   };
 
   const showSetup = setupOpen || !plan;
+  const offersBack = offerBack && previous !== null && plan !== null;
+  const closeButton = noticeCloseButton(offersBack);
+  /** Hide the notice; "Forget it" also lets the kept plan go, from storage too. The current plan stays. Focus goes
+   * to the header's first button, so it does not fall to the page body with the notice. */
+  const closeNotice = () => {
+    if (closeButton.forgetsKeptPlan) { clearPrevious(); setPrevious(null); }
+    setNotice(null);
+    setOfferBack(false);
+    topActions.current?.querySelector<HTMLElement>("button")?.focus();
+  };
 
   return (
     <div className="app">
@@ -148,7 +159,7 @@ export function App() {
             <span className="muted"> Bo{plan.rules.format}, {plan.rules.fearless === "off" ? "standard draft" : `${plan.rules.fearless} Fearless`}</span>
           </p>
         )}
-        <nav className="top-actions" aria-label="Series">
+        <nav className="top-actions" aria-label="Series" ref={topActions}>
           {store && <button type="button" ref={replayButton} onClick={openReplay}>Replay a real series</button>}
           {plan && <button type="button" onClick={download}>Export plan</button>}
           <button type="button" onClick={() => fileInput.current?.click()}>Import plan</button>
@@ -167,8 +178,8 @@ export function App() {
       {notice && (
         <p className="notice" role="status">
           {notice}{" "}
-          {offerBack && previous && plan && <button type="button" onClick={bringBack}>Bring it back</button>}{" "}
-          <button type="button" className="quiet" onClick={() => { setNotice(null); setOfferBack(false); }}>Dismiss</button>
+          {offersBack && <button type="button" onClick={bringBack}>Bring it back</button>}{" "}
+          <button type="button" className="quiet" onClick={closeNotice}>{closeButton.label}</button>
         </p>
       )}
 

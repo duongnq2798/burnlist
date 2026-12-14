@@ -86,3 +86,9 @@ export function backNotice(p: Titled): string {
 export function keptNotice(p: Titled): string {
   return `${capital(planTitle(p))}, replaced earlier, is kept.`;
 }
+
+/** The notice's closing button: "Forget it" when the notice offers "Bring it back" (pressing it lets the kept plan
+ * go, from browser storage too), "Dismiss" otherwise (it only hides the notice). */
+export function noticeCloseButton(offersBack: boolean): { label: "Forget it" | "Dismiss"; forgetsKeptPlan: boolean } {
+  return offersBack ? { label: "Forget it", forgetsKeptPlan: true } : { label: "Dismiss", forgetsKeptPlan: false };
+}

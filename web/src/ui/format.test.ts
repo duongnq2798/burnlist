@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rate } from "../stats/wilson";
-import { backNotice, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, poolDetail, replacedNotice, replayWindow, teamNote } from "./format";
+import { backNotice, formatDay, formatRate, formatShare, gameBreakdown, keptNotice, noticeCloseButton, poolDetail, replacedNotice, replayWindow, teamNote } from "./format";
 
 describe("formatRate", () => {
   it("states count, total, share and interval, and labels small samples", () => {
@@ -113,5 +113,15 @@ describe("plan replacement notices", () => {
     expect(replacedNotice(plan)).toBe("The plan for Alpha Test vs Bravo Test was replaced.");
     expect(backNotice(plan)).toBe("The plan for Alpha Test vs Bravo Test is back.");
     expect(keptNotice(plan)).toBe("The plan for Alpha Test vs Bravo Test, replaced earlier, is kept.");
+  });
+});
+
+describe("noticeCloseButton", () => {
+  it("is Forget it, and lets the kept plan go, when the notice offers Bring it back", () => {
+    expect(noticeCloseButton(true)).toEqual({ label: "Forget it", forgetsKeptPlan: true });
+  });
+
+  it("is Dismiss, and changes nothing in storage, for any other notice", () => {
+    expect(noticeCloseButton(false)).toEqual({ label: "Dismiss", forgetsKeptPlan: false });
   });
 });
