@@ -1,9 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-14): twelve Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-14): thirteen Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
 `9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
-"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11") and `b79564e`, `644ff32` (prompt "Air 12") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+"Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12") and `6281bb7`, `eb40137` (prompt "Air 13") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -588,3 +588,41 @@ Review by Claude Code, outside the IDE:
 - Claude Code wrote the thirteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 13"):
   a fresh scouting window whenever the plan's teams change, and the ARIA combobox pattern for both search boxes
   from one tested pure function.
+
+### 2026-12-14: thirteenth Air session (prompt "Air 13")
+
+- Two commits, 23:53 and 23:54, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `6281bb7`: the scouting panel's key is `scoutingKey` in `web/src/ui/scoutWindow.ts` (the replayed series and
+    both team keys), so each side's window starts fresh when either team changes, however the plan was replaced.
+    A chosen event or patch the team never played is kept as a ticked box marked "(no games of <team>)"
+    (`windowChoices`), so it can be unticked instead of silently emptying the panel.
+  - `eb40137`: both champion search inputs take their attributes from `comboboxAria` in `web/src/ui/combobox.ts`
+    (`role="combobox"`, `aria-autocomplete="list"`, `aria-controls`, `aria-expanded` only while suggestions show,
+    `aria-activedescendant` naming the marked option); every option gets an id from `optionId`. The board's
+    listbox is now always rendered and hidden while empty, and got an `aria-label`.
+- The agent's own summary was read in the PyCharm window
+  ([screenshot](jetbrains/2026-12-14-air-13-summary-end.jpg); the start was scrolled out of view and is not
+  recorded here). It lists its decisions: the window key, showing rather than dropping foreign values, the
+  always-rendered listbox, the extra `aria-label` and `autoComplete="off"`, and no README change. It says it did
+  not test a mouse pick in the draft pop-up.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 217 passed in 16 files (204 in 14 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770 at 1366x768:
+  - in the board's "Add game 3 ban" box, typing "ah" and pressing ArrowDown twice gave `role="combobox"`,
+    `aria-autocomplete="list"`, `aria-expanded="true"` and `aria-activedescendant` naming the option "Nilah", the
+    only option with `aria-selected="true"`; option ids on the page were unique. Escape emptied the box, set
+    `aria-expanded="false"`, removed `aria-activedescendant` and hid the list; no empty list showed anywhere;
+  - picking a suggestion with the mouse still added it as a ban;
+  - in the game 3 draft pop-up, typing "an" and pressing ArrowDown twice gave the same attributes on
+    `draft-search`, with `aria-controls` naming the "Matching champions" listbox and `aria-activedescendant`
+    naming "Akshan", the marked option. Enter filled ban 1 with Akshan and moved on to ban 2 with the list closed;
+    Backspace on the empty box went back to ban 1; Escape closed the pop-up and focus went back to
+    "Enter game 3 draft";
+  - with T1 vs G2 Esports, ticking "LEC - Winter 2025" gave "20 games of G2 Esports in the window"; importing a
+    plan file for T1 vs Gen.G Esports then gave "115 games of Gen.G Esports in the window", no event or patch box
+    ticked, and filled lists and player pools. The "(no games of ...)" box itself was not seen, because the new key
+    no longer carries a window across teams; it is covered by the vitest tests only.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
