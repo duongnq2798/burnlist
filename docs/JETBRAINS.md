@@ -1,7 +1,7 @@
 # JetBrains usage
 
-**Status (2026-12-14): one Air session so far.** The four commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81`
-were made by the Claude Agent in JetBrains Air from the prompt "Air 1". Everything up to commit `3e66665`, and
+**Status (2026-12-14): two Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+"Air 1") and `6ed04ce` (prompt "Air 2") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and
 the prompt itself, was written by Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -44,4 +44,24 @@ evidence, and never claims usage that did not happen.
 ### 2026-12-14: prompt "Air 2" written
 
 - Claude Code wrote the second prompt, for the focus gap found in the review above, and saved it word for word
-  in [air/PROMPTS.md](air/PROMPTS.md) ("Air 2"). Air has not run it yet.
+  in [air/PROMPTS.md](air/PROMPTS.md) ("Air 2").
+
+### 2026-12-14: second Air session (prompt "Air 2")
+
+- **Where it ran:** the owner opened `E:\1Hackathon2026\burnlist` in PyCharm, with the `Burnlist: build` run
+  configuration and the `main` branch shown, and pasted "Air 2" into the Claude Agent in Air.
+- **Commit made by the agent in Air:** `6ed04ce` at 11:16 (UTC+7), "Return keyboard focus after the discard
+  question closes". It adds a pure `focusTarget` in `web/src/ui/draftFlow.ts` with four tests and one focus
+  effect in `DraftEntry.tsx`. The message ends with "Made with Claude Agent in JetBrains Air (PyCharm).".
+- **Screenshot** of the agent's summary in the Air tab of PyCharm, taken by the owner:
+  [jetbrains/2026-12-14-air-2-summary.png](jetbrains/2026-12-14-air-2-summary.png). It shows the checks the agent
+  ran (pytest 44, npm test 89, build, check), that the four new tests failed before the change, and the choices it
+  made unasked. It also shows that the owner's Claude Code hooks failed in Air's shell with
+  "python3: command not found", so those hooks did not run during this session.
+- **Review outside the IDE**, by Claude Code in the Claude desktop app:
+  - It read the diff.
+  - It ran the checks: pytest 44 passed, vitest 89 passed, `npm run build` passed, `python -m burnlist check`
+    passed.
+  - In the browser, focus returned to the search box after the question closed, both by Escape and by clicking
+    "Keep editing". Typing went straight back into the box, and Discard still closed the overlay. No new console
+    errors.
