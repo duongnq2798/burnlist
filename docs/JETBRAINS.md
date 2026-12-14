@@ -522,3 +522,19 @@ Review by Claude Code, outside the IDE:
   - Export (the download caught by a script in the page) showed "Plan exported." with a single "Dismiss", which put
     focus on "Replay a real series".
 - The browser's saved plan was put back afterwards, with no previous-plan key left.
+
+### 2026-12-14: prompt "Air 12" written
+
+- Claude Code walked the plan board and the series form in the browser, with the real store on port 8770 at
+  1366x768, and found two problems:
+  - on the saved test plan, Enter on "Clear game" under game 2 (20 actions entered by hand) removed the game from
+    the plan and from browser storage with no notice and no undo, and focus fell to the page body;
+  - in "New series", ticking "Clear the burned list for the last possible game" and then choosing "Standard draft"
+    left the box ticked but disabled, saved `resetOnFinalGame: true`, and the burned strip read "Standard draft:
+    nothing is burned. The list is cleared for game 3."; ticking it and then choosing Bo1 gave "Picked champions
+    are burned for both teams. The list is cleared for game 1." The engine itself only clears the list when the
+    format is above 1 and Fearless is on.
+- The browser's saved plan was put back afterwards, with no previous-plan key left.
+- Claude Code wrote the twelfth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 12"):
+  an "Undo" for "Clear game" with focus on the game's heading, and the reset box saved as false while disabled,
+  with the strip's sentence from one pure function that uses the engine's condition.

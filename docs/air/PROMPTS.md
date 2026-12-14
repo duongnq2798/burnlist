@@ -774,3 +774,68 @@ reads. If you cannot open a browser, say so instead of claiming it.
 Then give me a short summary: the commit, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 12: undo for Clear game, and the final-game reset box (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 11 commit (329207e) was reviewed outside the IDE and passed:
+pytest 49, vitest 194, the build and python -m burnlist check. In the browser, on the real store at 1366x768,
+by keyboard: the replaced-plan notice showed "Bring it back" and "Forget it"; "Forget it" put focus on "Replay a
+real series" and removed burnlist.series.previous.v1; after a reload no notice came back; the export notice kept
+a single "Dismiss".
+
+A walk of the plan board and the series form found two problems. Fix them in two commits, one per problem. Work
+test-first: write the test that reproduces each problem, run it and watch it fail, then make it pass. The rules
+in AGENTS.md apply: synthetic data only in tests, never commit GRID data or anything derived from it, never claim
+a test or result that did not happen.
+
+Commit rules:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- Each commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+1. "Clear game" deletes an entered draft at once, with no way back (web/src/ui/PlanBoard.tsx, web/src/App.tsx).
+   Found: on the saved test plan, Enter on "Clear game" under game 2 (a draft of 20 actions entered by hand)
+   removed the game from the plan and from browser storage. No notice was shown, nothing could undo it, and focus
+   fell to the page body because the button was gone.
+   - After "Clear game", the notice says which game was cleared (for example "Game 2's draft was cleared.") and
+     offers "Undo", which puts that exact played game back. Keep the cleared game in the app's state only; it
+     does not need to survive a reload.
+   - Focus goes to that game's heading (it already has tabIndex -1 and data-game-heading), both after "Clear
+     game" and after "Undo"; never to the page body.
+   - The notice shows one message at a time. Decide what happens when this notice replaces a notice that offered
+     "Bring it back", and what "Undo" does if the user has entered a new draft for that game in the meantime;
+     say what you chose and why. The kept previous plan in browser storage must not be lost by this.
+   - Put the logic that can be tested (what the notice says, putting the game back) in pure functions and test
+     them in vitest.
+
+2. The "Clear the burned list for the last possible game" box stays ticked when it is disabled, and the burned
+   strip then says something false (web/src/ui/SeriesSetup.tsx, web/src/ui/BurnStrip.tsx).
+   Found: in "New series", ticking the box with Bo3 and hard Fearless, then choosing "Standard draft", leaves the
+   box ticked but disabled; the plan is saved with resetOnFinalGame true, and the strip reads "Standard draft:
+   nothing is burned. The list is cleared for game 3." Ticking it and then choosing Bo1 gives "Picked champions
+   are burned for both teams. The list is cleared for game 1." The draft rules themselves are right: the engine
+   only clears the list when the format is above 1 and Fearless is on.
+   - The form shows the box unticked while it is disabled, and a new plan is saved with resetOnFinalGame false
+     whenever the box is disabled. Choosing Bo3 or Bo5 with Fearless on again may show the user's earlier choice;
+     say what you chose.
+   - The strip's sentence comes from one pure function that uses the same condition as the engine, so a plan
+     imported or stored with the odd combination still reads true. Test it in vitest for Bo1, Bo3 and Bo5 with
+     hard, soft and off.
+
+After the commits, open the app in a browser with the real store (python -m burnlist serve) at 1366x768. Before
+you start, copy the browser's saved plan (burnlist.series.v1) and put it back afterwards, exactly as you found
+it, and leave no burnlist.series.previous.v1 key behind. Your browser's saved plan may hold no game entered by
+hand; if so, enter a game draft by keyboard first. Then by keyboard: press "Clear game" on an entered game and say
+what the notice reads and where focus goes; press "Undo" and say whether the game is back as it was and where
+focus goes. Then in "New series" repeat both cases from problem 2 and say what the box and the strip read. If you
+cannot open a browser, say so instead of claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```
