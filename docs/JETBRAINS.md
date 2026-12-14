@@ -726,3 +726,21 @@ Review by Claude Code, outside the IDE:
     last day G2 Esports played in the store, gave "5 games of G2 Esports in the window", the number of its games
     on that day; From 2026-01-01 to 2026-06-01 gave 51 games.
 - The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+
+### 2026-12-15: prompt "Air 16" written
+
+- Claude Code walked a standard-draft series, the board on a phone-width window and a Bo5 series in the browser,
+  with the real store on port 8770. It found two problems:
+  - in "Alpha Std vs Bravo Std" (Bo3, standard draft) the strip says "Standard draft: nothing is burned." but is
+    labelled "Burned champions", its empty rows read "nothing burned yet", and after game 1 the picks sit in `<s>`
+    elements (not struck on screen); the draft pop-up's no-match line says "It may be burned", and the scouting
+    pool note always speaks of champions struck through as burned;
+  - in T1 vs G2 Esports, Bo5, at 1366x768 the board is 939 px wide with five 272 px columns (scrollWidth 1408):
+    game 4 is cut, game 5 is hidden, and the board's sideways scrollbar is at y=887, below the window.
+- Also seen, not put in the prompt: at 375x812 the board, the strip and the draft pop-up fit the width with no
+  sideways scrolling; the store's latest G2 Esports lineup (five games on 2026-06-07) includes a player named
+  "LECTest1" in the data, which the app shows as it is.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+- Claude Code wrote the sixteenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 16"):
+  say what is true under standard draft, and make a Bo5 board's five games visible at laptop width.
+
