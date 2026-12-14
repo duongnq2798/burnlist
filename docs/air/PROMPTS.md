@@ -721,3 +721,56 @@ claiming it.
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 11: forgetting a replaced plan (written 2026-12-14)
+
+```
+Read AGENTS.md and README.md first. Your Air 10 commits (b86a091 and 1a50fe2) were reviewed outside the IDE
+and passed: pytest 49, vitest 192, the build and python -m burnlist check. In the browser, on the real store
+at 1366x768: replaying T1 vs KT Rolster over the saved test plan showed "The plan for Alpha Test vs Bravo Test
+was replaced." with "Bring it back"; Enter on it brought the plan back byte for byte and kept focus on the
+button; Enter again brought T1 vs KT Rolster back with "Show the real game 1" still offered; an import showed
+"Imported <file>." and the same sentence. The browser's saved plan was put back and the previous-plan key
+removed.
+
+The review confirmed the cost you wrote down for the reload: after Enter on "Dismiss" and a reload, "The plan
+for Alpha Test vs Bravo Test, replaced earlier, is kept." comes back, on every reload, until another replacement.
+clearPrevious is not called anywhere in the app. The owner has decided: dismissing that notice lets the kept plan
+go. One change, one commit. Work test-first where the change has logic: write the test that reproduces it, run
+it and watch it fail, then make it pass. The rules in AGENTS.md apply: synthetic data only in tests, never commit
+GRID data or anything derived from it, never claim a test or result that did not happen.
+
+Commit rules:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- The commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+Dismissing a notice that offers "Bring it back" lets the kept plan go (web/src/App.tsx).
+- When the notice offers "Bring it back", its other button is labelled "Forget it" instead of "Dismiss", so it is
+  plain that pressing it gives up the way back. Pressing it hides the notice, calls clearPrevious, and forgets the
+  kept plan in the app's state too, so a reload shows no notice and "Bring it back" is not offered again.
+- A notice that does not offer "Bring it back" (export, an import error, an import that replaced nothing) keeps
+  its "Dismiss" button and changes nothing in storage, as today.
+- Nothing else is lost by it: the current plan stays as it is.
+- Keyboard: after either button hides the notice, focus must not fall to the page body. Send it to a sensible
+  place (for example the header's first button, or the board) and say where you chose.
+- If the choice between "Forget it" and "Dismiss", or what pressing it does, has logic worth a test, put it in a
+  pure function and test it in vitest; if you find none, say why in your summary.
+- Update the README tour if it mentions this notice.
+
+After the commit, open the app in a browser with the real store (python -m burnlist serve) at 1366x768. Before
+you start, copy the browser's saved plan (burnlist.series.v1) and put it back afterwards, exactly as you found
+it, and leave no burnlist.series.previous.v1 key behind. By keyboard: replay T1 vs KT Rolster (LCK Cup 2025) as
+T1 over the saved plan; say what the notice's two buttons read; reload and say what the notice reads; press
+"Forget it" and say where focus goes; reload and say whether a notice is shown and whether
+burnlist.series.previous.v1 is still in browser storage. Then export the plan and say what the notice's button
+reads. If you cannot open a browser, say so instead of claiming it.
+
+Then give me a short summary: the commit, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```

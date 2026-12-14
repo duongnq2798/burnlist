@@ -481,3 +481,11 @@ Review by Claude Code, outside the IDE:
   Test vs Bravo Test, replaced earlier, is kept." came back, and it comes back on every reload. `clearPrevious` is
   not called anywhere in the app. Left open for the owner to decide.
 - The browser's saved plan was put back afterwards and the previous-plan key removed.
+
+### 2026-12-14: prompt "Air 11" written
+
+- The owner decided the open point of the Air 10 review: dismissing the notice that offers "Bring it back" lets
+  the kept plan go, so the notice does not come back on every reload. Claude Code wrote the eleventh prompt and
+  saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 11"). It asks for the button to read "Forget
+  it" on that notice, for it to call `clearPrevious`, for focus not to fall to the page body when a notice is
+  hidden, and for other notices to keep "Dismiss" as they are.
