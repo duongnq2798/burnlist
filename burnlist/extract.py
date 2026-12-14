@@ -54,7 +54,11 @@ def _game_record(series_id: str, g: dict) -> GameRecord:
         for i, a in enumerate(actions)
     ]
     rosters = {
-        t["id"]: [RosterEntry(p["id"], (p.get("character") or {}).get("name", "")) for p in t.get("players", [])]
+        t["id"]: [
+            RosterEntry(p["id"], (p.get("character") or {})["name"])
+            for p in t.get("players", [])
+            if (p.get("character") or {}).get("name")  # substitutes listed without a champion are not in the game
+        ]
         for t in g.get("teams", [])
     }
     version = g.get("titleVersion") or {}

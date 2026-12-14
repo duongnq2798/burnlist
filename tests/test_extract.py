@@ -74,3 +74,10 @@ def test_skip_dropped_when_later_session_keeps_the_game():
     second = fk.full_state("S-1", [one_game()])
     games, skips, _, _ = extract_series("S-1", [first, second])
     assert len(games) == 1 and skips == []
+
+
+def test_player_without_champion_is_not_in_roster():
+    g = one_game()
+    g["teams"][0]["players"].append({"id": "P-SUB", "name": "Sub", "character": None})
+    games, _, _, _ = extract_series("S-1", [fk.full_state("S-1", [g])])
+    assert [e.player for e in games[0].rosters[A]] == ["P-ALPHA1", "P-ALPHA2", "P-ALPHA3", "P-ALPHA4", "P-ALPHA5"]
