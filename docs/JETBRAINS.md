@@ -1,8 +1,9 @@
 # JetBrains usage
 
-**Status (2026-12-14): six Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
+**Status (2026-12-14): seven Air sessions so far.** Commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` (prompt
 "Air 1"), `6ed04ce` (prompt "Air 2"), `a28a40c`, `6547d5c`, `50ef04e`, `66614cd`, `a532627` (prompt "Air 3"),
-`9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5") and `1dee75a`, `c12c289` (prompt "Air 6") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
+`9e8519c`, `1a574a9`, `6d75d07`, `380aed5` (prompt "Air 4"), `1a5e7bc`, `d1a8644` (prompt "Air 5"), `1dee75a`, `c12c289` (prompt "Air 6") and `96462e7`, `fac453d` (prompt
+"Air 7") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
 the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
@@ -307,3 +308,30 @@ Review by Claude Code, outside the IDE:
   - a champion typed by its full name comes first in a plan box's suggestions, burned or not, so "Vi" then Enter
     chooses Vi and not Viego;
   - the replay-window button keeps keyboard focus when pressed, instead of being replaced by another button.
+
+### 2026-12-14: seventh Air session (prompt "Air 7")
+
+- The first time the owner reported the session done, the repository had no new commits and the Burnlist window
+  still showed the Air 6 summary; the owner then ran the prompt in the Burnlist project.
+- Two commits, 16:12 and 16:13, each with the line "Made with Claude Agent in JetBrains Air (PyCharm).":
+  - `96462e7`: in `planSuggestions`, a champion whose full name is the query (by `championKey`) comes first,
+    burned or not, before the list is cut to eight.
+  - `fac453d`: the replay-window line has one button whose label and action change (`replayWindow` in
+    `web/src/ui/format.ts`), so it keeps keyboard focus.
+- The end of the agent's summary, shared by the owner as a screenshot
+  ([air-7-summary](jetbrains/2026-12-14-air-7-summary.png)): the agent says it checked in Chromium through
+  Playwright at 1366x768, by key presses, on `burnlist serve`: "Vi" chose Vi with the conflict shown, "Vie" chose
+  Viego, and Enter on the window button kept focus both ways (109 games, then 5). It says it copied the browser's
+  saved plan before and restored it after, with the same checksum, then deleted `.playwright-mcp/`. The start of the
+  summary is not in the screenshot.
+
+Review by Claude Code, outside the IDE:
+- `python -m pytest`: 49 passed. `npm test`: 165 passed in 12 files (158 before). `npm run build`: OK.
+  `python -m burnlist check`: "check: no data files tracked". The working tree was clean and no `.playwright-mcp/`
+  folder was left.
+- In the browser, with the real store on port 8770 at 1366x768, replaying T1 vs KT Rolster (LCK Cup 2025) as T1:
+  - Enter on "Count every game in the data" kept focus on the same element, now "Count only games before it", with
+    109 games; Enter again kept focus and went back to 5 games.
+  - After game 1, "Vi" in game 3's top pick listed Vi first with "picked by KT Rolster in game 1"; Enter chose Vi
+    and the column showed "Vi was picked by KT Rolster in game 1". "Vie" then Enter in the jungle pick chose Viego.
+  - The console showed no new errors. The browser's saved plan was put back afterwards.
