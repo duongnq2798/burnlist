@@ -4,6 +4,7 @@ import { pickOrdinal, STANDARD_ORDER, teamAt } from "../rules/draftOrder";
 import { unavailable, validateDraft } from "../rules/engine";
 import type { PlayedGame, RuleSet } from "../rules/types";
 import { fillSlot, focusTarget, isComplete, laterGameWarnings, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack } from "./draftFlow";
+import { trapTab } from "./popupFocus";
 
 interface Props {
   rules: RuleSet;
@@ -66,7 +67,9 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
   const save = () => { if (blocker === null) onSave(game); };
   const requestClose = () => (dirty ? setConfirming(true) : onCancel());
 
-  const onOverlayKey = (e: KeyboardEvent) => {
+  const onOverlayKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    // The pop-up is modal: Tab wraps round inside it.
+    if (trapTab(e)) return;
     // Enter on a button presses that button, and the search box handles its own Enter.
     if (e.key === "Enter" && (e.defaultPrevented || (e.target as HTMLElement).tagName === "BUTTON")) return;
     const outcome = overlayKey(e.key, { complete: isComplete(entry), blocker, dirty, confirming });

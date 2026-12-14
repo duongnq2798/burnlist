@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Store } from "../data/store";
+import { trapTab } from "./popupFocus";
 
 interface Props {
   store: Store;
@@ -25,7 +26,7 @@ export function ReplayPicker({ store, onPick, onCancel }: Props) {
     .sort((x, y) => y.s.scheduledStart.localeCompare(x.s.scheduledStart))
     .slice(0, 40);
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label="Replay a real series" onKeyDown={(e) => e.key === "Escape" && onCancel()}>
+    <div className="overlay" role="dialog" aria-modal="true" aria-label="Replay a real series" onKeyDown={(e) => { if (!trapTab(e) && e.key === "Escape") onCancel(); }}>
       <div className="replay">
         <h2>Replay a real series</h2>
         <p className="muted">Step through a series from the GRID data game by game and watch the burned list grow. Pick the side to see it from.</p>
