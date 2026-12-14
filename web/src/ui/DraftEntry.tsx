@@ -3,7 +3,7 @@ import { championKey, searchChampions } from "../data/champions";
 import { pickOrdinal, STANDARD_ORDER, teamAt } from "../rules/draftOrder";
 import { unavailable, validateDraft } from "../rules/engine";
 import type { PlayedGame, RuleSet } from "../rules/types";
-import { fillSlot, isComplete, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack } from "./draftFlow";
+import { fillSlot, focusTarget, isComplete, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack } from "./draftFlow";
 
 interface Props {
   rules: RuleSet;
@@ -32,9 +32,13 @@ export function DraftEntry({ rules, played, initial, champions, nameOf, onSave, 
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const keep = useRef<HTMLButtonElement>(null);
-  // With every slot set the search box is gone; focus the dialog so Enter and Escape still reach it.
-  useEffect(() => { if (cursor < 20) input.current?.focus(); else dialog.current?.focus(); }, [cursor]);
-  useEffect(() => { if (confirming) keep.current?.focus(); }, [confirming]);
+  // One rule for focus (focusTarget): on open, after every slot change, and when the discard question
+  // opens or closes. Depends on `entry`, not only `cursor`, so clicking the slot already on the clock
+  // still returns focus to the search box.
+  useEffect(() => {
+    const target = focusTarget({ cursor, confirming });
+    (target === "search" ? input : target === "keep" ? keep : dialog).current?.focus();
+  }, [entry, confirming]);
 
   const game: PlayedGame = { ...initial, actions };
   const others = played.filter((g) => g.number !== initial.number);

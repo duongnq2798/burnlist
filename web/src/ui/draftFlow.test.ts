@@ -1,7 +1,7 @@
 // Draft entry keyboard flow: the pure decisions behind web/src/ui/DraftEntry.tsx (in draftFlow.ts). Synthetic champions only.
 import { describe, expect, it } from "vitest";
 import {
-  emptyPicks, fillSlot, isComplete, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack,
+  emptyPicks, fillSlot, focusTarget, isComplete, isDirty, jumpTo, openEntry, overlayKey, saveBlocker, stepBack,
 } from "./draftFlow";
 
 const CHAMPS = Array.from({ length: 20 }, (_, i) => `Champ${i + 1}`);
@@ -126,5 +126,29 @@ describe("Save needs all ten picks (1d)", () => {
   it("allows Save with all picks filled and empty bans", () => {
     const a = full(); a[0] = null; a[12] = null;
     expect(saveBlocker(a, 0)).toBeNull();
+  });
+});
+
+describe("Where keyboard focus goes (1e)", () => {
+  it("goes to the search box while a slot is open", () => {
+    expect(focusTarget({ cursor: 0, confirming: false })).toBe("search");
+    expect(focusTarget({ cursor: 19, confirming: false })).toBe("search");
+  });
+
+  it("goes to the dialog when every slot is set, so Enter still saves", () => {
+    expect(focusTarget({ cursor: 20, confirming: false })).toBe("dialog");
+  });
+
+  it("goes to Keep editing while the discard question is open", () => {
+    expect(focusTarget({ cursor: 3, confirming: true })).toBe("keep");
+    expect(focusTarget({ cursor: 20, confirming: true })).toBe("keep");
+  });
+
+  it("goes back where the user was when the question closes without discarding", () => {
+    const s = enter(["Champ1", "Champ2"]);
+    expect(focusTarget({ cursor: s.cursor, confirming: true })).toBe("keep");
+    expect(focusTarget({ cursor: s.cursor, confirming: false })).toBe("search");
+    const done = openEntry(full());
+    expect(focusTarget({ cursor: done.cursor, confirming: false })).toBe("dialog");
   });
 });

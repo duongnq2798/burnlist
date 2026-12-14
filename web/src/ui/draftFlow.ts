@@ -90,3 +90,12 @@ export function overlayKey(
   if (key === "Enter" && !ctx.confirming && ctx.complete && ctx.blocker === null) return "save";
   return "none";
 }
+
+/** Where keyboard focus belongs: Keep editing while the discard question is open, else the search box
+ * while a slot is open, else the dialog itself so Enter and Escape still reach it. */
+export type FocusTarget = "search" | "dialog" | "keep";
+
+export function focusTarget(ctx: { cursor: number; confirming: boolean }): FocusTarget {
+  if (ctx.confirming) return "keep";
+  return ctx.cursor < 20 ? "search" : "dialog";
+}
