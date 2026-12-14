@@ -1,0 +1,11 @@
+import { defineConfig } from "vitest/config";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    // During `npm run dev`, the store comes from `python -m burnlist serve`.
+    proxy: { "/data": "http://127.0.0.1:8770" },
+  },
+  test: { environment: "node" },
+});
