@@ -66,7 +66,7 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, nex
         return (
           <article className={`game-col${played ? " is-played" : ""}`} key={g.gameNumber} aria-label={`Game ${g.gameNumber}`}>
             <header className="game-head">
-              <h2>Game {g.gameNumber}</h2>
+              <h2 tabIndex={-1} data-game-heading={g.gameNumber}>Game {g.gameNumber}</h2>
               {played ? (
                 <span className="muted">{played.source === "replay" ? "from GRID data" : "entered"}</span>
               ) : (
@@ -137,7 +137,7 @@ export function PlanBoard({ plan, champions, nameOf, onChange, onEnterDraft, nex
                   {nextReplay === g.gameNumber && onReplayNext ? (
                     <button type="button" className="primary" onClick={onReplayNext}>Show the real game {g.gameNumber}</button>
                   ) : (
-                    <button type="button" className="primary" onClick={() => onEnterDraft(g.gameNumber)}>Enter game {g.gameNumber} draft</button>
+                    <button type="button" className="primary" data-enter-draft={g.gameNumber} onClick={() => onEnterDraft(g.gameNumber)}>Enter game {g.gameNumber} draft</button>
                   )}
                 </div>
               </>

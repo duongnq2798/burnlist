@@ -7,6 +7,7 @@ import { exportPlan, importPlan, loadLocal, saveLocal } from "./plan/storage";
 import type { PlayedGame } from "./rules/types";
 import { BurnStrip } from "./ui/BurnStrip";
 import { DraftEntry } from "./ui/DraftEntry";
+import { returnFocus, type PopupClose } from "./ui/popupFocus";
 import { PlanBoard } from "./ui/PlanBoard";
 import { ReplayPicker } from "./ui/ReplayPicker";
 import { ScoutingPanel } from "./ui/ScoutingPanel";
@@ -26,6 +27,26 @@ export function App() {
   const [queue, setQueue] = useState<PlayedGame[]>([]);
   const [entry, setEntry] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const replayButton = useRef<HTMLButtonElement>(null);
+  // The control that opened the current pop-up, and how the last pop-up closed: focus goes back after the render.
+  const opener = useRef<HTMLElement | null>(null);
+  const [closed, setClosed] = useState<PopupClose | null>(null);
+  useEffect(() => {
+    if (!closed) return;
+    const enterDraft = closed.popup === "draft" ? document.querySelector<HTMLElement>(`[data-enter-draft="${closed.gameNumber}"]`) : null;
+    const was = opener.current;
+    const target = returnFocus(closed, { openerOnPage: !!was && was !== document.body && was.isConnected, enterDraftOnPage: !!enterDraft });
+    const el = target === "opener" ? was
+      : target === "enter-draft" ? enterDraft
+      : target === "replay-button" ? replayButton.current
+      : closed.popup === "draft" ? document.querySelector<HTMLElement>(`[data-game-heading="${closed.gameNumber}"]`) : null;
+    el?.focus();
+    opener.current = null;
+    setClosed(null);
+  }, [closed]);
+  const remember = () => { opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; };
+  const openDraft = (n: number) => { remember(); setEntry(n); };
+  const openReplay = () => { remember(); setReplayOpen(true); };
 
   useEffect(() => { void loadStore().then(setLoad); }, []);
   useEffect(() => { if (plan) saveLocal(plan); }, [plan]);
@@ -44,7 +65,9 @@ export function App() {
     setQueue(q);
     setReplayOpen(false);
     setNotice(null);
+    setClosed({ popup: "replay", how: "pick" });
   };
+  const cancelReplay = () => { setReplayOpen(false); setClosed({ popup: "replay", how: "cancel" }); };
   const nextReplay = plan ? queue.find((g) => !plan.played.some((p) => p.number === g.number)) : undefined;
 
   const entryGame = (n: number): PlayedGame => {
@@ -67,6 +90,8 @@ export function App() {
     setPlan((p) => p && { ...p, played: [...p.played.filter((x) => x.number !== g.number), g].sort((a, b) => a.number - b.number) });
     setEntry(null);
   };
+  const saveDraft = (g: PlayedGame) => { savePlayed(g); setClosed({ popup: "draft", how: "save", gameNumber: g.number }); };
+  const cancelDraft = () => { if (entry !== null) setClosed({ popup: "draft", how: "cancel", gameNumber: entry }); setEntry(null); };
 
   const download = () => {
     if (!plan) return;
@@ -97,7 +122,7 @@ export function App() {
           </p>
         )}
         <nav className="top-actions" aria-label="Series">
-          {store && <button type="button" onClick={() => setReplayOpen(true)}>Replay a real series</button>}
+          {store && <button type="button" ref={replayButton} onClick={openReplay}>Replay a real series</button>}
           {plan && <button type="button" onClick={download}>Export plan</button>}
           <button type="button" onClick={() => fileInput.current?.click()}>Import plan</button>
           <button type="button" onClick={() => setSetupOpen(true)}>New series</button>
@@ -122,7 +147,7 @@ export function App() {
           <BurnStrip rules={plan.rules} played={plan.played}
             teams={[{ key: teamKey(plan.us), name: plan.us.name }, { key: teamKey(plan.them), name: plan.them.name }]} />
           <main className={store ? "layout" : "layout solo"}>
-            <PlanBoard plan={plan} champions={champions} nameOf={nameOf} onChange={setPlan} onEnterDraft={setEntry}
+            <PlanBoard plan={plan} champions={champions} nameOf={nameOf} onChange={setPlan} onEnterDraft={openDraft}
               nextReplay={nextReplay?.number ?? null} onReplayNext={() => nextReplay && savePlayed(nextReplay)} />
             {store && <ScoutingPanel key={plan.replayOf ? `replay ${plan.replayOf} ${teamKey(plan.us)}` : "plan"} store={store} plan={plan}
               onLineup={(l) => setPlan({ ...plan, opponentLineup: l })} />}
@@ -132,9 +157,9 @@ export function App() {
 
       {entry !== null && plan && (
         <DraftEntry rules={plan.rules} played={plan.played} initial={entryGame(entry)} champions={champions} nameOf={nameOf}
-          onSave={savePlayed} onCancel={() => setEntry(null)} />
+          onSave={saveDraft} onCancel={cancelDraft} />
       )}
-      {replayOpen && store && <ReplayPicker store={store} onPick={startReplay} onCancel={() => setReplayOpen(false)} />}
+      {replayOpen && store && <ReplayPicker store={store} onPick={startReplay} onCancel={cancelReplay} />}
     </div>
   );
 }

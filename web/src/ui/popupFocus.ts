@@ -34,3 +34,21 @@ export function trapTab(e: KeyboardEvent<HTMLElement>): boolean {
   list[to]!.focus();
   return true;
 }
+
+/** How a pop-up closed. */
+export type PopupClose =
+  | { popup: "draft"; how: "cancel" | "save"; gameNumber: number }
+  | { popup: "replay"; how: "cancel" | "pick" };
+
+/** Where focus goes when a pop-up closes: the button that opened it, the game's "Enter game N draft" button, the
+ * game's column heading, or the "Replay a real series" button. */
+export type FocusReturn = "opener" | "enter-draft" | "game-heading" | "replay-button";
+
+/** Escape or Cancel go back to the opening button; saving a draft goes to that game's Enter draft button, or its
+ * column when the button is gone (the game is now played); choosing a series goes to "Replay a real series".
+ * Whatever is no longer on the page falls back to the next of these. */
+export function returnFocus(close: PopupClose, page: { openerOnPage: boolean; enterDraftOnPage: boolean }): FocusReturn {
+  if (close.how === "cancel" && page.openerOnPage) return "opener";
+  if (close.popup === "replay") return "replay-button";
+  return page.enterDraftOnPage ? "enter-draft" : "game-heading";
+}
