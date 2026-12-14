@@ -142,6 +142,21 @@ evidence, and never claims usage that did not happen.
     afterwards), the app showed "The GRID store could not be read (games[0].id is not a string)".
   - Pressing "Export plan" with the browser's file URL functions wrapped: the link was in the page when clicked,
     the URL was revoked about 10 seconds later, and no link was left behind.
-  - Not checked by anyone yet: starting the four run configurations from PyCharm itself. The agent ran their
-    commands from the shell instead. They now depend on the module name `burnlist`, which PyCharm takes from
-    `pyproject.toml` and keeps in the untracked `.idea/burnlist.iml`.
+  - The agent ran the run configurations' commands from the shell, not the configurations themselves. They now
+    depend on the module name `burnlist`, which PyCharm takes from `pyproject.toml` and keeps in the untracked
+    `.idea/burnlist.iml`.
+
+### 2026-12-14: the four run configurations started from PyCharm
+
+- At the owner's request, Claude Code (in the Claude desktop app, using computer use on the owner's PyCharm window
+  for `E:\1Hackathon2026\burnlist`) picked each shared run configuration from the toolbar list and pressed Run.
+  Each one started `E:\1Hackathon2026\burnlist\.venv\Scripts\python.exe -m burnlist ...`, so the project
+  interpreter replaced the old hard-coded path:
+  - `Burnlist: check` printed "check: no data files tracked" and finished with exit code 0.
+  - `Burnlist: tests` printed "49 passed" and finished with exit code 0.
+  - `Burnlist: serve` printed "Burnlist on http://127.0.0.1:8770". A request for `/data/store.json` from outside
+    PyCharm got 200 and the whole store. It was then stopped with PyCharm's Stop button (exit code 0).
+    Screenshot: [jetbrains/2026-12-14-run-configurations-serve.jpg](jetbrains/2026-12-14-run-configurations-serve.jpg).
+  - `Burnlist: build` reached "30/745 series read" and was stopped with the Stop button, which ends it with a
+    KeyboardInterrupt. The store in `.cache/` was not rewritten (its time stayed 10:54:57).
+- These ran on Windows only. Whether the configurations start on macOS or Linux has not been tried.
