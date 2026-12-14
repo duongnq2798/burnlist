@@ -1094,3 +1094,71 @@ at 1366x768 and say whether it changed. If you cannot open a browser, say so ins
 Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
 anything you decided that this prompt did not tell you.
 ```
+
+## Air 17: imported plans whose games do not fit, and a way to games 4 and 5 of a Bo5 (written 2026-12-15)
+
+```
+Read AGENTS.md and README.md first. Your Air 16 commits (184b872, a10c988) were reviewed outside the IDE and
+passed: pytest 49, vitest 237, the build and python -m burnlist check. In the browser, on the real store: under a
+standard draft the strip read "Champions picked so far" and "nothing picked yet", picks were plain spans, the
+pop-up read "No champion matches "zzq". It may already be in this draft.", and the pool note had no "Struck
+through" sentence; hard and soft Fearless read as before. A T1 vs G2 Esports Bo5 board had the class "board wrap"
+and no sideways scroll at 1366x768 and 1280x800, Bo3 was unchanged, and 375 px was one column. As your summary
+said, games 4 and 5 start at y=889, below the fold on first load.
+
+A walk of "Import plan" and of the Bo5 board found two problems. Fix them in two commits, one per problem. Work
+test-first: write the test that reproduces each problem, run it and watch it fail, then make it pass. The rules in
+AGENTS.md apply: synthetic data only in tests, never commit GRID data or anything derived from it, never claim a
+test or result that did not happen.
+
+Commit rules:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, .playwright-mcp/, .idea/ files other than .idea/runConfigurations/, *.zst,
+  *.jsonl, store.json.
+- Each commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not use git stash. Do not push.
+
+1. "Import plan" accepts a plan whose games do not fit together (web/src/plan/storage.ts, isSeriesPlan).
+   Found: starting from the saved test plan (Alpha Test vs Bravo Test, Bo3, soft Fearless, games 1 and 2 played),
+   three edited copies were imported through the file input (files set from a script, as the browser pane cannot
+   use a file dialog). Each was taken without a word, with "Imported <file>. The plan for Alpha Test vs Bravo Test
+   was replaced.":
+   - played held game 2 twice, with different picks: the board showed one game 2, while the strip listed game 2
+     picks from both copies under one "Game 2" (Jinx, Rell, Syndra and Kalista twice for Alpha Test);
+   - played game 2 named "Charlie Test" as first and blue team: the board showed "Charlie Test blue, first", and
+     the strip dropped that game's picks for Alpha Test, so under soft Fearless they were no longer burned for it;
+   - every entry of games had gameNumber 1: the board showed three columns all headed "Game 1".
+   - The check rejects a plan where two played games share a number, where a played game's teams are not the
+     plan's two teams (first and second are the two teams, each once, as teamKey gives them for us and them, and
+     blue is one of them), or where games[i].gameNumber is not i + 1. Look at how a replayed game stores its
+     teams before you write the team check, so plans saved from a replay still load and still export.
+   - isSeriesPlan also guards the plan saved in browser storage, so a damaged saved plan now gets "The saved
+     series could not be read, so a new one was started." That is intended; say so in the commit body.
+   - Test each of the three cases in vitest, plus a valid plan, a plan with a replayed game, and an export of it.
+
+2. In a Bo5, nothing on the first screen shows that games 4 and 5 exist (web/src/ui/PlanBoard.tsx,
+   web/src/styles.css).
+   Found: T1 vs G2 Esports, Bo5, hard Fearless. At 1366x768 and 1280x800 the wrapped board shows games 1 to 3 at
+   y=208; the headings of games 4 and 5 are at y=889, below the window. Only the title ("Bo5") says there are
+   more games, and a keyboard user reaches them only by tabbing through every input of games 1 to 3.
+   - On first load at those sizes, the board shows that games 4 and 5 are there and lets the coach go straight to
+     any game, with the mouse and with the keyboard; focus lands in that game's column. Choose how (for example a
+     short row of game links at the top of the board); say what you chose and why. Bo1 and Bo3 need no change;
+     if what you add shows there too, say so.
+   - Put any logic (which games to list, what each says, for example whether it is entered) in a pure function and
+     test it in vitest. If the rest is markup and CSS only, say so plainly and check it in the browser.
+
+After the commits, open the app in a browser with the real store (python -m burnlist serve) at 1366x768. Before
+you start, copy the browser's saved plan (burnlist.series.v1) and put it back afterwards, exactly as you found it,
+and leave no burnlist.series.previous.v1 key behind. Then: import the three damaged copies above and say what the
+page says for each; import an undamaged export and say that it loads; replay a real series from "Replay a real
+series", reload the page, and say whether it still loads; start a hard-Fearless Bo5 between two teams from the
+data and go to game 5 with the keyboard only, saying where focus lands. If you cannot open a browser, say so
+instead of claiming it.
+
+Then give me a short summary: the commits, the tests you added, what you checked in the browser and how, and
+anything you decided that this prompt did not tell you.
+```

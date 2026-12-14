@@ -786,3 +786,24 @@ Review by Claude Code, outside the IDE:
     those heights games 4 and 5 are below the fold, as the agent said;
   - at 375x812 the Bo5 board is a single 335 px column with no sideways scrolling.
 - The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+
+### 2026-12-15: prompt "Air 17" written
+
+- Claude Code walked "Import plan" in the browser, with the real store on port 8770 at 1366x768. Starting from the
+  saved test plan, it imported three edited copies through the file input, with the file set from a script (the
+  browser pane cannot use a file dialog). All three were accepted with "Imported <file>. The plan for Alpha Test
+  vs Bravo Test was replaced.", and no console error:
+  - two played entries for game 2 with different picks: the board showed one game 2, while the strip listed the
+    picks of both under one "Game 2", Jinx, Rell, Syndra and Kalista twice for Alpha Test;
+  - played game 2 with "Charlie Test" as first and blue team: the board showed "Charlie Test blue, first" and the
+    strip dropped that game's picks for Alpha Test, so under soft Fearless they were no longer burned for it;
+  - every game plan numbered 1: three columns all headed "Game 1".
+- A script over the store found no series that repeats a game number (726 series), so rejecting repeated numbers
+  cannot reject a replayed series; four series skip a number (for example games 1 and 3 of a Bo3).
+- The second problem comes from the Air 16 review: in a Bo5 at 1366x768 and 1280x800 the headings of games 4 and 5
+  are at y=889, below the window, and nothing but "Bo5" in the title says they are there.
+- The browser's saved plan was put back afterwards, byte for byte, with no previous-plan key left.
+- Claude Code wrote the seventeenth prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md)
+  ("Air 17"): reject imported plans whose games do not fit together, and give a Bo5 a visible way to each game.
+  The prompt also asks the agent not to use `git stash`.
+
