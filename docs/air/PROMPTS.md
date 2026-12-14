@@ -76,3 +76,41 @@ Commit rules for every commit:
 After the last commit, give me a short summary: the commits, the tests you added, the numbers the build
 printed before and after issue 4, and anything you decided that this prompt did not tell you.
 ```
+
+The agent made commits `b8fe017`, `62dbf9a`, `637908a` and `8801f81` from it.
+
+---
+
+## Air 2: keyboard focus after the discard question (written 2026-12-14)
+
+```
+Your Air 1 commits (b8fe017, 62dbf9a, 637908a, 8801f81) were reviewed outside the IDE: pytest 44 passed,
+vitest 85 passed, the build and python -m burnlist check passed, the README numbers match the store you
+built, and the new draft-entry keys work in the browser. One gap was found. Fix it in one commit.
+
+Problem (web/src/ui/DraftEntry.tsx): after the discard question, keyboard focus is lost. Open a draft,
+enter a champion, press Escape: "Discard the changes to game N?" appears and "Keep editing" has focus.
+Press Escape again, or click "Keep editing": the question closes, but document.activeElement is now
+<body>. Typing goes nowhere, and Escape and Enter no longer reach the overlay's onKeyDown, until the user
+clicks back into the overlay.
+
+Fix: when the question closes without discarding, put focus back where the user was: the search box when
+a slot is open (cursor < 20), otherwise the dialog itself, so Enter still saves a full draft. Make the same
+rule decide focus when the overlay opens and after every slot change, so there is one place for it.
+Put that decision in a pure function in web/src/ui/draftFlow.ts, for example
+focusTarget({ cursor, confirming }) returning "search" | "dialog" | "keep", and test it in
+draftFlow.test.ts first (watch the test fail before you change the code). The test environment is node,
+with no DOM, so keep the component's part to calling .focus() on the target.
+
+Commit rules:
+- Run python -m pytest, cd web && npm test, cd web && npm run build, and python -m burnlist check first.
+  All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  node_modules/, .superpowers/, *.zst, *.jsonl, store.json.
+- The commit message gets a one-line subject, a short body, and the line
+  "Made with Claude Agent in JetBrains Air (PyCharm)." before any trailers.
+- Do not push.
+
+After the commit, give me a short summary: the commit, the test you added, and anything you decided that
+this prompt did not tell you.
+```

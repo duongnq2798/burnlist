@@ -40,3 +40,8 @@ evidence, and never claims usage that did not happen.
     changed, that Save is blocked with "10 picks still empty", and that Enter saves a full draft.
   - It found one gap: after "Keep editing" (by Escape or by click), keyboard focus falls to the page, so typing
     and Escape do nothing until the user clicks back into the overlay.
+
+### 2026-12-14: prompt "Air 2" written
+
+- Claude Code wrote the second prompt, for the focus gap found in the review above, and saved it word for word
+  in [air/PROMPTS.md](air/PROMPTS.md) ("Air 2"). Air has not run it yet.
