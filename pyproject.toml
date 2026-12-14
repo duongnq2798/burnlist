@@ -1,0 +1,19 @@
+[project]
+name = "burnlist"
+version = "0.1.0"
+description = "A Fearless Draft organizer for League of Legends coaching staff"
+requires-python = ">=3.14"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["burnlist"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
