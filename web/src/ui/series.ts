@@ -68,7 +68,7 @@ export function seriesFromStore(store: Store, seriesId: string, us: string): { p
     plan.weDraftFirst[g.number - 1] = g.firstDrafter === us;
   }
   plan.replayOf = seriesId;
-  plan.opponentLineup = first ? (first.rosters[them] ?? []).map((e) => e.player) : latestLineup(store, them);
+  plan.opponentLineup = seriesLineup(store, seriesId, them);
   return { plan, queue: inSeries.map(playedFromStore) };
 }
 
@@ -90,4 +90,20 @@ export function picksByTeam(played: PlayedGame[]): Map<string, PickRecord[]> {
     });
   }
   return out;
+}
+
+/** The players `team` fielded in the first game of series `seriesId` (the game the opponent's lineup of a replay
+ * comes from); when that game holds no roster for the team, or the series has no games, its latest roster. */
+function seriesLineup(store: Store, seriesId: string, team: string): string[] {
+  const first = store.games.filter((g) => g.seriesId === seriesId).sort((a, b) => a.number - b.number)[0];
+  const roster = first?.rosters[team];
+  return roster && roster.length > 0 ? roster.map((e) => e.player) : latestLineup(store, team);
+}
+
+/** Our side's lineup in the scouting panel: in a replay, the players our team fielded in the replayed series, so both
+ * sides show who played it; otherwise our team's latest roster in the store. Empty for a team not in the store. */
+export function ourLineup(store: Store, plan: SeriesPlan): string[] {
+  const team = plan.us.id;
+  if (!team) return [];
+  return plan.replayOf ? seriesLineup(store, plan.replayOf, team) : latestLineup(store, team);
 }

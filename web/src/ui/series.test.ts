@@ -5,7 +5,7 @@ import { seriesProblems } from "../rules/engine";
 import type { PlayedGame } from "../rules/types";
 import { A, B, fixtureStore as store } from "../stats/fixture";
 import { isSeriesPlan } from "../plan/storage";
-import { formatFromStore, picksByTeam, playedFromStore, seriesFromStore } from "./series";
+import { formatFromStore, ourLineup, picksByTeam, playedFromStore, seriesFromStore } from "./series";
 
 describe("formatFromStore", () => {
   it("reads best-of-N and falls back on the game count", () => {
@@ -147,5 +147,36 @@ describe("picksByTeam", () => {
     const picks = picksByTeam(queue.slice(0, 2));
     expect(picks.get(A)!.map((p) => [p.champion, p.gameNumber]).slice(0, 2)).toEqual([["K'Sante", 1], ["Sejuani", 1]]);
     expect(picks.get(B)!.filter((p) => p.gameNumber === 2).map((p) => p.champion)).toEqual(["Rumble", "Vi", "Taliyah", "Xayah", "Alistar"]);
+  });
+});
+
+describe("ourLineup", () => {
+  const latestAlpha = ["P-A6", "P-A2", "P-A3", "P-A4", "P-A5"]; // Alpha's roster in its latest game, G-4 of S-2
+
+  it("in a replay, is the roster our team fielded in the series' first game, not its latest roster", () => {
+    const { plan } = seriesFromStore(store, "S-1", A);
+    expect(ourLineup(store, plan)).toEqual(["P-A1", "P-A2", "P-A3", "P-A4", "P-A5"]);
+    // The opponent's lineup comes from the same game.
+    expect(plan.opponentLineup).toEqual(["P-B1", "P-B2", "P-B3", "P-B4", "P-B5"]);
+  });
+
+  it("outside a replay, is the team's latest roster in the store", () => {
+    const { plan } = seriesFromStore(store, "S-1", A);
+    const { replayOf: _, ...notReplay } = plan;
+    expect(ourLineup(store, notReplay)).toEqual(latestAlpha);
+  });
+
+  it("falls back to the latest roster when the series' first game holds no roster for our team", () => {
+    const noRoster: Store = {
+      ...store,
+      games: store.games.map((g) => (g.seriesId === "S-1" && g.number === 1 ? { ...g, rosters: { [B]: g.rosters[B]! } } : g)),
+    };
+    const { plan } = seriesFromStore(noRoster, "S-1", A);
+    expect(ourLineup(noRoster, plan)).toEqual(latestAlpha);
+  });
+
+  it("is empty for a team not in the store", () => {
+    const { plan } = seriesFromStore(store, "S-1", A);
+    expect(ourLineup(store, { ...plan, us: { name: "Typed Test" } })).toEqual([]);
   });
 });

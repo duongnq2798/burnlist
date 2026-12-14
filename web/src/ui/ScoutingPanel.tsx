@@ -11,6 +11,7 @@ import {
 } from "../stats/scouting";
 import { formatRate, formatShare, poolDetail, replayWindow, teamNote } from "./format";
 import { windowChoices } from "./scoutWindow";
+import { ourLineup } from "./series";
 
 interface Props {
   store: Store;
@@ -101,7 +102,8 @@ export function ScoutingPanel({ store, plan, onLineup }: Props) {
   const games = filterGames(store, win).filter((g) => g.blue === team || g.red === team);
   const allInWindow = filterGames(store, win);
 
-  const lineup = who === "them" && plan.opponentLineup.length ? plan.opponentLineup : latestLineup(store, team);
+  // Our side: in a replay, who played the series (ourLineup); the opponent: the lineup kept in the plan.
+  const lineup = who === "us" ? ourLineup(store, plan) : plan.opponentLineup.length ? plan.opponentLineup : latestLineup(store, team);
   const players = playerIndex(store);
   const nextGame = Math.max(0, ...plan.played.map((g) => g.number)) + 1;
   const burned = unavailable(plan.rules, plan.played, team, nextGame);
