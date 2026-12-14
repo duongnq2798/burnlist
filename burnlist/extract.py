@@ -1,0 +1,109 @@
+"""Turn a series' final states into game records: sides, winner, patch, the 20-action draft and the rosters."""
+
+from dataclasses import dataclass, field
+from typing import Literal
+
+
+@dataclass(frozen=True)
+class DraftAction:
+    seq: int
+    type: Literal["ban", "pick"]
+    team: str
+    champion: str
+
+
+@dataclass(frozen=True)
+class RosterEntry:
+    player: str
+    champion: str
+
+
+@dataclass
+class GameRecord:
+    id: str
+    series_id: str
+    number: int
+    patch: str | None
+    started_at: str | None
+    blue: str
+    red: str
+    winner: str | None
+    draft: list[DraftAction] = field(default_factory=list)
+    rosters: dict[str, list[RosterEntry]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Skip:
+    series_id: str
+    game_id: str | None
+    reason: str
+
+
+def _game_record(series_id: str, g: dict) -> GameRecord:
+    sides = {t.get("side"): t for t in g.get("teams", [])}
+    blue, red = sides.get("blue", {}), sides.get("red", {})
+    winner = next((t["id"] for t in g.get("teams", []) if t.get("won")), None)
+    actions = sorted(g.get("draftActions") or [], key=lambda a: a.get("sequenceNumber", 0))
+    draft = [
+        DraftAction(
+            seq=a.get("sequenceNumber", i + 1),
+            type=a["type"],
+            team=a["drafter"]["id"],
+            champion=a["draftable"]["name"],
+        )
+        for i, a in enumerate(actions)
+    ]
+    rosters = {
+        t["id"]: [RosterEntry(p["id"], (p.get("character") or {}).get("name", "")) for p in t.get("players", [])]
+        for t in g.get("teams", [])
+    }
+    version = g.get("titleVersion") or {}
+    return GameRecord(
+        id=g["id"],
+        series_id=series_id,
+        number=int(g.get("sequenceNumber") or 0),
+        patch=version.get("name") or None,
+        started_at=g.get("startedAt"),
+        blue=blue.get("id", ""),
+        red=red.get("id", ""),
+        winner=winner,
+        draft=draft,
+        rosters=rosters,
+    )
+
+
+def extract_series(
+    series_id: str, states: list[dict]
+) -> tuple[list[GameRecord], list[Skip], dict[str, str], dict[str, str]]:
+    """Games from every valid session (a later session overrides an earlier one for the same game id),
+    the skips with their reasons, and the team and player names seen."""
+    by_id: dict[str, GameRecord] = {}
+    order: list[str] = []
+    skips: list[Skip] = []
+    teams: dict[str, str] = {}
+    players: dict[str, str] = {}
+    for state in states:
+        if not state.get("valid", False):
+            skips.append(Skip(series_id, None, "session invalid"))
+            continue
+        for g in state.get("games") or []:
+            for t in g.get("teams", []):
+                if t.get("name"):
+                    teams[t["id"]] = t["name"]
+                for p in t.get("players", []):
+                    if p.get("name"):
+                        players[p["id"]] = p["name"]
+            if not g.get("finished"):
+                skips.append(Skip(series_id, g.get("id"), "game not finished"))
+                continue
+            n = len(g.get("draftActions") or [])
+            if n != 20:
+                skips.append(Skip(series_id, g.get("id"), f"draft has {n} actions"))
+                continue
+            record = _game_record(series_id, g)
+            if record.id not in by_id:
+                order.append(record.id)
+            by_id[record.id] = record
+    games = sorted((by_id[i] for i in order), key=lambda r: r.number)
+    skips = [s for s in skips if s.game_id not in by_id]
+    return games, skips, teams, players
