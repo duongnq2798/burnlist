@@ -65,3 +65,21 @@ evidence, and never claims usage that did not happen.
   - In the browser, focus returned to the search box after the question closed, both by Escape and by clicking
     "Keep editing". Typing went straight back into the box, and Discard still closed the overlay. No new console
     errors.
+
+### 2026-12-14: hooks fixed for Air's shell
+
+- The hooks that failed during the second session come from the hookify plugin, which runs `python3`. Python on
+  this Windows machine provides `python.exe` and the `py` launcher but no `python3`. Claude Code added a small
+  `python3` script to a folder on the owner's Windows PATH (outside this repository) that runs `py -3`. All four
+  hookify hooks then ran without error in a bash shell set up like Air's. Whether they run in Air is checked in
+  the next session.
+
+### 2026-12-14: prompt "Air 3" written
+
+- Claude Code wrote the third prompt and saved it word for word in [air/PROMPTS.md](air/PROMPTS.md) ("Air 3"). It
+  covers five deferred minors from the v1 review:
+  - the store check reads only the top level, and a damaged store is reported as missing;
+  - HEAD requests bypass the server's routing;
+  - the export link is revoked right after the click;
+  - the run configurations name a Windows-only interpreter path;
+  - a README example names a real team.
