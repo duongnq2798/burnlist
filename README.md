@@ -22,6 +22,8 @@ in game 3, 4 or 5. Burnlist is the draft board for that:
 Built for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026, Category 2 (League of Legends), on the
 "Modular Draft Organizer supporting Fearless Draft rules" blueprint.
 
+**Demo video (2:33):** https://youtu.be/Fcey_B5Mzmw
+
 ## Requirements
 
 - Python 3.14 or newer (the standard library reads the `.zst` feeds; no other Python packages are needed to run)

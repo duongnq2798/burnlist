@@ -13,7 +13,7 @@ minute, and scout what the opponent still has left.
 
 **Repository:** https://github.com/duongnq2798/burnlist
 
-**Video:** (link to be added once the demo is recorded)
+**Video:** https://youtu.be/Fcey_B5Mzmw (2:33)
 
 ---
 

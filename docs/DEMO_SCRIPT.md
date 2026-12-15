@@ -50,3 +50,6 @@ The video is built from this script by `video/` (see `video/README.md`): Playwri
 real store and captures each shot, ElevenLabs reads `video/narration.json` (the narration above) and writes the
 music, and Remotion composes and renders it. The recorded take runs 2:33, shorter than the 2:52 planned above,
 because the voice reads faster than the planning rate. The captures, the audio and the render are git-ignored.
+
+Published on YouTube on 2026-12-15: https://youtu.be/Fcey_B5Mzmw. The upload is a smaller encode of the render
+(x264 CRF 30, 9.6 MB, still 1920x1080).
