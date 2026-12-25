@@ -73,7 +73,7 @@ Status after the last save: SUBMITTED, 5/5 steps. Public page: https://devpost.c
 
 ## Left, all optional
 
-1. The owner reads the contribution text on the public page; it was written for them from `AI_SHOWCASE.md`.
+1. Done: the owner confirmed on 2026-12-25 that the contribution text on the public page is right. Leave it as it is.
 2. Try the install steps on macOS or Linux. They have not been run there, and the README says so.
 3. If a guide or the story changes: rebuild the PDF, push, and upload it again under Additional info.
 
