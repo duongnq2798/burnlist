@@ -348,4 +348,4 @@ Solo entry. I chose the category and the goal, set the rules the tool must follo
 | `data-flow` diagram | From a GRID feed to a rate with its count and interval. |
 | `component-architecture` diagram | Screens on top, pure functions with tests below, Python for the data. |
 | `sequence-diagram` diagram | What happens when a draft is entered between games. |
-| `docs/jetbrains/` screenshot | JetBrains Air in PyCharm: the Claude Agent's summary of session 18. |
+| `docs/jetbrains/` screenshot | PyCharm with JetBrains Air: the Claude Agent's summary at the end of session 18. |
