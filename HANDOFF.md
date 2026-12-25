@@ -1,13 +1,14 @@
 # Handoff, 2026-12-25
 
-State of the README, docs and Devpost work on Burnlist. The repository is finished. **The Devpost page still has the
-wording from before the corrections below; the owner has to agree before it is changed.** Check against Git and the live
+State of the README, docs and Devpost work on Burnlist. The repository and the Devpost page are
+finished and agree with each other. Check against Git and the live
 page before relying on this file.
 
-## Corrections of 2026-12-25 (second session), not on Devpost yet
+## Corrections of 2026-12-25 (second session)
 
 An independent check of the public claims against the code, Git and the session log found wording that said too much, and
-one broken step. Fixed in the repository, and the judge guide PDF was rebuilt. To copy from `docs/DEVPOST.md` to the page:
+one broken step. Fixed in the repository, and the judge guide PDF was rebuilt. Copied to the
+Devpost page the same day with the owner's approval, and read back:
 
 | Field | What changed |
 |---|---|
@@ -54,7 +55,7 @@ Status after the last save: SUBMITTED, 5/5 steps. Public page: https://devpost.c
 - PDF: `docs/judge-guide/Burnlist-judge-guide.pdf`, built by the script beside it. Commands for all of these:
   `docs/DEVELOPMENT.md`.
 
-## Left, after the Devpost corrections, all optional
+## Left, all optional
 
 1. The owner reads the contribution text on the public page; it was written for them from `AI_SHOWCASE.md`.
 2. Try the install steps on macOS or Linux. They have not been run there, and the README says so.
