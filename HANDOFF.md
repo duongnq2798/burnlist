@@ -4,6 +4,10 @@ State of the README, docs and Devpost work on Burnlist. The repository and the D
 finished and agree with each other. Check against Git and the live
 page before relying on this file.
 
+**Not on Devpost yet:** the owner approved updating the page on 2026-12-25, but Cloudflare asked to verify a human first.
+From `docs/DEVPOST.md`, copy: the "Try it out" link, the demo URL, the story, testing, the technology requirement, AI tools, the
+PDF, and the `system-architecture` gallery picture (the old one says "Nothing hosted"). Read each back, then delete this note.
+
 ## Hosted board, 2026-12-25 (third session): live
 
 - Live at <https://burnlist.maatonbase.workers.dev>, with the example series at `/example/`. Deployed with the owner's
