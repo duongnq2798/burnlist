@@ -1,7 +1,25 @@
 # Handoff, 2026-12-25
 
-State of the README, docs and Devpost work on Burnlist. **All of it is finished; nothing is half done.** Check against
-Git and the live page before relying on this file.
+State of the README, docs and Devpost work on Burnlist. The repository is finished. **The Devpost page still has the
+wording from before the corrections below; the owner has to agree before it is changed.** Check against Git and the live
+page before relying on this file.
+
+## Corrections of 2026-12-25 (second session), not on Devpost yet
+
+An independent check of the public claims against the code, Git and the session log found wording that said too much, and
+one broken step. Fixed in the repository, and the judge guide PDF was rebuilt. To copy from `docs/DEVPOST.md` to the page:
+
+| Field | What changed |
+|---|---|
+| Story, "Accomplishments" | "every JetBrains Air session, its commits, its review and the mistakes found", not "every AI session" and "every mistake" |
+| Testing, part A step 6 | Escape asks first: choose Discard, then New series |
+| Technology requirement, first line | v1 was built with Claude Code; Air made every change to the app after it |
+| Technology requirement, "How we worked" | Most prompts held two problems, not each (Air 1, 2, 3, 4 and 11 did not) |
+| "Upload a File" | The rebuilt `docs/judge-guide/Burnlist-judge-guide.pdf` |
+
+In the README, step 2 started in the wrong folder, so the data landed inside the repository and the build did not run; and
+the tour now names a Bo5, because its later steps cannot be done in a Bo3. All tests were run again before this:
+49 pytest and 258 Vitest passed, and the web build passed.
 
 ## Done in the repository (all on `main`)
 
@@ -36,7 +54,7 @@ Status after the last save: SUBMITTED, 5/5 steps. Public page: https://devpost.c
 - PDF: `docs/judge-guide/Burnlist-judge-guide.pdf`, built by the script beside it. Commands for all of these:
   `docs/DEVELOPMENT.md`.
 
-## Left, all optional
+## Left, after the Devpost corrections, all optional
 
 1. The owner reads the contribution text on the public page; it was written for them from `AI_SHOWCASE.md`.
 2. Try the install steps on macOS or Linux. They have not been run there, and the README says so.

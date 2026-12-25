@@ -90,9 +90,10 @@ Open <http://127.0.0.1:8770>. To see a series in progress at once, press **Impor
 
 ### 2. Add the GRID data: scouting and replay
 
-The data licence does not allow publishing the data or anything built from it, so it is not in this repository and there is no hosted version. Put the official repository **next to** the `burnlist` folder; its `lol` folder is about 360 MB:
+The data licence does not allow publishing the data or anything built from it, so it is not in this repository and there is no hosted version. Put the official repository **next to** the `burnlist` folder; its `lol` folder is about 360 MB. Stop the server (Ctrl+C), then, from the `burnlist` folder:
 
 ```bash
+cd ..
 git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
 cd stl-hackathon-2026-grid-starter
 git sparse-checkout set lol
@@ -108,11 +109,11 @@ Then build the store once, start the server and reload the page (on macOS or Lin
 
 ### A 60-second tour with the data
 
-1. Press **Replay a real series**. The filter already reads "Cloud9"; choose a series and the side to see it from.
+1. Press **Replay a real series**. The filter already reads "Cloud9"; choose the LCS series of 2026-10-03, as Cloud9 Kia: the one in the video. Any Bo5 works; steps 4 and 5 need games that are not played yet.
 2. The scouting panel shows the opponent's bans, first picks and player pools, counted only from the games before that series.
 3. Press **Show the real game 1**, then 2 and 3. The burned list grows and the pools strike out what is gone.
-4. In a later game's plan, choose the same champion as the main pick in two games: the warning appears at once.
-5. Press **Enter game N draft** and type a champion that was already picked: it is not offered, and the board says why.
+4. In the plans for games 4 and 5, choose the same champion as the main pick: the warning appears at once.
+5. Press **Enter game 5 draft** and type a champion that was already picked: it is not offered, and the board says why.
 6. **Export plan** writes your own plans and hand-entered games to a file. Games replayed from GRID data are left out.
 
 If something does not work, see [the fixes](docs/USER_GUIDE.md#if-something-goes-wrong).

@@ -66,7 +66,7 @@ This needs the GRID data. The panel beside the board shows the opponent; the swi
 - **Bans when drafting first**, and **second**: how often a champion is among the team's first three bans. The six most frequent are listed.
 - **First pick of the draft**: in the games where they drafted first.
 - **Player pools**: how many champions a player has played in the window, for any team, and the eight played most. What is burned in this series is struck through, and a line says how many are still free. Open **Win rates and game numbers** to see in which game of a series each was played.
-- **Lineup**: the opponent's latest five. Type another name to replace a player.
+- **Lineup**: the opponent's latest five; in a replay, the five who started game 1 of that series. Type another name to replace a player.
 
 Each row shows the count and the total, such as `22/52`. The bar shows the 95% interval; hover over the row for the full sentence. Fewer than 10 games is called a small sample.
 

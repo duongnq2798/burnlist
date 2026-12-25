@@ -1,8 +1,8 @@
 # How AI was used to build Burnlist
 
 A factual record of how AI coding tools built Burnlist, how their work was checked, and what they got wrong. Every
-session is logged with its commits and its review in [docs/JETBRAINS.md](docs/JETBRAINS.md), and every prompt given
-to the agent in JetBrains Air is kept word for word in [docs/air/PROMPTS.md](docs/air/PROMPTS.md).
+Air session is logged with its commits and its review in [docs/JETBRAINS.md](docs/JETBRAINS.md), and every prompt
+given to the agent in JetBrains Air is kept word for word in [docs/air/PROMPTS.md](docs/air/PROMPTS.md).
 
 ## Tools
 
@@ -35,13 +35,15 @@ never claim what did not happen). The work then ran in a fixed loop:
 2. **Find a problem.** With no open finding, Claude Code walked an untested part of the app in a real browser, on
    the real store, by keyboard, at 1366x768 and 375 px wide, and checked numbers against the data with a script
    written apart from the app's code.
-3. **Write a prompt.** Two problems per prompt, each with what was seen (exact text on screen, the file and line),
-   what done looks like, and "write the test first and watch it fail". The prompt also sets the commit rules and
-   asks the agent to check its work in a browser, or to say it could not.
+3. **Write a prompt.** Usually two problems per prompt (five of the 18 had one, four or five), each with what was
+   seen (exact text on screen, the file and line), what done looks like, and "write the test first and watch it
+   fail". The prompt also sets the commit rules and asks the agent to check its work in a browser, or to say it
+   could not.
 4. **The agent fixes it in Air**, in PyCharm, one commit per problem.
 5. **Review outside the IDE.** Claude Code read each diff, ran `pytest`, `npm test`, `npm run build` and
-   `python -m burnlist check`, repeated the agent's browser checks itself, read the agent's summary in the PyCharm
-   window, and logged the result with the numbers it saw. Whatever the review found became the next prompt.
+   `python -m burnlist check`, checked the change itself in the browser where it shows there, read the agent's
+   summary where it was available (not for Air 4, 5, 12 and 15), and logged the result with the numbers it saw.
+   Whatever the review found became the next prompt.
 
 The browser's saved plan was copied before each walk and put back byte for byte afterwards, so testing never
 changed the owner's data.
@@ -105,8 +107,10 @@ Each of these was found by a check, not by trusting the agent's report.
 ## What was not left to the AI
 
 - The category, the goal and the house rules were the owner's.
-- Every open product decision was put to the owner: for example whether dismissing the "Bring it back" notice lets
-  the kept plan go (Air 11), and whether a fix should be a third commit or folded into an earlier one (Air 18).
+- Product questions that a review left open were put to the owner: for example whether dismissing the "Bring it
+  back" notice lets the kept plan go (Air 11), and whether a fix should be a third commit or folded into an earlier
+  one (Air 18).
+  Smaller choices that a prompt left to the agent are listed in the log.
 - Publishing the repository was the owner's decision, after a scan of the whole history found no data file and no
   token.
 

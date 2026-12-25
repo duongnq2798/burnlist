@@ -153,7 +153,7 @@ The video replays Cloud9 Kia against LYON (LCS, 3 October 2026) from Cloud9's si
 
 - A full Bo5 can be run from the keyboard, with the burned list and the warnings up to date after every game.
 - The board is useful on its own, with no data and no account.
-- The record is honest: every AI session, its review and every mistake found are in the repository.
+- The record is honest: every JetBrains Air session, its commits, its review and the mistakes found are in the repository.
 
 ## What I learned
 
@@ -212,7 +212,7 @@ PART A: THE BOARD, WITHOUT DATA (a few minutes, most of it downloads)
 3. Press Import plan and choose docs/examples/example-plan.json: a Bo5 between two made-up teams, two games in.
 4. Read the three warnings in games 3 and 4. Change a pick and watch its warning go.
 5. Press Enter game 3 draft. Type a champion and press Enter; it moves to the next slot. Type one from the burned list: it is not offered.
-6. Press Escape, then New series, to see the rules: hard Fearless, soft Fearless, standard draft, and the last-game option.
+6. Press Escape and choose Discard, then press New series to see the rules: hard Fearless, soft Fearless, standard draft, and the last-game option.
 
 PART B: SCOUTING AND REPLAY, WITH THE GRID DATA (about 360 MB to download, then a 3 to 4 minute build)
 1. In the folder that holds burnlist:
@@ -243,7 +243,7 @@ IF SOMETHING GOES WRONG
 ## Technology requirement
 
 ```text
-Burnlist was developed in PyCharm and with the Claude Agent in JetBrains Air, running inside PyCharm, on the official GRID League of Legends data. The evidence is in the repository:
+After a first version built with Claude Code, every change to the Burnlist app was made by the Claude Agent in JetBrains Air, running inside PyCharm, on the official GRID League of Legends data. The evidence is in the repository:
 - Session log with dates, commits, reviews and screenshots: https://github.com/duongnq2798/burnlist/blob/main/docs/JETBRAINS.md
 - Every prompt given to Air, word for word: https://github.com/duongnq2798/burnlist/blob/main/docs/air/PROMPTS.md
 - 42 commits carry the line "Made with Claude Agent in JetBrains Air (PyCharm)".
@@ -265,7 +265,7 @@ GRID DATA
 - The build reads all 745 LoL series of the official release into a local store of 1684 games. Scouting and replay use nothing else.
 
 HOW WE WORKED
-Each prompt described two problems seen in the running app and asked for a failing test first. Air fixed them, one commit each. Every session was then reviewed outside the IDE: the diff was read, all tests were run again and the change was checked in the app or on the data.
+Most prompts described two problems, usually seen in the running app (the first ones came from the review of v1), and asked for the test first. Air fixed them, about one commit for each problem. Every session was then reviewed outside the IDE: the diff was read, all tests were run again and the change was checked in the app or on the data.
 
 TO BE TRANSPARENT
 The design, v1, the reviews, the documentation and the video were made with Claude Code in the Claude desktop app. docs/JETBRAINS.md records which work was done where. Junie was not used.
