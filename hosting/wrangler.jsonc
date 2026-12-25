@@ -1,0 +1,10 @@
+// The hosted Burnlist: static files only, no Worker code and no GRID data. See build_site.py.
+{
+  "name": "burnlist",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./site",
+    // A missing file is a 404, never the app's page.
+    "not_found_handling": "none"
+  }
+}

@@ -30,3 +30,7 @@ video/node_modules/
 video/public/captures/
 video/public/audio/
 video/out/
+
+# The hosted version, made by hosting/build_site.py
+hosting/site/
+.wrangler/

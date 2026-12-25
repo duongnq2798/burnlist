@@ -1,0 +1,20 @@
+/* The bar above the app in the hosted version. Colours are written out: the example page has no app stylesheet. */
+body { margin: 0; background: #e9edf2; }
+.hosted {
+  max-width: 1680px; margin: 0 auto; padding: 0.75rem 1.25rem 0; color: #18202b; box-sizing: border-box;
+  font: 15px/1.45 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+.hosted p { margin: 0 0 0.5rem; }
+.hosted a { color: #2f5fd0; }
+.hosted-start { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
+.hosted a.hosted-load {
+  background: #18202b; color: #f7f9fb; border-radius: 4px; padding: 0.45rem 0.9rem; font-weight: 600; text-decoration: none;
+}
+.hosted a.hosted-load:hover { background: #2b3747; }
+/* Shown once the example is loaded (the address then ends in #example). */
+.hosted .hosted-try { display: none; }
+.hosted .hosted-try:target { display: block; border-left: 3px solid #e2701b; padding-left: 0.7rem; }
+/* The app's own "No GRID store found" line says to build one and reload, which cannot be done here. The bar says what
+   applies instead. Notices about the plan have role="status" and stay. */
+#root .notice:not([role]) { display: none; }
+.hosted:has(.hosted-try:target) .hosted-start span { display: none; }
