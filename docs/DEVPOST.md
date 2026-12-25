@@ -176,7 +176,7 @@ Match data is provided by GRID. League of Legends is a trademark of Riot Games, 
 ## If it existed before
 
 ```text
-Not applicable: the project is new. All of it was built during the submission period, and the history shows every step: https://github.com/duongnq2798/burnlist/commits/main
+Not applicable: the project is new. It was built during the submission period: the repository's first commit is dated 2026-12-14, and the history shows every step since: https://github.com/duongnq2798/burnlist/commits/main
 
 It uses open-source libraries (React, Vite, Vitest, pytest) and the official GRID data release.
 ```
@@ -222,10 +222,11 @@ PART B: SCOUTING AND REPLAY, WITH THE GRID DATA (about 360 MB to download, then 
    cd ../burnlist
 2. .venv\Scripts\python -m burnlist build
 3. .venv\Scripts\python -m burnlist serve, and reload the page.
-4. Press Replay a real series. The filter already reads Cloud9. Choose a series and a side.
-5. Read the opponent's bans, first picks and pools: only games before that series are counted.
+4. Press Replay a real series. The filter already reads Cloud9. Choose the LCS series of 2026-10-03, "as Cloud9 Kia": the one in the video.
+5. Read LYON's bans, first picks and pools: only games before that series are counted.
 6. Press Show the real game 1, then 2 and 3. The burned list grows and the pools strike out what is gone.
-7. Plan the same champion in two later games: the warning appears at once.
+7. Put Azir as mid in games 4 and 5: the warning appears at once.
+8. Press Enter game 5 draft and type Luc: Lucian is not offered, because he is burned.
 
 CHECKS
 - .venv\Scripts\python -m pytest: 49 tests on made-up feeds, no GRID data needed.
@@ -322,7 +323,7 @@ The full story, including the mistakes found and how each was caught: https://gi
 
 - Claude Code (Anthropic), in the Claude desktop app: the design, v1, each Air prompt, the review of every Air session, browser testing, the documentation, and the scripts that draw the diagrams and make the video.
 - Claude Agent in JetBrains Air (inside PyCharm): every change to the app after v1, in 18 sessions and 42 commits. The prompts are in docs/air/PROMPTS.md, word for word.
-- ElevenLabs: the AI voice (Eric, eleven_v3) and the Eleven Music instrumental in the demo video.
+- ElevenLabs: the AI voice (Eric, eleven_v3), its speech-to-text check and the Eleven Music instrumental in the demo video.
 
 What the owner decided: the category, the goal, the rules (no invented data, a count behind every rate), the open product questions, and what to publish.
 
