@@ -4,10 +4,6 @@ State of the README, docs and Devpost work on Burnlist. The repository and the D
 finished and agree with each other. Check against Git and the live
 page before relying on this file.
 
-**Not on Devpost yet:** the owner approved updating the page on 2026-12-25, but Cloudflare asked to verify a human first.
-From `docs/DEVPOST.md`, copy: the "Try it out" link, the demo URL, the story, testing, the technology requirement, AI tools, the
-PDF, and the `system-architecture` gallery picture (the old one says "Nothing hosted"). Read each back, then delete this note.
-
 ## Hosted board, 2026-12-25 (third session): live
 
 - Live at <https://burnlist.maatonbase.workers.dev>, with the example series at `/example/`. Deployed with the owner's
@@ -18,6 +14,9 @@ PDF, and the `system-architecture` gallery picture (the old one says "Nothing ho
   the example, a full draft by keyboard, 30 burned champions, export, import in a second browser and reload all worked,
   with no console message and no request to another site. No sideways scrolling at 375 px. `build_site.py` found nothing
   from the store in the files.
+- On Devpost since the same day, and read back: the link first under "Try it out", the demo URL, the story, testing, the
+  technology requirement, AI tools, the PDF (23 pages), and a new `system-architecture` picture in place of the old one,
+  which said "Nothing hosted".
 - To publish again: `docs/DEVELOPMENT.md`, "The hosted board". Always build with `hosting/build_site.py`, and ask the
   owner first.
 
@@ -57,7 +56,7 @@ Status after the last save: SUBMITTED, 5/5 steps. Public page: https://devpost.c
 
 | Part | State |
 |---|---|
-| Story, three "Try it out" links, nine gallery images with captions and order | Saved, read back |
+| Story, four "Try it out" links, nine gallery images with captions and order | Saved, read back |
 | If it existed before, demo URL, testing, technology requirement, methodology, AI tools | Saved, read back by length |
 | Judge guide PDF in "Upload a File" | Saved, shown as the current file |
 | Thumbnail (`docs/cover/cover.png`), contribution text | Saved, seen on the page |
