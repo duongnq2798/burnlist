@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "us": {
+    "name": "Team Alpha"
+  },
+  "them": {
+    "name": "Team Bravo"
+  },
+  "rules": {
+    "fearless": "hard",
+    "resetOnFinalGame": false,
+    "format": 5
+  },
+  "ourSides": [
+    "blue",
+    "red",
+    "blue",
+    "red",
+    "blue"
+  ],
+  "weDraftFirst": [
+    true,
+    false,
+    true,
+    false,
+    true
+  ],
+  "games": [
+    {
+      "gameNumber": 1,
+      "bans": [
+        "Yone",
+        "Kalista"
+      ],
+      "picks": {
+        "top": {
+          "main": "Rumble",
+          "backups": [
+            "Gnar"
+          ]
+        },
+        "jungle": {
+          "main": "Sejuani",
+          "backups": []
+        },
+        "mid": {
+          "main": "Azir",
+          "backups": [
+            "Syndra"
+          ]
+        },
+        "bot": {
+          "main": "Varus",
+          "backups": []
+        },
+        "support": {
+          "main": "Rakan",
+          "backups": []
+        }
+      },
+      "expectedOpponent": [
+        "Taliyah",
+        "Vi"
+      ],
+      "notes": "Spend Azir early, keep Syndra for game 2."
+    },
+    {
+      "gameNumber": 2,
+      "bans": [
+        "Kalista",
+        "Skarner"
+      ],
+      "picks": {
+        "top": {
+          "main": "Gnar",
+          "backups": []
+        },
+        "jungle": {
+          "main": "Viego",
+          "backups": [
+            "Maokai"
+          ]
+        },
+        "mid": {
+          "main": "Syndra",
+          "backups": [
+            "Hwei"
+          ]
+        },
+        "bot": {
+          "main": "Jinx",
+          "backups": []
+        },
+        "support": {
+          "main": "Braum",
+          "backups": []
+        }
+      },
+      "expectedOpponent": [
+        "Jayce",
+        "Orianna"
+      ],
+      "notes": ""
+    },
+    {
+      "gameNumber": 3,
+      "bans": [
+        "Kalista",
+        "Skarner"
+      ],
+      "picks": {
+        "top": {
+          "main": "Renekton",
+          "backups": [
+            "Ornn"
+          ]
+        },
+        "jungle": {
+          "main": "Sejuani",
+          "backups": [
+            "Maokai"
+          ]
+        },
+        "mid": {
+          "main": "Galio",
+          "backups": [
+            "Hwei"
+          ]
+        },
+        "bot": {
+          "main": "Ashe",
+          "backups": [
+            "Corki"
+          ]
+        },
+        "support": {
+          "main": "Rell",
+          "backups": []
+        }
+      },
+      "expectedOpponent": [
+        "Aurora",
+        "K'Sante"
+      ],
+      "notes": "First pick is ours: take Aurora or ban it."
+    },
+    {
+      "gameNumber": 4,
+      "bans": [
+        "Yone"
+      ],
+      "picks": {
+        "top": {
+          "main": "Ornn",
+          "backups": [
+            "Aatrox"
+          ]
+        },
+        "jungle": {
+          "main": "Wukong",
+          "backups": [
+            "Maokai"
+          ]
+        },
+        "mid": {
+          "main": "Aurora",
+          "backups": [
+            "Hwei"
+          ]
+        },
+        "bot": {
+          "main": "Ashe",
+          "backups": [
+            "Aphelios"
+          ]
+        },
+        "support": {
+          "main": "Alistar",
+          "backups": []
+        }
+      },
+      "expectedOpponent": [
+        "Caitlyn"
+      ],
+      "notes": ""
+    },
+    {
+      "gameNumber": 5,
+      "bans": [
+        "Neeko"
+      ],
+      "picks": {
+        "top": {
+          "main": "Gwen",
+          "backups": []
+        },
+        "jungle": {
+          "main": "Skarner",
+          "backups": []
+        },
+        "mid": {
+          "main": "Yone",
+          "backups": [
+            "Viktor"
+          ]
+        },
+        "bot": {
+          "main": "Aphelios",
+          "backups": [
+            "Xayah"
+          ]
+        },
+        "support": {
+          "main": "Renata Glasc",
+          "backups": []
+        }
+      },
+      "expectedOpponent": [],
+      "notes": "Forty champions are gone by now."
+    }
+  ],
+  "played": [
+    {
+      "number": 1,
+      "first": "Team Alpha",
+      "second": "Team Bravo",
+      "blue": "Team Alpha",
+      "actions": [
+        "Yone",
+        "K'Sante",
+        "Kalista",
+        "Aurora",
+        "Skarner",
+        "Maokai",
+        "Azir",
+        "Taliyah",
+        "Vi",
+        "Sejuani",
+        "Rumble",
+        "Ambessa",
+        "Jhin",
+        "Corki",
+        "Alistar",
+        "Leona",
+        "Kai'Sa",
+        "Varus",
+        "Rakan",
+        "Nautilus"
+      ],
+      "source": "manual"
+    },
+    {
+      "number": 2,
+      "first": "Team Bravo",
+      "second": "Team Alpha",
+      "blue": "Team Bravo",
+      "actions": [
+        "Yone",
+        "Kalista",
+        "Aurora",
+        "Skarner",
+        "Neeko",
+        "K'Sante",
+        "Jayce",
+        "Gnar",
+        "Viego",
+        "Xin Zhao",
+        "Orianna",
+        "Syndra",
+        "Ashe",
+        "Caitlyn",
+        "Alistar",
+        "Rell",
+        "Jinx",
+        "Ezreal",
+        "Leona",
+        "Braum"
+      ],
+      "source": "manual"
+    }
+  ],
+  "opponentLineup": []
+}

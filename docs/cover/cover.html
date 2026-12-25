@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Devpost thumbnail (3:2), 1200x800. Render: python docs/cover/cover.py. Fonts come from docs/diagrams/node_modules (npm ci there). -->
+<html lang="en"><meta charset="utf-8"><title>Burnlist cover</title>
+<style>
+@font-face{font-family:Barlow;font-weight:600;src:url(../diagrams/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:100 900;src:url(../diagrams/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:800px;background:#e9ecf1;color:#18202b;font-family:Inter;position:relative;overflow:hidden}
+.brand{position:absolute;left:56px;top:46px;font:600 46px/1 Barlow}.brand i{display:inline-block;width:13px;height:13px;border-radius:50%;background:#e2701b;margin-left:6px;vertical-align:22px}
+.event{position:absolute;right:56px;top:58px;font-size:18px;color:#4c5868}
+h1{position:absolute;left:56px;top:128px;font:600 84px/82px Barlow;letter-spacing:-.005em}
+.lead{position:absolute;left:768px;top:138px;width:376px;font-size:21px;line-height:30px;color:#36414f}
+.board{position:absolute;left:56px;right:56px;top:350px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.game{height:318px;background:#f9fafc;border:1.5px solid #c8d0da;border-top:5px solid #18202b;border-radius:10px;padding:14px 16px;position:relative}
+.game h2{font:600 28px/1 Barlow}.game b{position:absolute;left:16px;bottom:44px;font:600 66px/1 Barlow;color:#e2701b}.game.zero b{color:#18202b}
+.game small{position:absolute;left:16px;bottom:16px;font-size:16px;color:#4c5868}
+.ticks{display:grid;grid-template-columns:repeat(10,1fr);gap:9px 5px;margin-top:20px}.ticks u{height:16px;border-radius:3px;background:#e2701b}
+.foot{position:absolute;left:56px;right:56px;bottom:42px;display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:500}
+.foot span{color:#36414f}.foot .cta{background:#18202b;color:#fff;border-radius:9px;padding:13px 20px}
+</style>
+<div class="brand">Burnlist<i></i></div><div class="event">Cloud9 × JetBrains · Sky's The Limit 2026</div>
+<h1>Plan the whole series,<br>not just the next game.</h1>
+<p class="lead">A Fearless Draft board for League of Legends coaches. It tracks every burned champion and flags the plans that no longer work.</p>
+<div class="board" id="board"></div>
+<div class="foot"><span>Bo5, hard Fearless: ten more champions burn after every game</span><span class="cta">Watch the 2:33 demo</span></div>
+<script>
+board.innerHTML=[0,10,20,30,40].map((n,i)=>`<div class="game${n?'':' zero'}"><h2>Game ${i+1}</h2><div class="ticks">${'<u></u>'.repeat(n)}</div><b>${n}</b><small>burned before it</small></div>`).join('')
+</script>
+</html>
