@@ -38,6 +38,9 @@ agent (JetBrains Air, Junie, Claude Agent, Codex) and to people.
 | `web/src/ui/` | React screens |
 | `tests/` | pytest suite, synthetic inputs only (`tests/feedkit.py` builds feeds) |
 | `docs/superpowers/` | design and implementation plans |
+| `docs/diagrams/`, `docs/screenshots/`, `docs/cover/`, `docs/judge-guide/` | pictures and the judge guide PDF, each made by the script in its folder; screenshots use made-up teams and no GRID data |
+| `docs/examples/` | a made-up plan to import, no GRID data |
+| `docs/DEVPOST.md` | the text on the Devpost page; change both together |
 
 ## Run
 
