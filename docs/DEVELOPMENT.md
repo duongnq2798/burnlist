@@ -37,6 +37,20 @@ The components have few decisions of their own. What a key does, what a notice s
 - **The store:** change `burnlist/store.py` and the check in `web/src/data/store.ts` together, and raise the version if old stores no longer fit.
 - **The plan:** `web/src/plan/model.ts`, with its check in `storage.ts`. Plans saved in browsers and files must still open.
 
+## The hosted board
+
+```powershell
+cd web
+npm run build
+cd ..
+.venv\Scripts\python hosting/build_site.py         # makes hosting/site and checks it for GRID data
+.venv\Scripts\python -m pytest hosting             # 12 tests, with a made-up app and store
+npx wrangler dev -c hosting/wrangler.jsonc         # look at it locally
+npx wrangler deploy -c hosting/wrangler.jsonc      # publish (the owner's Cloudflare account)
+```
+
+Build it on a machine that has the store (`.cache/store.json`): without one there is nothing to search the files for, and the script says so.
+
 ## Before you commit
 
 ```powershell

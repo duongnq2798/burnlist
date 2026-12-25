@@ -6,7 +6,8 @@
 "Air 7") `f2589c3`, `8c0cd0b` (prompt "Air 8") `e836548`, `c6c7f91` (prompt "Air 9") `b86a091`, `1a50fe2` (prompt "Air 10") `329207e` (prompt "Air 11"), `b79564e`, `644ff32` (prompt "Air 12"), `6281bb7`, `eb40137` (prompt "Air 13"), `1524075`, `b9129fd` (prompt "Air 14"), `21fd5ad`, `3d01de1` (prompt "Air 15"), `184b872`, `a10c988` (prompt "Air 16"), `a5fc84a`, `b4c1147` (prompt "Air 17") and `8be7530`, `2ed83a4`, `4a8da13` (prompt "Air 18") were made by the Claude Agent in JetBrains Air. Everything up to commit `3e66665`, and the prompts, were written by
 Claude Code in the Claude desktop app. The shared run configurations in
 `.idea/runConfigurations/` (`Burnlist: build`, `serve`, `tests`, `check`) and `AGENTS.md` were written outside
-the IDE, to prepare the project for PyCharm and JetBrains Air. This file records what actually happened, with
+the IDE, to prepare the project for PyCharm and JetBrains Air. So was `hosting/` (2026-12-25, Claude Code), which
+publishes the built app unchanged. This file records what actually happened, with
 evidence, and never claims usage that did not happen.
 
 ## Log

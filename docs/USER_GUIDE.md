@@ -1,10 +1,10 @@
 # User guide
 
-For coaches and analysts: how to take a series from the first plan to the last draft. To install Burnlist, see [Run it](../README.md#run-it). To see it in use, watch the [demo video (2:33)](https://youtu.be/Fcey_B5Mzmw).
+For coaches and analysts: how to take a series from the first plan to the last draft. To try the board without installing, open the [hosted board](https://HOSTED-URL/example/); to install Burnlist, see [Run it](../README.md#run-it). To see it in use, watch the [demo video (2:33)](https://youtu.be/Fcey_B5Mzmw).
 
 <img src="diagrams/user-flow.svg" width="100%" alt="User flow: set up the series, scout them, plan every game, enter the draft after a game, see what burned, fix the plan, go on to the next game, export the plan. Or replay a real series.">
 
-The pictures below show the app without the GRID data. The teams are made up and the drafts were typed by hand. To follow along, press **Import plan** and choose [`docs/examples/example-plan.json`](examples/example-plan.json).
+The pictures below show the app without the GRID data. The teams are made up and the drafts were typed by hand. To follow along, open the [hosted board with this series](https://HOSTED-URL/example/), or press **Import plan** in your own install and choose [`docs/examples/example-plan.json`](examples/example-plan.json).
 
 ## 1. Set up the series
 

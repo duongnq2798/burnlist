@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://HOSTED-URL/example/"><b>Try the board online</b></a> ·
   <a href="https://youtu.be/Fcey_B5Mzmw"><b>Watch the demo (2:33)</b></a> ·
   <a href="#run-it"><b>Run it</b></a> ·
   <a href="docs/USER_GUIDE.md">User guide</a> ·
@@ -25,7 +26,7 @@ Built for the Cloud9 × JetBrains *Sky's The Limit* Hackathon 2026, Category 2 (
 
 <img src="docs/screenshots/plan-board.png" width="100%" alt="The plan board of a Bo5 between two made-up teams. Games 1 and 2 are entered, their twenty picks are struck through at the top, and games 3 and 4 show three warnings about picks that no longer work.">
 
-<sub>The real app, running without the GRID data. The teams are made up and the drafts were typed by hand; you can load this series yourself from <a href="docs/examples/example-plan.json">example-plan.json</a>.</sub>
+<sub>The real app, running without the GRID data. The teams are made up and the drafts were typed by hand; <a href="https://HOSTED-URL/example/">open this series in your browser</a>, or load it from <a href="docs/examples/example-plan.json">example-plan.json</a>.</sub>
 
 ## The problem
 
@@ -55,7 +56,9 @@ The [user guide](docs/USER_GUIDE.md) walks through each step, with every key.
 
 ## Run it
 
-You need **Python 3.14 or newer**, **Node.js 20 or newer** and **Git**. There are no accounts and no API keys. Burnlist was developed and tested on Windows; the macOS and Linux commands are the same steps, not yet tried there.
+**Nothing to install:** the [hosted board](https://HOSTED-URL/example/) opens the example series in your browser. The rules, draft entry, the warnings and plan files all work there, and your plans stay in your browser. It has no GRID data, so scouting and replay are only in the [video](https://youtu.be/Fcey_B5Mzmw?t=28) and in your own install.
+
+To install it, you need **Python 3.14 or newer**, **Node.js 20 or newer** and **Git**. There are no accounts and no API keys. Burnlist was developed and tested on Windows; the macOS and Linux commands are the same steps, not yet tried there.
 
 ### 1. Install and start: the board, without any data
 
@@ -90,7 +93,7 @@ Open <http://127.0.0.1:8770>. To see a series in progress at once, press **Impor
 
 ### 2. Add the GRID data: scouting and replay
 
-The data licence does not allow publishing the data or anything built from it, so it is not in this repository and there is no hosted version. Put the official repository **next to** the `burnlist` folder; its `lol` folder is about 360 MB. Stop the server (Ctrl+C), then, from the `burnlist` folder:
+The data licence does not allow publishing the data or anything built from it, so it is not in this repository and not in the hosted board. Put the official repository **next to** the `burnlist` folder; its `lol` folder is about 360 MB. Stop the server (Ctrl+C), then, from the `burnlist` folder:
 
 ```bash
 cd ..
@@ -181,7 +184,7 @@ How each number is counted, and what it cannot tell you: [METHOD](docs/METHOD.md
 | Vite | Building the app | One command, and a small result: 67 kB of JavaScript, gzipped |
 | pytest, Vitest | Tests | Fast, and need no GRID data |
 
-**JetBrains tools.** The Claude Agent in JetBrains Air, inside PyCharm, made every change to the app after v1: 18 sessions and 42 commits. PyCharm holds the interpreter and four shared run configurations. What was done where, with screenshots and reviews: [JETBRAINS](docs/JETBRAINS.md). Every prompt, word for word: [PROMPTS](docs/air/PROMPTS.md).
+**JetBrains tools.** The Claude Agent in JetBrains Air, inside PyCharm, made every change to the app after v1: 18 sessions and 42 commits. PyCharm holds the interpreter and four shared run configurations. The hosted board uses that app unchanged; the bar above it and its build (`hosting/`) were made with Claude Code. What was done where, with screenshots and reviews: [JETBRAINS](docs/JETBRAINS.md). Every prompt, word for word: [PROMPTS](docs/air/PROMPTS.md).
 
 ## Project structure
 
@@ -194,6 +197,7 @@ web/src/
   data/         loading and checking the store; champion, team and player names
   ui/           the React screens and their tested decisions
 tests/          Python tests, on made-up feeds only
+hosting/        the hosted board: its build, the bar above the app, the check for GRID data
 docs/           guides, diagrams, screenshots, an example plan, the JetBrains log
 video/          the source of the demo video
 ```
@@ -202,6 +206,7 @@ video/          the source of the demo video
 
 ```powershell
 .venv\Scripts\python -m pytest            # 49 tests
+.venv\Scripts\python -m pytest hosting    # 12 tests of the hosted build
 .venv\Scripts\python -m burnlist check    # fails if any data file is tracked by Git
 cd web
 npm test                                  # 258 tests
@@ -221,7 +226,7 @@ In PyCharm, `Burnlist: build`, `serve`, `tests` and `check` are shared run confi
 ## Licence
 
 - **Code:** [MIT](LICENSE). It does not cover the GRID data.
-- **Match data:** provided by GRID, licensed for this hackathon only. It may not be redistributed or used commercially. This repository contains no GRID data and no file built from it, and `python -m burnlist check` guards against committing one. The docs quote a few aggregate counts as results of the project, for example the build summary above.
+- **Match data:** provided by GRID, licensed for this hackathon only. It may not be redistributed or used commercially. This repository and the hosted board contain no GRID data and no file built from it, and `python -m burnlist check` guards against committing one. The docs quote a few aggregate counts as results of the project, for example the build summary above.
 - **Champion names** are used as names only; no Riot Games artwork is included.
 
 League of Legends is a trademark of Riot Games, Inc. This project is not endorsed by Riot Games, GRID, Cloud9 or JetBrains.

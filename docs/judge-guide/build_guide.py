@@ -80,10 +80,11 @@ a{color:#2f5fd0;text-decoration:none}section{break-before:page}.cover img{margin
 
 def main() -> None:
     links = [
+        ("Try the board online, nothing to install", "https://HOSTED-URL/example/"),
         ("Demo video (2:33)", "https://youtu.be/Fcey_B5Mzmw"),
         ("Source code (MIT)", REPO),
         ("Install steps", REPO + "#run-it"),
-        ("Example plan to import, no data needed", BLOB + "docs/examples/example-plan.json"),
+        ("The example plan as a file", BLOB + "docs/examples/example-plan.json"),
         ("AI workflow story (bonus)", BLOB + "AI_SHOWCASE.md"),
         ("JetBrains session log", BLOB + "docs/JETBRAINS.md"),
         ("Every JetBrains Air prompt", BLOB + "docs/air/PROMPTS.md"),

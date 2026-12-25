@@ -87,7 +87,7 @@ def system() -> Canvas:
     c.band(24, 96, 952, 128, "FILES YOU SUPPLY", "Optional. Without them the board, the rules and draft entry still work.")
     c.box("index", 40, 132, 456, 78, "input", "Series list", "745 series, with event, stage and date", "lol/series.csv")
     c.box("feeds", 504, 132, 456, 78, "input", "GRID match feeds", "One compressed event stream per series", "lol/events_*_grid.jsonl.zst")
-    c.band(24, 262, 952, 430, "ONE COMPUTER", "Nothing hosted, no account, no upload. The app calls only its own local server.",
+    c.band(24, 262, 952, 430, "ONE COMPUTER", "The match data stays here: no account, no upload. The app calls only its own local server.",
            dash=True, stroke=STRONG, ly=679)
     W, H = 262, 142
     c.box("build", 40, 286, W, H, "code", "Build", "Takes each session's final state, keeps games with a full draft, counts every skip.", "python -m burnlist build")

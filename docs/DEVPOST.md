@@ -11,10 +11,10 @@ the figures in the video, and from the test runs of 2026-12-25.
 | Tagline | A Fearless Draft board for League of Legends coaches: plan the whole series, enter each draft in a minute, and scout what the opponent still has left. |
 | Category | Category 2: League of Legends (Modular Draft Organizer supporting Fearless Draft rules) |
 | Built with | python, typescript, react, vite, vitest, pytest, pycharm, jetbrains-air, claude, grid-esports-data |
-| Try it out | https://github.com/duongnq2798/burnlist · https://github.com/duongnq2798/burnlist#run-it · https://github.com/duongnq2798/burnlist/blob/main/docs/USER_GUIDE.md |
+| Try it out | https://HOSTED-URL/example/ · https://github.com/duongnq2798/burnlist · https://github.com/duongnq2798/burnlist#run-it · https://github.com/duongnq2798/burnlist/blob/main/docs/USER_GUIDE.md |
 | Video | https://youtu.be/Fcey_B5Mzmw (2:33) |
 | Repository | https://github.com/duongnq2798/burnlist |
-| Demo or test build | https://github.com/duongnq2798/burnlist#run-it |
+| Demo or test build | https://HOSTED-URL/example/ |
 | Bonus prize | https://github.com/duongnq2798/burnlist/blob/main/AI_SHOWCASE.md |
 
 # Project story
@@ -22,15 +22,16 @@ the figures in the video, and from the test runs of 2026-12-25.
 <!-- story:start -->
 ## Start here
 
+- 🕹️ **Try the board now, nothing to install:** [HOSTED-URL/example](https://HOSTED-URL/example/). It opens a Bo5 between two made-up teams, two games in
 - 🎬 **Demo video (2:33):** [youtu.be/Fcey_B5Mzmw](https://youtu.be/Fcey_B5Mzmw)
 - 💻 **Source code (MIT):** [github.com/duongnq2798/burnlist](https://github.com/duongnq2798/burnlist)
-- ▶️ **Run it on your machine:** [install steps](https://github.com/duongnq2798/burnlist#run-it). The board works without any data: import the [example plan](https://github.com/duongnq2798/burnlist/blob/main/docs/examples/example-plan.json) and you are in game 3 of a Bo5
+- ▶️ **Run it on your machine:** [install steps](https://github.com/duongnq2798/burnlist#run-it). With the official GRID data, this adds scouting and replay
 - 📘 **User guide:** [every screen, warning and key](https://github.com/duongnq2798/burnlist/blob/main/docs/USER_GUIDE.md)
 - 🧭 **Architecture:** [diagrams, modules, decisions](https://github.com/duongnq2798/burnlist/blob/main/docs/ARCHITECTURE.md)
 - 📐 **Method:** [what is counted, and what it cannot tell you](https://github.com/duongnq2798/burnlist/blob/main/docs/METHOD.md)
 - 🤖 **AI workflow story (bonus):** [AI_SHOWCASE.md](https://github.com/duongnq2798/burnlist/blob/main/AI_SHOWCASE.md) · [JetBrains session log](https://github.com/duongnq2798/burnlist/blob/main/docs/JETBRAINS.md) · [every Air prompt, word for word](https://github.com/duongnq2798/burnlist/blob/main/docs/air/PROMPTS.md)
 
-There is no hosted version on purpose: the GRID data licence does not allow publishing the data or anything built from it. The video shows the real app on the official data, and the README builds the same thing on your computer.
+The hosted board has the rules, draft entry, the warnings and plan files, but no scouting or replay: the GRID data licence does not allow publishing the data or anything built from it. The video shows the full app on the official data, and the README builds the same thing on your computer.
 
 ![Burnlist: under hard Fearless ten more champions are burned after every game, forty before game 5](https://raw.githubusercontent.com/duongnq2798/burnlist/main/docs/diagrams/png/hero.png)
 
@@ -68,7 +69,7 @@ There are only a few minutes between games to answer that. I wanted a board that
 
 ![The plan board of a Bo5 between two made-up teams: twenty burned champions at the top, two entered games, and three warnings about later picks](https://raw.githubusercontent.com/duongnq2798/burnlist/main/docs/screenshots/plan-board.png)
 
-*The real app without GRID data: made-up teams, drafts typed by hand. This is the example plan linked above.*
+*The real app without GRID data: made-up teams, drafts typed by hand. [Open this series in your browser](https://HOSTED-URL/example/).*
 
 **Each part**
 
@@ -139,7 +140,7 @@ The video replays Cloud9 Kia against LYON (LCS, 3 October 2026) from Cloud9's si
 4. Review it outside the IDE: read the diff, run every test again, and repeat the check in the app.
 5. Whatever the review finds becomes the next prompt.
 
-**What was not done in JetBrains tools:** the design, v1, the reviews, the documentation and the video were made with Claude Code in the Claude desktop app. Junie was not used.
+**What was not done in JetBrains tools:** the design, v1, the reviews, the documentation, the video and the hosted page around the unchanged app were made with Claude Code in the Claude desktop app. Junie was not used.
 
 ## Challenges I ran into
 
@@ -152,7 +153,7 @@ The video replays Cloud9 Kia against LYON (LCS, 3 October 2026) from Cloud9's si
 ## Accomplishments that I'm proud of
 
 - A full Bo5 can be run from the keyboard, with the burned list and the warnings up to date after every game.
-- The board is useful on its own, with no data and no account.
+- The board is useful on its own, with no data and no account, so anyone can open it from a link.
 - The record is honest: every JetBrains Air session, its commits, its review and the mistakes found are in the repository.
 
 ## What I learned
@@ -185,18 +186,26 @@ It uses open-source libraries (React, Vite, Vitest, pytest) and the official GRI
 
 ```text
 QUICK LINKS
+- Try the board now, nothing to install: https://HOSTED-URL/example/
 - Demo video (2:33), the same flow as below: https://youtu.be/Fcey_B5Mzmw
 - Source code: https://github.com/duongnq2798/burnlist
 - Install steps with copy buttons: https://github.com/duongnq2798/burnlist#run-it
 - User guide and fixes for common problems: https://github.com/duongnq2798/burnlist/blob/main/docs/USER_GUIDE.md
 - The attached PDF holds the guide, the architecture and the method in one file.
 
-No credentials, accounts or API keys are needed. The GRID data licence does not allow hosting the data or anything built from it, so Burnlist runs on your machine. Part A needs no data at all.
+No credentials, accounts or API keys are needed. The GRID data licence does not allow hosting the data or anything built from it, so the hosted board has no scouting or replay. Those run on your machine (part B).
 
-YOU NEED
+IN ONE MINUTE, IN YOUR BROWSER
+1. Open https://HOSTED-URL/example/ : a Bo5 between two made-up teams, two games in.
+2. Read the three warnings in games 3 and 4. Change a pick and watch its warning go.
+3. Press Enter game 3 draft. Type Azir: it was picked in game 1, so it is not offered. Type a free champion and press Enter; it moves to the next slot.
+4. Press Escape and choose Discard, then press New series to see the rules: hard Fearless, soft Fearless, standard draft, and the last-game option.
+Your plans stay in your browser. Export plan and Import plan move them as a file.
+
+TO INSTALL IT, YOU NEED
 Python 3.14 or newer, Node.js 20 or newer, Git. Developed and tested on Windows; the macOS and Linux commands are the same steps, not yet tried there.
 
-PART A: THE BOARD, WITHOUT DATA (a few minutes, most of it downloads)
+PART A: THE SAME BOARD ON YOUR MACHINE (a few minutes, most of it downloads)
 1. Install (Windows PowerShell):
    git clone https://github.com/duongnq2798/burnlist.git
    cd burnlist
@@ -209,10 +218,7 @@ PART A: THE BOARD, WITHOUT DATA (a few minutes, most of it downloads)
    .venv\Scripts\python -m burnlist serve
    macOS or Linux: python3.14 -m venv .venv, then .venv/bin/python instead of .venv\Scripts\python.
 2. Open http://127.0.0.1:8770
-3. Press Import plan and choose docs/examples/example-plan.json: a Bo5 between two made-up teams, two games in.
-4. Read the three warnings in games 3 and 4. Change a pick and watch its warning go.
-5. Press Enter game 3 draft. Type a champion and press Enter; it moves to the next slot. Type one from the burned list: it is not offered.
-6. Press Escape and choose Discard, then press New series to see the rules: hard Fearless, soft Fearless, standard draft, and the last-game option.
+3. Press Import plan and choose docs/examples/example-plan.json: the same series as on the hosted board.
 
 PART B: SCOUTING AND REPLAY, WITH THE GRID DATA (about 360 MB to download, then a 3 to 4 minute build)
 1. In the folder that holds burnlist:
@@ -231,6 +237,7 @@ PART B: SCOUTING AND REPLAY, WITH THE GRID DATA (about 360 MB to download, then 
 CHECKS
 - .venv\Scripts\python -m pytest: 49 tests on made-up feeds, no GRID data needed.
 - In web/: npm test runs 258 frontend tests.
+- .venv\Scripts\python -m pytest hosting: 12 tests of the hosted build and its check for GRID data.
 - .venv\Scripts\python -m burnlist check: fails if a data file is tracked by Git.
 - In PyCharm: the run configurations Burnlist: build, serve, tests and check.
 
@@ -268,7 +275,7 @@ HOW WE WORKED
 Most prompts described two problems, usually seen in the running app (the first ones came from the review of v1), and asked for the test first. Air fixed them, about one commit for each problem. Every session was then reviewed outside the IDE: the diff was read, all tests were run again and the change was checked in the app or on the data.
 
 TO BE TRANSPARENT
-The design, v1, the reviews, the documentation and the video were made with Claude Code in the Claude desktop app. docs/JETBRAINS.md records which work was done where. Junie was not used.
+The design, v1, the reviews, the documentation, the video and the hosted page (hosting/, which uses the app unchanged) were made with Claude Code in the Claude desktop app. docs/JETBRAINS.md records which work was done where. Junie was not used.
 ```
 
 ## Methodology
@@ -321,7 +328,7 @@ A Fearless series is one plan across up to five drafts. Burnlist keeps that plan
 ```text
 The full story, including the mistakes found and how each was caught: https://github.com/duongnq2798/burnlist/blob/main/AI_SHOWCASE.md
 
-- Claude Code (Anthropic), in the Claude desktop app: the design, v1, each Air prompt, the review of every Air session, browser testing, the documentation, and the scripts that draw the diagrams and make the video.
+- Claude Code (Anthropic), in the Claude desktop app: the design, v1, each Air prompt, the review of every Air session, browser testing, the documentation, the scripts that draw the diagrams and make the video, and the hosted page around the unchanged app.
 - Claude Agent in JetBrains Air (inside PyCharm): every change to the app after v1, in 18 sessions and 42 commits. The prompts are in docs/air/PROMPTS.md, word for word.
 - ElevenLabs: the AI voice (Eric, eleven_v3), its speech-to-text check and the Eleven Music instrumental in the demo video.
 

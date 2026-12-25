@@ -47,6 +47,10 @@ There is no API to speak of. The server listens on 127.0.0.1 only and answers `G
 | A file of the built app | That file |
 | Any other path | The app's page; 404 for a path that leads outside the app's folder |
 
+## The hosted board
+
+[HOSTED-URL](https://HOSTED-URL) serves static files only, with no server code. `hosting/build_site.py` makes them: it copies the built app unchanged and adds a bar that offers the example series and says what is missing. A small script answers the app's request for the store with "not found" inside the page, so the app runs as it does with no store. The build stops if a file does not belong, if an app file differs from `web/dist`, or if a value from the local store appears in a file.
+
 ## What is stored, and where
 
 | What | Where | Notes |
@@ -73,7 +77,7 @@ The app checks every field it reads before it counts anything, and names the fir
 
 | Decision | Why | What it costs |
 |---|---|---|
-| Runs on the coach's machine | The GRID licence forbids publishing the data or anything derived from it. It also keeps a team's plans private | No public link to click |
+| Runs on the coach's machine | The GRID licence forbids publishing the data or anything derived from it. It also keeps a team's plans private | The hosted board has no scouting or replay |
 | The board works without data | The rules and the plan are the core; a team may have no GRID access | Two modes to test |
 | Counting in the browser | A coach changes the window and sees new numbers at once. The store is small enough | The first load reads the whole store |
 | One rules engine | The board, draft entry and the pools cannot disagree about what is burned | Every rule has to fit one function |

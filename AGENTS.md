@@ -10,6 +10,7 @@ agent (JetBrains Air, Junie, Claude Agent, Codex) and to people.
   store (`.cache/store.json`), anything under `.cache/`, or the sibling `stl-hackathon-2026-grid-starter/` folder.
   The data licence forbids redistribution. Run `python -m burnlist check` before every commit; it fails if a data
   file is tracked. Stage files by name, never `git add -A` or `git add .`.
+- **Publish a hosted build that did not come from `hosting/build_site.py`**: it is what checks the files for GRID data.
 - **Invent or simulate data and present it as real.** Tests use synthetic feeds and stores with made-up IDs
   (`T-ALPHA`, `P-A1`); the app shows only counted games.
 - **Claim a tool, test or result that did not happen**, in code comments, docs or commit messages.
@@ -36,6 +37,7 @@ agent (JetBrains Air, Junie, Claude Agent, Codex) and to people.
 | `web/src/stats/` | counts and Wilson intervals over a window of games (pure functions) |
 | `web/src/plan/`, `web/src/data/` | series plan model, local storage and export, champion list, store types |
 | `web/src/ui/` | React screens |
+| `hosting/` | the hosted board: `build_site.py` copies the built app unchanged, adds a bar above it, and refuses GRID data |
 | `tests/` | pytest suite, synthetic inputs only (`tests/feedkit.py` builds feeds) |
 | `docs/superpowers/` | design and implementation plans |
 | `docs/diagrams/`, `docs/screenshots/`, `docs/cover/`, `docs/judge-guide/` | pictures and the judge guide PDF, each made by the script in its folder; screenshots use made-up teams and no GRID data |
