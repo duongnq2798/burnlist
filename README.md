@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://HOSTED-URL/example/"><b>Try the board online</b></a> ·
+  <a href="https://burnlist.maatonbase.workers.dev/example/"><b>Try the board online</b></a> ·
   <a href="https://youtu.be/Fcey_B5Mzmw"><b>Watch the demo (2:33)</b></a> ·
   <a href="#run-it"><b>Run it</b></a> ·
   <a href="docs/USER_GUIDE.md">User guide</a> ·
@@ -26,7 +26,7 @@ Built for the Cloud9 × JetBrains *Sky's The Limit* Hackathon 2026, Category 2 (
 
 <img src="docs/screenshots/plan-board.png" width="100%" alt="The plan board of a Bo5 between two made-up teams. Games 1 and 2 are entered, their twenty picks are struck through at the top, and games 3 and 4 show three warnings about picks that no longer work.">
 
-<sub>The real app, running without the GRID data. The teams are made up and the drafts were typed by hand; <a href="https://HOSTED-URL/example/">open this series in your browser</a>, or load it from <a href="docs/examples/example-plan.json">example-plan.json</a>.</sub>
+<sub>The real app, running without the GRID data. The teams are made up and the drafts were typed by hand; <a href="https://burnlist.maatonbase.workers.dev/example/">open this series in your browser</a>, or load it from <a href="docs/examples/example-plan.json">example-plan.json</a>.</sub>
 
 ## The problem
 
@@ -56,7 +56,7 @@ The [user guide](docs/USER_GUIDE.md) walks through each step, with every key.
 
 ## Run it
 
-**Nothing to install:** the [hosted board](https://HOSTED-URL/example/) opens the example series in your browser. The rules, draft entry, the warnings and plan files all work there, and your plans stay in your browser. It has no GRID data, so scouting and replay are only in the [video](https://youtu.be/Fcey_B5Mzmw?t=28) and in your own install.
+**Nothing to install:** the [hosted board](https://burnlist.maatonbase.workers.dev/example/) opens the example series in your browser. The rules, draft entry, the warnings and plan files all work there, and your plans stay in your browser. It has no GRID data, so scouting and replay are only in the [video](https://youtu.be/Fcey_B5Mzmw?t=28) and in your own install.
 
 To install it, you need **Python 3.14 or newer**, **Node.js 20 or newer** and **Git**. There are no accounts and no API keys. Burnlist was developed and tested on Windows; the macOS and Linux commands are the same steps, not yet tried there.
 

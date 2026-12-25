@@ -4,25 +4,18 @@ State of the README, docs and Devpost work on Burnlist. The repository and the D
 finished and agree with each other. Check against Git and the live
 page before relying on this file.
 
-## Hosted board, 2026-12-25 (third session): built, NOT online yet
+## Hosted board, 2026-12-25 (third session): live
 
-- Branch `hosted-demo` (pushed): `hosting/`, the built app unchanged with a bar above it and a link, `/example/`, that
-  loads the example series. No file under `web/src/` or `burnlist/` changed, so "Air made every change after v1" holds.
-- Branch `hosted-demo-text` (this one, local only): every text that a hosted board changes, with `https://HOSTED-URL`
-  where the address goes. Do not push it before the site is live.
-- Checked on the build, served by `wrangler dev`: the example, a full draft by keyboard, 30 burned champions, export,
-  import and reload, in Chromium at 1366x768 and 375x812, with no console message and no request to another site. 49 pytest,
-  258 Vitest and 12 hosting tests passed. `build_site.py` found nothing from the store in the nine files.
-
-After the owner says yes to publishing:
-
-1. `python hosting/build_site.py`, then `npx wrangler deploy -c hosting/wrangler.jsonc`. It makes a new Worker named
-   `burnlist` on the owner's Cloudflare account.
-2. Open the live address and `/example/`; `/data/store.json` must answer 404.
-3. Replace `HOSTED-URL` everywhere (`git grep HOSTED-URL`), run `python docs/judge-guide/build_guide.py`, merge both
-   branches into `main` and push.
-4. Devpost: the "Try it out" link, demo URL, story, testing, technology requirement, AI tools, the PDF, and the
-   `system-architecture` gallery image (it says "Nothing hosted"). Read each back.
+- Live at <https://burnlist.maatonbase.workers.dev>, with the example series at `/example/`. Deployed with the owner's
+  approval as version `b91d5120`: a new Worker named `burnlist` on the owner's Cloudflare account, static files only.
+- `hosting/` holds it: the built app unchanged with a bar above it. No file under `web/src/` or `burnlist/` changed, so
+  "Air made every change after v1" holds.
+- Checked on the live site: the nine files are byte-for-byte the build, `/data/store.json` answers 404, and in Chromium
+  the example, a full draft by keyboard, 30 burned champions, export, import in a second browser and reload all worked,
+  with no console message and no request to another site. No sideways scrolling at 375 px. `build_site.py` found nothing
+  from the store in the files.
+- To publish again: `docs/DEVELOPMENT.md`, "The hosted board". Always build with `hosting/build_site.py`, and ask the
+  owner first.
 
 ## Corrections of 2026-12-25 (second session)
 

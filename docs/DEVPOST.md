@@ -11,10 +11,10 @@ the figures in the video, and from the test runs of 2026-12-25.
 | Tagline | A Fearless Draft board for League of Legends coaches: plan the whole series, enter each draft in a minute, and scout what the opponent still has left. |
 | Category | Category 2: League of Legends (Modular Draft Organizer supporting Fearless Draft rules) |
 | Built with | python, typescript, react, vite, vitest, pytest, pycharm, jetbrains-air, claude, grid-esports-data |
-| Try it out | https://HOSTED-URL/example/ · https://github.com/duongnq2798/burnlist · https://github.com/duongnq2798/burnlist#run-it · https://github.com/duongnq2798/burnlist/blob/main/docs/USER_GUIDE.md |
+| Try it out | https://burnlist.maatonbase.workers.dev/example/ · https://github.com/duongnq2798/burnlist · https://github.com/duongnq2798/burnlist#run-it · https://github.com/duongnq2798/burnlist/blob/main/docs/USER_GUIDE.md |
 | Video | https://youtu.be/Fcey_B5Mzmw (2:33) |
 | Repository | https://github.com/duongnq2798/burnlist |
-| Demo or test build | https://HOSTED-URL/example/ |
+| Demo or test build | https://burnlist.maatonbase.workers.dev/example/ |
 | Bonus prize | https://github.com/duongnq2798/burnlist/blob/main/AI_SHOWCASE.md |
 
 # Project story
@@ -22,7 +22,7 @@ the figures in the video, and from the test runs of 2026-12-25.
 <!-- story:start -->
 ## Start here
 
-- 🕹️ **Try the board now, nothing to install:** [HOSTED-URL/example](https://HOSTED-URL/example/). It opens a Bo5 between two made-up teams, two games in
+- 🕹️ **Try the board now, nothing to install:** [burnlist.maatonbase.workers.dev/example](https://burnlist.maatonbase.workers.dev/example/). It opens a Bo5 between two made-up teams, two games in
 - 🎬 **Demo video (2:33):** [youtu.be/Fcey_B5Mzmw](https://youtu.be/Fcey_B5Mzmw)
 - 💻 **Source code (MIT):** [github.com/duongnq2798/burnlist](https://github.com/duongnq2798/burnlist)
 - ▶️ **Run it on your machine:** [install steps](https://github.com/duongnq2798/burnlist#run-it). With the official GRID data, this adds scouting and replay
@@ -69,7 +69,7 @@ There are only a few minutes between games to answer that. I wanted a board that
 
 ![The plan board of a Bo5 between two made-up teams: twenty burned champions at the top, two entered games, and three warnings about later picks](https://raw.githubusercontent.com/duongnq2798/burnlist/main/docs/screenshots/plan-board.png)
 
-*The real app without GRID data: made-up teams, drafts typed by hand. [Open this series in your browser](https://HOSTED-URL/example/).*
+*The real app without GRID data: made-up teams, drafts typed by hand. [Open this series in your browser](https://burnlist.maatonbase.workers.dev/example/).*
 
 **Each part**
 
@@ -186,7 +186,7 @@ It uses open-source libraries (React, Vite, Vitest, pytest) and the official GRI
 
 ```text
 QUICK LINKS
-- Try the board now, nothing to install: https://HOSTED-URL/example/
+- Try the board now, nothing to install: https://burnlist.maatonbase.workers.dev/example/
 - Demo video (2:33), the same flow as below: https://youtu.be/Fcey_B5Mzmw
 - Source code: https://github.com/duongnq2798/burnlist
 - Install steps with copy buttons: https://github.com/duongnq2798/burnlist#run-it
@@ -196,7 +196,7 @@ QUICK LINKS
 No credentials, accounts or API keys are needed. The GRID data licence does not allow hosting the data or anything built from it, so the hosted board has no scouting or replay. Those run on your machine (part B).
 
 IN ONE MINUTE, IN YOUR BROWSER
-1. Open https://HOSTED-URL/example/ : a Bo5 between two made-up teams, two games in.
+1. Open https://burnlist.maatonbase.workers.dev/example/ : a Bo5 between two made-up teams, two games in.
 2. Read the three warnings in games 3 and 4. Change a pick and watch its warning go.
 3. Press Enter game 3 draft. Type Azir: it was picked in game 1, so it is not offered. Type a free champion and press Enter; it moves to the next slot.
 4. Press Escape and choose Discard, then press New series to see the rules: hard Fearless, soft Fearless, standard draft, and the last-game option.

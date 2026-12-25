@@ -80,7 +80,7 @@ a{color:#2f5fd0;text-decoration:none}section{break-before:page}.cover img{margin
 
 def main() -> None:
     links = [
-        ("Try the board online, nothing to install", "https://HOSTED-URL/example/"),
+        ("Try the board online, nothing to install", "https://burnlist.maatonbase.workers.dev/example/"),
         ("Demo video (2:33)", "https://youtu.be/Fcey_B5Mzmw"),
         ("Source code (MIT)", REPO),
         ("Install steps", REPO + "#run-it"),

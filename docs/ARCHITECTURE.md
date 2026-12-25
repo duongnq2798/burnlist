@@ -49,7 +49,7 @@ There is no API to speak of. The server listens on 127.0.0.1 only and answers `G
 
 ## The hosted board
 
-[HOSTED-URL](https://HOSTED-URL) serves static files only, with no server code. `hosting/build_site.py` makes them: it copies the built app unchanged and adds a bar that offers the example series and says what is missing. A small script answers the app's request for the store with "not found" inside the page, so the app runs as it does with no store. The build stops if a file does not belong, if an app file differs from `web/dist`, or if a value from the local store appears in a file.
+[burnlist.maatonbase.workers.dev](https://burnlist.maatonbase.workers.dev) serves static files only, with no server code. `hosting/build_site.py` makes them: it copies the built app unchanged and adds a bar that offers the example series and says what is missing. A small script answers the app's request for the store with "not found" inside the page, so the app runs as it does with no store. The build stops if a file does not belong, if an app file differs from `web/dist`, or if a value from the local store appears in a file.
 
 ## What is stored, and where
 
